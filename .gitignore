@@ -1,4 +1,6 @@
 .workbuddy/
 .wbapp_*.genie
+legacy-import.json
+legacy-export.html
 .DS_Store
 Thumbs.db
