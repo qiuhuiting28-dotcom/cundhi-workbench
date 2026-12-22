@@ -438,7 +438,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261222e';
+var APP_VER = '20261222f';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -496,15 +496,18 @@ function splitSutraBody(body){
   }
   return s.split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x.length; });
 }
+function stripRemovedMantraPars(pars){
+  return (pars || []).filter(function(p){ return String(p).indexOf('丹藏云') < 0; });
+}
 function getSutraText(s){
   if(!s) return null;
   var custom = S.texts[String(s.id)];
   if(custom){
     var title = custom.title || s.name;
-    return { title: title, sub: custom.sub || '', pars: splitSutraBody(custom.body), end: title + '　終' };
+    return { title: title, sub: custom.sub || '', pars: stripRemovedMantraPars(splitSutraBody(custom.body)), end: title + '　終' };
   }
   var t = SUTRA_TEXTS[s.name];
-  if(t) return t;
+  if(t) return { title: t.title || s.name, sub: t.sub || '', pars: stripRemovedMantraPars(t.pars), end: t.end || ((t.title || s.name) + '　終') };
   return null;
 }
 
