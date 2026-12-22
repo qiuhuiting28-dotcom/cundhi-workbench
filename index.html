@@ -359,7 +359,8 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
-  /* ---------- virtual temple ---------- */
+
+  /* ---------- 西方极乐世界 ---------- */
   .temple-entry{
     display:flex;align-items:center;gap:11px;width:100%;margin:4px 0 12px;padding:10px 13px 10px 11px;
     border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(233,245,255,.92));
@@ -369,121 +370,143 @@
   .temple-entry:active{transform:scale(.985)}
   .temple-entry .te-ic{
     width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
-    background:linear-gradient(135deg,#5aa9f7,#3d7ce6);color:#fff;
+    background:linear-gradient(135deg,#6fbcff,#4a93f5);color:#fff;
     box-shadow:0 8px 18px -10px rgba(50,120,235,.85), inset 0 1px 0 rgba(255,255,255,.3);
   }
-  .temple-entry .te-ic svg{width:21px;height:21px}
+  .temple-entry .te-ic svg{width:22px;height:22px}
   .temple-entry .te-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .temple-entry .te-txt b{font-size:14px;color:var(--ink);letter-spacing:.06em;font-weight:700}
-  .temple-entry .te-txt small{font-size:10.5px;color:#8296ae;letter-spacing:.08em}
+  .temple-entry .te-txt b{font-size:14px;color:var(--ink);letter-spacing:.05em;font-weight:700}
+  .temple-entry .te-txt small{font-size:10.5px;color:#8296ae;letter-spacing:.06em}
   .temple-entry .te-arrow{color:#8fb4dd;font-size:20px;line-height:1;flex:0 0 auto;padding-right:2px}
 
-  .temple{
-    position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;overflow:hidden;color:#eef8ff;
-    background:
-      radial-gradient(60% 42% at 50% 34%, rgba(146,213,255,.30), rgba(146,213,255,0) 62%),
-      radial-gradient(90% 55% at 50% 112%, rgba(86,172,235,.30), rgba(86,172,235,0) 62%),
-      linear-gradient(180deg,#0c2238 0%,#123b5e 46%,#1d557f 100%);
+  .pl{
+    position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;overflow:hidden;color:#234a6b;
+    background:linear-gradient(180deg,#c9ecff 0%,#eefaff 45%,#fff8e8 78%,#ffefce 100%);
     animation:templeIn .32s ease;
   }
   @keyframes templeIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
-  .temple::before{
-    content:'';position:absolute;inset:0;pointer-events:none;opacity:.36;mix-blend-mode:screen;
-    background-image:
-      radial-gradient(rgba(220,242,255,.6) 1px, transparent 1.4px),
-      radial-gradient(rgba(190,230,255,.32) 1px, transparent 1.3px);
-    background-size:130px 160px, 92px 118px;background-position:14px 44px, 52px 96px;
+  .pl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;pointer-events:none;z-index:0}
+  .pl-rays{
+    position:absolute;left:50%;top:26%;width:170vmax;height:170vmax;transform:translate(-50%,-50%);
+    z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,252,235,.62) 0deg 4deg, rgba(255,252,235,0) 4deg 15deg);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 24%, transparent 62%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 24%, transparent 62%);
+    animation:raysSpin 110s linear infinite;
   }
-  .temple-top{
-    position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  @keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .pl-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .pl-clouds::before,.pl-clouds::after{
+    content:'';position:absolute;left:-45%;width:190%;height:150px;filter:blur(1.5px);
+    background:
+      radial-gradient(closest-side at 12% 60%, rgba(255,255,255,.88), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 29% 42%, rgba(255,255,255,.8), rgba(255,255,255,0) 70%),
+      radial-gradient(closest-side at 47% 64%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 66% 46%, rgba(255,255,255,.82), rgba(255,255,255,0) 70%),
+      radial-gradient(closest-side at 84% 62%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%);
+    animation:cloudDrift 75s ease-in-out infinite alternate;
+  }
+  .pl-clouds::before{top:14%;opacity:.5}
+  .pl-clouds::after{top:40%;opacity:.36;animation-duration:95s;animation-direction:alternate-reverse}
+  @keyframes cloudDrift{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
+  .pl-motes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .pl-motes i{
+    position:absolute;bottom:8%;width:5px;height:5px;border-radius:50%;background:rgba(255,253,240,.92);
+    box-shadow:0 0 10px rgba(255,236,176,.95), 0 0 22px rgba(255,247,214,.65);animation:moteUp linear infinite;
+  }
+  .pl-motes i:nth-child(1){left:14%;animation-duration:12s;animation-delay:-2s}
+  .pl-motes i:nth-child(2){left:31%;animation-duration:15s;animation-delay:-7s;width:4px;height:4px}
+  .pl-motes i:nth-child(3){left:64%;animation-duration:13s;animation-delay:-4s}
+  .pl-motes i:nth-child(4){left:80%;animation-duration:17s;animation-delay:-9s;width:4px;height:4px}
+  .pl-motes i:nth-child(5){left:48%;animation-duration:14s;animation-delay:-11s}
+  @keyframes moteUp{0%{transform:translateY(0) scale(.8);opacity:0}14%{opacity:.9}100%{transform:translateY(-72vh) scale(1.1);opacity:0}}
+
+  .pl-top{
+    position:relative;z-index:4;flex:0 0 auto;display:flex;align-items:center;gap:10px;
     padding:calc(13px + env(safe-area-inset-top)) 16px 4px;
   }
-  .temple-back{
-    padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(200,230,255,.28);
-    color:#f2fbff;font-size:12.5px;letter-spacing:.04em;backdrop-filter:blur(8px);white-space:nowrap;flex:0 0 auto;
+  .pl-back{
+    padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.95);
+    color:#27557c;font-size:12.5px;letter-spacing:.04em;backdrop-filter:blur(8px);white-space:nowrap;flex:0 0 auto;
+    box-shadow:0 5px 14px -9px rgba(28,95,155,.5);
   }
-  .temple-back:active{transform:scale(.96)}
-  .temple-heading{flex:1;min-width:0;text-align:center}
-  .temple-heading b{
-    display:block;font-family:var(--serif);font-size:20px;letter-spacing:.28em;text-indent:.28em;font-weight:600;
-    color:#f7fbff;text-shadow:0 2px 20px rgba(140,205,255,.5);
+  .pl-back:active{transform:scale(.96)}
+  .pl-heading{flex:1;min-width:0;text-align:center}
+  .pl-heading b{
+    display:block;font-family:var(--serif);font-size:21px;letter-spacing:.2em;text-indent:.2em;font-weight:600;
+    color:#1b486f;text-shadow:0 1px 0 rgba(255,255,255,.85), 0 6px 18px rgba(255,255,255,.75);
   }
-  .temple-heading small{display:block;font-size:10px;letter-spacing:.12em;color:#a9cde6;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .temple-spacer{width:54px;flex:0 0 auto}
+  .pl-heading small{display:block;font-size:10px;letter-spacing:.08em;color:#4b799a;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-spacer{width:54px;flex:0 0 auto}
 
-  .temple-stage{
-    position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
-    padding:2px 16px 2px;
+  .pl-stage{position:relative;z-index:3;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 16px 0}
+  .pl-arch{position:relative;height:min(36vh,360px);max-width:84vw;display:flex;align-items:center;justify-content:center}
+  .pl-halo{
+    position:absolute;left:50%;top:50%;width:min(96vw,500px);aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;filter:blur(1px);
+    background:radial-gradient(circle, rgba(255,252,236,.96) 0%, rgba(255,246,212,.58) 30%, rgba(255,240,190,0) 66%);
+    animation:plHalo 6s ease-in-out infinite;
   }
-  .temple-arch{position:relative;height:min(44vh,430px);max-width:86vw;display:flex;align-items:center;justify-content:center}
-  .temple-halo{
-    position:absolute;left:50%;top:46%;width:min(92vw,460px);aspect-ratio:1;border-radius:50%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(circle, rgba(255,233,186,.34) 0%, rgba(178,223,255,.2) 36%, rgba(130,195,240,0) 68%);
-    filter:blur(2px);animation:halo 6s ease-in-out infinite;pointer-events:none;
+  @keyframes plHalo{0%,100%{opacity:.86;transform:translate(-50%,-50%) scale(.98)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}}
+  .pl-halo.flash{animation:plHaloFlash .65s ease-out}
+  @keyframes plHaloFlash{0%{transform:translate(-50%,-50%) scale(.97);opacity:.86}45%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.02);opacity:.92}}
+  .pl-pedestal{
+    position:absolute;left:50%;bottom:-10px;width:112%;height:24px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(255,250,232,.95), rgba(244,208,146,.5) 56%, rgba(244,208,146,0) 76%);
+    filter:blur(1px);pointer-events:none;
   }
-  @keyframes halo{0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.98)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
-  .temple-halo.flash{animation:haloFlash .65s ease-out}
-  @keyframes haloFlash{0%{transform:translate(-50%,-50%) scale(.96);opacity:.85}45%{transform:translate(-50%,-50%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(1.02);opacity:.9}}
-  .temple-frame{
-    position:relative;z-index:2;height:100%;padding:7px;border-radius:999px 999px 20px 20px;
-    background:linear-gradient(180deg, rgba(241,219,165,.88) 0%, rgba(146,194,230,.4) 38%, rgba(184,222,250,.22) 100%);
-    box-shadow:0 0 0 1px rgba(255,238,196,.32), 0 20px 60px -20px rgba(140,210,255,.65), 0 0 70px rgba(150,215,255,.22);
+  .pl-frame{
+    position:relative;z-index:2;height:100%;padding:7px;border-radius:999px 999px 22px 22px;
+    background:linear-gradient(180deg,#fff9ea 0%,#ffe9b5 36%,#f4d18a 100%);
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.92), 0 0 0 3px rgba(240,196,110,.55),
+      0 18px 44px -18px rgba(40,110,160,.55), 0 0 60px rgba(255,235,180,.72);
   }
-  .temple-frame img{
+  .pl-frame img{
     display:block;height:100%;width:auto;max-width:100%;object-fit:cover;
-    border-radius:999px 999px 15px 15px;box-shadow:0 10px 40px rgba(2,16,32,.5);background:#1c2a3a;
+    border-radius:999px 999px 17px 17px;filter:brightness(1.14) saturate(1.04) contrast(1.01);
+    background:#2b3a48;box-shadow:0 8px 24px rgba(30,80,120,.28);
   }
-  .temple-lamp{position:absolute;top:1%;width:2px;height:52px;background:linear-gradient(180deg, rgba(210,235,255,.45), rgba(210,235,255,.08));z-index:1}
-  .temple-lamp::after{
-    content:'';position:absolute;left:50%;bottom:-11px;width:17px;height:21px;transform:translateX(-50%);
-    border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 35%, #fff8e3, #ffd58a 55%, rgba(255,190,90,.15) 100%);
-    box-shadow:0 0 20px rgba(255,214,140,.8), 0 0 46px rgba(255,214,140,.42);animation:lampGlow 4.2s ease-in-out infinite;
-  }
-  .temple-lamp.l1{left:11%}
-  .temple-lamp.l2{right:11%}
-  .temple-lamp.l2::after{animation-delay:-2.1s}
-  @keyframes lampGlow{0%,100%{opacity:.82;transform:translateX(-50%) scale(.96)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
 
-  .temple-motes{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-  .temple-motes i{
-    position:absolute;bottom:6%;width:4px;height:4px;border-radius:50%;background:rgba(206,237,255,.75);
-    box-shadow:0 0 10px rgba(160,220,255,.85);animation:moteUp linear infinite;
+  .pl-bottom{position:relative;z-index:4;flex:0 0 auto;padding:0 14px calc(9px + env(safe-area-inset-bottom))}
+  .pl-credit{
+    width:fit-content;margin:0 auto 5px;padding:3px 10px;border-radius:999px;
+    background:rgba(255,255,255,.5);backdrop-filter:blur(4px);
+    text-align:center;font-size:9px;letter-spacing:.03em;color:rgba(40,88,124,.7);line-height:1.4;
   }
-  .temple-motes i:nth-child(1){left:16%;animation-duration:11s;animation-delay:-2s}
-  .temple-motes i:nth-child(2){left:32%;animation-duration:14s;animation-delay:-7s;width:3px;height:3px}
-  .temple-motes i:nth-child(3){left:64%;animation-duration:12s;animation-delay:-4s}
-  .temple-motes i:nth-child(4){left:78%;animation-duration:16s;animation-delay:-9s;width:3px;height:3px}
-  .temple-motes i:nth-child(5){left:48%;animation-duration:13s;animation-delay:-11s}
-  @keyframes moteUp{0%{transform:translateY(0);opacity:0}12%{opacity:.75}100%{transform:translateY(-70vh);opacity:0}}
-
-  .temple-practice{position:relative;z-index:3;flex:0 0 auto;text-align:center;padding:2px 20px calc(20px + env(safe-area-inset-bottom))}
-  .temple-sutra{font-size:11.5px;letter-spacing:.14em;color:#b7d9ee}
-  .temple-count{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:3px;color:#f6fbff}
-  .temple-count b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.1;text-shadow:0 4px 22px rgba(120,195,255,.55)}
-  .temple-count span{font-size:11px;color:#a8cbe3;letter-spacing:.08em}
-  .temple-count em{font-style:normal;font-size:11px;color:#9fc6e2;letter-spacing:.04em;margin-left:4px}
-  .temple-tap{
-    position:relative;margin:10px auto 0;width:108px;height:108px;border-radius:50%;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
-    background:radial-gradient(circle at 50% 28%, rgba(255,255,255,.36), rgba(126,194,255,.24) 42%, rgba(52,117,210,.55) 100%);
-    border:1.5px solid rgba(198,230,255,.65);
-    box-shadow:0 0 0 7px rgba(140,205,255,.08), 0 14px 34px -12px rgba(30,90,170,.85), inset 0 1px 0 rgba(255,255,255,.45);
-    backdrop-filter:blur(10px);transition:transform .12s cubic-bezier(.3,1.4,.5,1);
+  .pl-practice{
+    position:relative;display:flex;align-items:center;gap:12px;padding:11px 13px 11px 18px;border-radius:26px;
+    background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.96);
+    box-shadow:0 14px 34px -20px rgba(30,100,160,.45);backdrop-filter:blur(12px);
   }
-  .temple-tap::before{
-    content:'';position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(170,220,255,.24);
-    animation:tapRing 3.4s ease-out infinite;pointer-events:none;
+  .pl-info{flex:1;min-width:0;text-align:left}
+  .pl-sutra{font-size:11.5px;letter-spacing:.05em;color:#5b85a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-count{display:flex;align-items:baseline;gap:5px;margin-top:2px;color:#1f4a70}
+  .pl-count b{
+    font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;
+    background:linear-gradient(135deg,#3f8af0,#2f6fd8);-webkit-background-clip:text;background-clip:text;color:transparent;
   }
+  .pl-count span{font-size:11px;color:#6a90ad;letter-spacing:.03em}
+  .pl-count em{font-style:normal;font-size:10.5px;color:#7d9fb8;margin-left:3px}
+  .pl-count.done b{background:linear-gradient(135deg,#16b09a,#3f96e8);-webkit-background-clip:text;background-clip:text}
+  .pl-tap{
+    position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;
+    background:linear-gradient(145deg,#72beff 0%,#4a96f2 52%,#3476df 100%);
+    border:2px solid rgba(255,255,255,.78);
+    box-shadow:0 10px 24px -10px rgba(36,110,215,.75), inset 0 1px 0 rgba(255,255,255,.42);
+    transition:transform .12s cubic-bezier(.3,1.4,.5,1);
+  }
+  .pl-tap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(74,150,242,.25);animation:tapRing 3.4s ease-out infinite;pointer-events:none}
   @keyframes tapRing{0%{transform:scale(.94);opacity:.55}70%{transform:scale(1.16);opacity:0}100%{opacity:0}}
-  .temple-tap:active{transform:scale(.94)}
-  .temple-tap .tl svg{width:25px;height:25px;display:block;margin:0 auto}
-  .temple-tap b{font-size:12px;font-weight:600;letter-spacing:.06em}
-  .temple-tap small{font-size:9px;color:#c7e3f7;letter-spacing:.14em}
-  .temple-fx{position:absolute;left:50%;bottom:134px;width:0;height:0;pointer-events:none;z-index:4}
+  .pl-tap:active{transform:scale(.94)}
+  .pl-tap .tl svg{width:22px;height:22px;display:block;margin:0 auto}
+  .pl-tap b{font-size:11px;font-weight:600;letter-spacing:.02em}
+  .pl-tap small{font-size:8.5px;color:rgba(255,255,255,.88);letter-spacing:.06em}
+
+  .temple-fx{position:absolute;right:56px;bottom:62px;width:0;height:0;pointer-events:none;z-index:5}
   .temple-petal{
     position:absolute;width:10px;height:6px;border-radius:60% 40% 60% 40%;
-    background:linear-gradient(135deg,#eef9ff,#9ed4ff);opacity:0;
+    background:linear-gradient(135deg,#fffef8,#ffe5bf);box-shadow:0 0 8px rgba(255,232,190,.8);opacity:0;
     animation:petalUp 1.5s ease-out forwards;
   }
   @keyframes petalUp{
@@ -492,18 +515,18 @@
     100%{opacity:0;transform:translate(var(--dx),-150px) scale(1.05) rotate(230deg)}
   }
   .temple-ripple{
-    position:absolute;left:50%;top:50%;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;
-    border:1.5px solid rgba(185,225,255,.6);pointer-events:none;animation:tapRipple .75s ease-out forwards;
+    position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.85);pointer-events:none;animation:tapRipple .75s ease-out forwards;
   }
-  @keyframes tapRipple{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}}
-  .temple-credit{position:relative;z-index:3;flex:0 0 auto;text-align:center;font-size:9.5px;letter-spacing:.05em;color:rgba(170,205,230,.62);padding:0 16px calc(8px + env(safe-area-inset-bottom));line-height:1.5}
-  .temple-count.done b{background:linear-gradient(135deg,#9cf2e4,#84d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes tapRipple{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+
   @media (max-height:700px){
-    .temple-heading b{font-size:18px}
-    .temple-arch{height:min(39vh,360px)}
-    .temple-count b{font-size:29px}
-    .temple-tap{width:96px;height:96px}
-    .temple-practice{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+    .pl-heading b{font-size:19px}
+    .pl-arch{height:min(30vh,290px)}
+    .pl-practice{padding:9px 12px 9px 16px}
+    .pl-count b{font-size:26px}
+    .pl-tap{width:82px;height:82px}
+    .temple-fx{right:50px;bottom:56px}
   }
 </style>
 
@@ -548,9 +571,9 @@
 
   <button class="temple-entry" id="templeBtn" type="button">
     <span class="te-ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.8 12 4l9 6.8"/><path d="M5.2 10.8V19h13.6v-8.2"/><path d="M9.4 19v-5.2h5.2V19"/><path d="M2.5 21h19"/></svg>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/><path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/><path d="M8.6 10.2c2.9 1 5.2 2.7 6.9 4.8"/><path d="M23.4 10.2c-2.9 1-5.2 2.7-6.9 4.8"/><path d="M5.5 16.6c3.2-.6 6-.1 8.3 1.5 1.3.9 2 2 2.2 3.2"/><path d="M26.5 16.6c-3.2-.6-6-.1-8.3 1.5-1.3.9-2 2-2.2 3.2"/><path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>
     </span>
-    <span class="te-txt"><b>进入佛堂</b><small>西方三聖 · 静心念佛</small></span>
+    <span class="te-txt"><b>进入极乐世界</b><small>西方三聖 · 清净念佛</small></span>
     <span class="te-arrow" aria-hidden="true">›</span>
   </button>
 
@@ -611,7 +634,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261223c';
+var APP_VER = '20261223d';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1702,7 +1725,7 @@ function openSettings(){
   $('sInstall').addEventListener('click', startInstall);
 }
 
-/* ---------- 虚拟佛堂（西方三聖） ---------- */
+/* ---------- 虚拟佛堂 → 西方极乐世界 ---------- */
 var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/>' +
   '<path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/>' +
@@ -1717,27 +1740,34 @@ function openTemple(){
   if(!s) return;
   closeSheet();
   if(R) closeReader();
-  $('templeRoot').innerHTML = '<div class="temple" id="temple" role="dialog" aria-modal="true" aria-label="西方三聖 佛堂">' +
-    '<div class="temple-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
-    '<div class="temple-top">' +
-      '<button class="temple-back" id="templeClose" type="button">‹ 返回</button>' +
-      '<div class="temple-heading"><b>西方三聖</b><small>阿彌陀佛 · 觀世音菩薩 · 大勢至菩薩</small></div>' +
-      '<span class="temple-spacer" aria-hidden="true"></span>' +
+  $('templeRoot').innerHTML = '<div class="pl" id="temple" role="dialog" aria-modal="true" aria-label="西方極樂世界">' +
+    '<img class="pl-bg" src="./pureland-scene.svg" alt="" aria-hidden="true">' +
+    '<div class="pl-rays" aria-hidden="true"></div>' +
+    '<div class="pl-clouds" aria-hidden="true"></div>' +
+    '<div class="pl-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+    '<div class="pl-top">' +
+      '<button class="pl-back" id="templeClose" type="button">‹ 返回</button>' +
+      '<div class="pl-heading"><b>西方極樂世界</b><small>阿彌陀佛 · 觀世音菩薩 · 大勢至菩薩</small></div>' +
+      '<span class="pl-spacer" aria-hidden="true"></span>' +
     '</div>' +
-    '<div class="temple-stage">' +
-      '<span class="temple-lamp l1" aria-hidden="true"></span><span class="temple-lamp l2" aria-hidden="true"></span>' +
-      '<div class="temple-arch">' +
-        '<div class="temple-halo" id="templeHalo" aria-hidden="true"></div>' +
-        '<div class="temple-frame"><img src="./west-triad.jpg" alt="西方三聖像：阿彌陀佛、觀世音菩薩、大勢至菩薩"></div>' +
+    '<div class="pl-stage">' +
+      '<div class="pl-arch">' +
+        '<div class="pl-halo" id="templeHalo" aria-hidden="true"></div>' +
+        '<div class="pl-pedestal" aria-hidden="true"></div>' +
+        '<div class="pl-frame"><img src="./west-triad.jpg" alt="西方三聖像：阿彌陀佛、觀世音菩薩、大勢至菩薩"></div>' +
       '</div>' +
     '</div>' +
-    '<div class="temple-practice">' +
-      '<div class="temple-sutra" id="templeSutra"></div>' +
-      '<div class="temple-count" id="templeCountRow"><b id="templeCount">0</b><span>遍 · 今日</span><em id="templeGoal"></em></div>' +
-      '<button class="temple-tap" id="templeTap" type="button" aria-label="记 1 遍"><span class="tl">' + TEMPLE_LOTUS + '</span><b>轻点记 1 遍</b><small>念佛 · 持咒</small></button>' +
-      '<div class="temple-fx" id="templeFx" aria-hidden="true"></div>' +
+    '<div class="pl-bottom">' +
+      '<div class="pl-credit">西方三聖像 · 高麗時代阿彌陀三尊圖（CC0）</div>' +
+      '<div class="pl-practice">' +
+        '<div class="pl-info">' +
+          '<div class="pl-sutra" id="templeSutra"></div>' +
+          '<div class="pl-count" id="templeCountRow"><b id="templeCount">0</b><span>遍 · 今日</span><em id="templeGoal"></em></div>' +
+        '</div>' +
+        '<button class="pl-tap" id="templeTap" type="button" aria-label="记 1 遍"><span class="tl">' + TEMPLE_LOTUS + '</span><b>轻点记 1 遍</b><small>念佛 · 持咒</small></button>' +
+        '<div class="temple-fx" id="templeFx" aria-hidden="true"></div>' +
+      '</div>' +
     '</div>' +
-    '<div class="temple-credit">西方三聖像 · 高麗時代阿彌陀三尊圖（CC0）</div>' +
   '</div>';
   document.body.style.overflow = 'hidden';
   updateTempleCounts();
