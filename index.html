@@ -711,7 +711,7 @@
   .badge-detail .bd-cond{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;font-size:11.5px;letter-spacing:.04em;background:#eef6ff;color:#35699f;border:1px solid #d5e7fa}
   .badge-detail .bd-cond.done{background:#fff7e6;color:#a06a1c;border-color:#f3ddb2}
 
-  /* ---------- 莲池新版：静态本命莲 + 统一 8 秒光呼吸 ---------- */
+  /* ---------- 莲池新版：静态莲花 + 统一 8 秒光呼吸 ---------- */
   .lp{background:linear-gradient(180deg,#e9faff 0%,#c9f0ff 38%,#93e0f2 56%,#5cc2e3 100%)}
   .lp-rays{animation:none;opacity:.46;top:20%}
   .lp-sun{animation:lpSunBreath 8s ease-in-out infinite}
@@ -741,7 +741,7 @@
   .lp-heading small{font-size:9.5px;letter-spacing:.02em}
   .lp.tapped .lt-halo{opacity:.95}
 
-  /* 本命莲选择 */
+  /* 莲花选择 */
   .lpk{position:fixed;inset:0;z-index:99;display:flex;align-items:flex-end;justify-content:center;background:rgba(18,60,96,.42);backdrop-filter:blur(4px);animation:rwFade .2s ease}
   .lpk-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#ffffff,#f0f9ff);box-shadow:0 -20px 60px -24px rgba(15,65,110,.55)}
   .lpk-card h3{margin:0;text-align:center;font-family:var(--serif);font-size:21px;letter-spacing:.16em;color:#1b4c71}
@@ -814,7 +814,7 @@
     <span class="te-ic" aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/><path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/><path d="M8.6 10.2c2.9 1 5.2 2.7 6.9 4.8"/><path d="M23.4 10.2c-2.9 1-5.2 2.7-6.9 4.8"/><path d="M5.5 16.6c3.2-.6 6-.1 8.3 1.5 1.3.9 2 2 2.2 3.2"/><path d="M26.5 16.6c-3.2-.6-6-.1-8.3 1.5-1.3.9-2 2-2.2 3.2"/><path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>
     </span>
-    <span class="te-txt"><b>进入莲池</b><small>本命莲 · 每天长大一点</small></span>
+    <span class="te-txt"><b>进入莲池</b><small>莲花 · 每天长大一点</small></span>
     <span class="te-arrow" aria-hidden="true">›</span>
   </button>
 
@@ -877,7 +877,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224b';
+var APP_VER = '20261224c';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1982,7 +1982,7 @@ function openSettings(){
   $('sInstall').addEventListener('click', startInstall);
 }
 
-/* ---------- 莲池 · 本命莲与打卡成长 ---------- */
+/* ---------- 莲池 · 莲花与打卡成长 ---------- */
 
 var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/>' +
@@ -2302,9 +2302,9 @@ function openLotusPicker(first){
   var el = document.createElement('div');
   el.className = 'lpk';
   el.id = 'lotusPick';
-  el.innerHTML = '<div class="lpk-card" role="dialog" aria-modal="true" aria-label="选本命莲">' +
-    '<h3>选一朵本命莲</h3>' +
-    '<p class="lpk-sub">' + (first ? '第一次来莲池，挑一朵自己喜欢的。' : '换一朵本命莲，莲池里会马上换成它。') + '每天打卡，它就在池里慢慢长大；满 30 天圆满，再开下一朵。</p>' +
+  el.innerHTML = '<div class="lpk-card" role="dialog" aria-modal="true" aria-label="选莲花">' +
+    '<h3>选一朵喜欢的莲花</h3>' +
+    '<p class="lpk-sub">' + (first ? '第一次来莲池，挑一朵自己喜欢的。' : '换一朵莲花，莲池里会马上换成它。') + '每天打卡，它就在池里慢慢长大；满 30 天圆满，再开下一朵。</p>' +
     '<div class="lpk-grid">' + cards + '</div>' +
     '<div class="lpk-acts">' +
       '<button type="button" class="lpk-skip" id="lotusPickSkip">' + (hasMyLotus() ? '取消' : '先用默认') + '</button>' +
@@ -2345,7 +2345,7 @@ function openLotusPicker(first){
     close();
     refreshPondScene();
     renderStreak();
-    toast('本命莲 · ' + LOTUS_COLOR_NAMES[sel.color] + '·' + LOTUS_FORM_NAMES[sel.form]);
+    toast('莲花 · ' + LOTUS_COLOR_NAMES[sel.color] + '·' + LOTUS_FORM_NAMES[sel.form]);
   });
   el.addEventListener('click', function(e){ if(e.target === el){ $('lotusPickSkip').click(); } });
   document.addEventListener('keydown', onPickKey);
@@ -2589,7 +2589,7 @@ function renderStreak(){
   }).join('');
   var sub = checked
     ? '今日已打卡，明天再来续上'
-    : (streak > 0 ? '今日还没打卡，念完记一笔就续上' : '每天念完记一笔，本命莲慢慢长大');
+    : (streak > 0 ? '今日还没打卡，念完记一笔就续上' : '每天念完记一笔，莲花慢慢长大');
   var nextHtml, pct;
   if(earned >= 12){
     pct = 100;
@@ -2597,7 +2597,7 @@ function renderStreak(){
   } else {
     var rem = 30 - prog;
     pct = prog / 30 * 100;
-    nextHtml = '<span>本命莲 · ' + LOTUS_STAGE_NAMES[stage] + ' · 再 <b>' + rem + '</b> 天点亮「' + esc(BADGES[earned].name) + '」</span><span>已圆满 ' + earned + ' / 12 朵</span>';
+    nextHtml = '<span>莲花 · ' + LOTUS_STAGE_NAMES[stage] + ' · 再 <b>' + rem + '</b> 天点亮「' + esc(BADGES[earned].name) + '」</span><span>已圆满 ' + earned + ' / 12 朵</span>';
   }
   card.innerHTML =
     '<div class="sk-head">' +
@@ -2606,7 +2606,7 @@ function renderStreak(){
       '<div class="sk-streak"><b>' + fmt(streak) + '</b><span>天连续</span></div>' +
     '</div>' +
     '<div class="sk-week">' + weekHtml + '</div>' +
-    '<div class="sk-sum"><b>本命莲 · ' + LOTUS_COLOR_NAMES[my.color] + '·' + LOTUS_FORM_NAMES[my.form] + '</b><span>小莲园 ' + fmt(total) + ' 格</span></div>' +
+    '<div class="sk-sum"><b>莲花 · ' + LOTUS_COLOR_NAMES[my.color] + '·' + LOTUS_FORM_NAMES[my.form] + '</b><span>小莲园 ' + fmt(total) + ' 格</span></div>' +
     '<div class="sk-garden" aria-label="小莲园，每天一格">' + gardenHtml + '</div>' +
     '<div class="sk-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
     '<div class="sk-next">' + nextHtml + '</div>' +
@@ -2670,7 +2670,7 @@ function showLotusReward(info){
     '<div class="rw-lotus" aria-hidden="true" style="--glow:' + kc.glow + '">' +
       lotusSvg(my.color, my.form, { open: 1, stage: 5 }) +
     '</div>' +
-    '<div class="rw-text"><small>今 日 打 卡 · ' + LOTUS_COLOR_NAMES[my.color] + '·' + LOTUS_FORM_NAMES[my.form] + '</small><b>' + (isFull ? '本命莲圆满' : '本命莲长大了') + '</b><span>' + (isFull ? '再开下一朵新莲 · ' : '') + '连续 ' + fmt(info.streak) + ' 天 · 已圆满 ' + fmt(earned) + ' 朵</span></div>' +
+    '<div class="rw-text"><small>今 日 打 卡 · ' + LOTUS_COLOR_NAMES[my.color] + '·' + LOTUS_FORM_NAMES[my.form] + '</small><b>' + (isFull ? '莲花圆满了' : '莲花长大了') + '</b><span>' + (isFull ? '再开下一朵新莲 · ' : '') + '连续 ' + fmt(info.streak) + ' 天 · 已圆满 ' + fmt(earned) + ' 朵</span></div>' +
     badgeHtml +
     '<button class="rw-btn" type="button">收入莲池</button>';
   var sparkColors = ['rgba(255,244,200,.95)', 'rgba(160,236,240,.95)', 'rgba(255,210,130,.95)', 'rgba(255,180,168,.9)', 'rgba(255,255,255,.95)'];
