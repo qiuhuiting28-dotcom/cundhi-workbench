@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>念诵记录</title>
+<title>念念 · 个人念诵记录</title>
 <meta name="theme-color" content="#f3ede1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="念诵记录">
+<meta name="apple-mobile-web-app-title" content="念念">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -348,7 +348,7 @@
 <body>
 <main id="app">
   <header class="topbar">
-    <div class="brand"><span class="seal">念</span><span class="brand-txt"><b>念诵记录</b><small>个人念诵 · 本机保存</small></span></div>
+    <div class="brand"><span class="seal">念</span><span class="brand-txt"><b>念念</b><small>个人念诵 · 本机保存</small></span></div>
     <div class="top-actions">
       <button class="pill-btn primary hidden" id="installBtn">安装到主屏幕</button>
       <button class="pill-btn" id="settingsBtn">设置</button>
@@ -438,7 +438,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261222d';
+var APP_VER = '20261222e';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -563,6 +563,26 @@ function loadState(){
     toast('本机数据读取失败，已备份原数据到浏览器存储并重新开始');
     return PD.createEmptyState();
   }
+}
+function cleanRemovedMantra(){
+  if(!S || !S.texts) return false;
+  var changed = false;
+  Object.keys(S.texts).forEach(function(id){
+    var t = S.texts[id];
+    if(!t || typeof t.body !== 'string') return;
+    var sutra = S.sutras.filter(function(x){ return x.id === id; })[0];
+    var nm = (sutra ? sutra.name : '') + (t.title || '');
+    if(nm.indexOf('疗痔') < 0 && nm.indexOf('療痔') < 0) return;
+    var lines = t.body.replace(String.fromCharCode(13), '').split(String.fromCharCode(10));
+    var kept = lines.filter(function(ln){
+      return ln.indexOf('丹藏云') < 0 && !(ln.indexOf('此呪') >= 0 && ln.indexOf('怛姪他') >= 0);
+    });
+    if(kept.length !== lines.length){
+      t.body = normalizeSutraBody(kept.join('\n'));
+      changed = true;
+    }
+  });
+  return changed;
 }
 function saveState(){
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
@@ -801,20 +821,20 @@ function download(filename, text, mime){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
 }
 function exportJSON(){
-  download('念诵记录_' + todayStr() + '.json', PD.exportJSON(S), 'application/json;charset=utf-8');
+  download('念念_' + todayStr() + '.json', PD.exportJSON(S), 'application/json;charset=utf-8');
   toast('已导出 JSON 备份（' + S.entries.length + ' 笔记录）');
 }
 function exportCSV(){
-  download('念诵记录_' + todayStr() + '.csv', PD.exportCSV(S), 'text/csv;charset=utf-8');
+  download('念念_' + todayStr() + '.csv', PD.exportCSV(S), 'text/csv;charset=utf-8');
   toast('已导出 CSV 表格');
 }
 function importFromText(text){
   var next;
   try { next = PD.importJSON(text); }
-  catch(e){ toast('这个备份文件读不出来，请确认是「念诵记录」导出的 JSON 文件'); return; }
+  catch(e){ toast('这个备份文件读不出来，请确认是「念念」导出的 JSON 文件'); return; }
   var n = next.entries.length;
   if(!confirm('将用备份覆盖本机现有记录（备份共 ' + n + ' 笔记录）。确定继续吗？')) return;
-  S = next; saveState(); render();
+  S = next; cleanRemovedMantra(); saveState(); render();
   toast('已导入 ' + n + ' 笔记录');
 }
 function pickImport(){
@@ -1385,10 +1405,10 @@ function openSettings(){
         '<input type="file" id="sutraFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">' +
       '</div>' +
 
-      '<div class="sec"><div class="ttl">木鱼与回向提醒</div>' +
-        '<div class="rem-row"><div><div class="rl">木鱼音效</div><div class="rh">轻点大圈时敲一声木鱼</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
+      '<div class="sec"><div class="ttl">音效与回向提醒</div>' +
+        '<div class="rem-row"><div><div class="rl">音效</div><div class="rh">轻点大圈时播放音效</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
         '<div class="rem-row"><div><div class="rl">念完提醒回向</div><div class="rh">记满或手动记一笔后，提醒回向</div></div><div class="switch' + (dzRemindOn() ? ' on' : '') + '" id="dzRemindSw" role="switch" aria-checked="' + (dzRemindOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
-        '<div class="btn-row" style="margin-top:8px"><button id="testWood">试听木鱼声</button></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button id="testWood">试听音效</button></div>' +
       '</div>' +
 
       '<div class="sec"><div class="ttl">数据与备份</div>' +
@@ -1591,6 +1611,7 @@ function registerSW(){
 
 wood.on = woodOn();
 S = loadState();
+if(cleanRemovedMantra()) saveState();
 render();
 updateInstallUI();
 registerSW();

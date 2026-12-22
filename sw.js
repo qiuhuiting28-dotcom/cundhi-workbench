@@ -1,6 +1,6 @@
-/* 念诵记录 · PWA Service Worker
+/* 念念 · PWA Service Worker
    只缓存本机应用外壳；数据在浏览器 localStorage，不经过网络，也不缓存任何云端请求。 */
-var CACHE_NAME = 'cundhi-personal-shell-v4';
+var CACHE_NAME = 'cundhi-personal-shell-v5';
 var SHELL = [
   './',
   './index.html',
@@ -36,32 +36,18 @@ self.addEventListener('fetch', function(e){
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
 
-  // 页面导航：优先取最新，断网时回退到缓存的首页（应用本身可离线使用）
-  if(req.mode === 'navigate'){
-    e.respondWith(fetch(req).then(function(res){
-      if(res && res.ok){
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); });
-      }
-      return res;
-    }).catch(function(){
-      return caches.match(req, { ignoreSearch: true }).then(function(hit){
-        if(hit) return hit;
-        return caches.match('./index.html').then(function(h){ return h || caches.match('./'); });
-      });
-    }));
-    return;
-  }
-
-  // 静态资源：缓存优先，未命中再取网络并写入缓存
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function(hit){
-    if(hit) return hit;
-    return fetch(req).then(function(res){
-      if(res && res.ok && res.type === 'basic'){
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); });
-      }
-      return res;
+  // 页面导航与静态资源：联网优先取最新，失败时回退缓存（离线仍可用）
+  // 这样改了 index.html / sutra-texts.js 后，在线用户下一次刷新就能拿到新版本
+  e.respondWith(fetch(req).then(function(res){
+    if(res && res.ok && res.type === 'basic'){
+      var copy = res.clone();
+      caches.open(CACHE_NAME).then(function(c){ c.put(req, copy); });
+    }
+    return res;
+  }).catch(function(){
+    return caches.match(req, { ignoreSearch: true }).then(function(hit){
+      if(hit) return hit;
+      if(req.mode === 'navigate') return caches.match('./index.html').then(function(h){ return h || caches.match('./'); });
     });
   }));
 });

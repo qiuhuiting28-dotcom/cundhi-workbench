@@ -1,7 +1,7 @@
 {
-  "name": "念诵记录",
-  "short_name": "念诵记录",
-  "description": "个人念诵记录，数据只保存在本机，可随时导出备份",
+  "name": "念念",
+  "short_name": "念念",
+  "description": "念念 · 个人念诵记录，数据只保存在本机，可随时导出备份",
   "id": "./",
   "start_url": "./",
   "scope": "./",

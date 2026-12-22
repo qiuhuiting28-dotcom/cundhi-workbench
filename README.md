@@ -1,4 +1,4 @@
-# 念诵记录（Cundhi Workbench）
+# 念念（Cundhi Workbench）
 
 个人念诵计数 PWA。没有账号、没有共修、没有云端同步。
 
