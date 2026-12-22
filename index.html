@@ -877,7 +877,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224c';
+var APP_VER = '20261224d';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -2573,15 +2573,6 @@ function renderStreak(){
     weekHtml += '<div class="sk-day' + (set[ds] ? ' on' : '') + (i === 0 ? ' today' : '') + '">' +
       '<span class="dot">' + (set[ds] ? '<span style="color:' + kc.ui + ';display:inline-flex">' + MINI_LOTUS + '</span>' : '') + '</span><span class="lb">' + (i === 0 ? '今' : lb) + '</span></div>';
   }
-  var gardenHtml = '';
-  if(!total){
-    gardenHtml = '<span class="sk-empty">今天念完记一笔，第一朵莲芽就开在这里</span>';
-  } else {
-    gardenHtml = days.map(function(d){
-      return '<span class="sk-cell" title="' + d + '"><span style="color:' + kc.ui + ';display:inline-flex">' + MINI_LOTUS + '</span></span>';
-    }).join('');
-    if(!checked) gardenHtml += '<span class="sk-cell empty" title="今天还没记">今</span>';
-  }
   var badgesHtml = BADGES.map(function(b, i){
     var got = i < earned;
     var fresh = got && days[30 * (i + 1) - 1] === today;
@@ -2606,8 +2597,6 @@ function renderStreak(){
       '<div class="sk-streak"><b>' + fmt(streak) + '</b><span>天连续</span></div>' +
     '</div>' +
     '<div class="sk-week">' + weekHtml + '</div>' +
-    '<div class="sk-sum"><b>莲花 · ' + LOTUS_COLOR_NAMES[my.color] + '·' + LOTUS_FORM_NAMES[my.form] + '</b><span>小莲园 ' + fmt(total) + ' 格</span></div>' +
-    '<div class="sk-garden" aria-label="小莲园，每天一格">' + gardenHtml + '</div>' +
     '<div class="sk-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
     '<div class="sk-next">' + nextHtml + '</div>' +
     '<div class="sk-badges">' + badgesHtml + '</div>';
