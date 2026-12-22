@@ -360,7 +360,7 @@
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
 
-  /* ---------- 西方极乐世界 ---------- */
+  /* ---------- 七宝莲池 · 四色莲华 ---------- */
   .temple-entry{
     display:flex;align-items:center;gap:11px;width:100%;margin:4px 0 12px;padding:10px 13px 10px 11px;
     border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(233,245,255,.92));
@@ -379,116 +379,145 @@
   .temple-entry .te-txt small{font-size:10.5px;color:#8296ae;letter-spacing:.06em}
   .temple-entry .te-arrow{color:#8fb4dd;font-size:20px;line-height:1;flex:0 0 auto;padding-right:2px}
 
-  .pl{
-    position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;overflow:hidden;color:#234a6b;
-    background:linear-gradient(180deg,#c9ecff 0%,#eefaff 45%,#fff8e8 78%,#ffefce 100%);
+  .lp{
+    position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;overflow:hidden;color:#1f4a70;
+    background:linear-gradient(180deg,#eefaff 0%,#d9f2ff 28%,#c2ebff 47%,#a2dcf8 56%,#86cff1 72%,#6dbfe8 100%);
     animation:templeIn .32s ease;
   }
   @keyframes templeIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
-  .pl-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;pointer-events:none;z-index:0}
-  .pl-rays{
-    position:absolute;left:50%;top:26%;width:170vmax;height:170vmax;transform:translate(-50%,-50%);
-    z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:soft-light;
-    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,252,235,.62) 0deg 4deg, rgba(255,252,235,0) 4deg 15deg);
-    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 24%, transparent 62%);
-    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 24%, transparent 62%);
-    animation:raysSpin 110s linear infinite;
+  .lp-rays{
+    position:absolute;left:50%;top:23%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);
+    z-index:0;pointer-events:none;opacity:.45;mix-blend-mode:soft-light;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,253,240,.66) 0deg 4deg, rgba(255,253,240,0) 4deg 16deg);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 24%, transparent 60%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 24%, transparent 60%);
+    animation:raysSpin 150s linear infinite;
   }
   @keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-  .pl-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-  .pl-clouds::before,.pl-clouds::after{
-    content:'';position:absolute;left:-45%;width:190%;height:150px;filter:blur(1.5px);
+  .lp-sun{
+    position:absolute;left:50%;top:17%;width:min(125vw,600px);aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle, rgba(255,254,242,.96) 0%, rgba(255,247,214,.58) 30%, rgba(255,244,200,0) 68%);
+    animation:sunPulse 9s ease-in-out infinite;
+  }
+  @keyframes sunPulse{0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.98)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+  .lp-clouds{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .lp-clouds::before,.lp-clouds::after{
+    content:'';position:absolute;left:-45%;width:190%;height:140px;filter:blur(1.5px);
     background:
-      radial-gradient(closest-side at 12% 60%, rgba(255,255,255,.88), rgba(255,255,255,0) 72%),
-      radial-gradient(closest-side at 29% 42%, rgba(255,255,255,.8), rgba(255,255,255,0) 70%),
-      radial-gradient(closest-side at 47% 64%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%),
-      radial-gradient(closest-side at 66% 46%, rgba(255,255,255,.82), rgba(255,255,255,0) 70%),
-      radial-gradient(closest-side at 84% 62%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%);
-    animation:cloudDrift 75s ease-in-out infinite alternate;
+      radial-gradient(closest-side at 14% 60%, rgba(255,255,255,.88), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 34% 44%, rgba(255,255,255,.8), rgba(255,255,255,0) 70%),
+      radial-gradient(closest-side at 55% 62%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 76% 46%, rgba(255,255,255,.82), rgba(255,255,255,0) 70%);
+    animation:cloudDrift 85s ease-in-out infinite alternate;
   }
-  .pl-clouds::before{top:14%;opacity:.5}
-  .pl-clouds::after{top:40%;opacity:.36;animation-duration:95s;animation-direction:alternate-reverse}
+  .lp-clouds::before{top:8%;opacity:.5}
+  .lp-clouds::after{top:31%;opacity:.32;animation-duration:105s;animation-direction:alternate-reverse}
   @keyframes cloudDrift{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
-  .pl-motes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-  .pl-motes i{
-    position:absolute;bottom:8%;width:5px;height:5px;border-radius:50%;background:rgba(255,253,240,.92);
-    box-shadow:0 0 10px rgba(255,236,176,.95), 0 0 22px rgba(255,247,214,.65);animation:moteUp linear infinite;
-  }
-  .pl-motes i:nth-child(1){left:14%;animation-duration:12s;animation-delay:-2s}
-  .pl-motes i:nth-child(2){left:31%;animation-duration:15s;animation-delay:-7s;width:4px;height:4px}
-  .pl-motes i:nth-child(3){left:64%;animation-duration:13s;animation-delay:-4s}
-  .pl-motes i:nth-child(4){left:80%;animation-duration:17s;animation-delay:-9s;width:4px;height:4px}
-  .pl-motes i:nth-child(5){left:48%;animation-duration:14s;animation-delay:-11s}
-  @keyframes moteUp{0%{transform:translateY(0) scale(.8);opacity:0}14%{opacity:.9}100%{transform:translateY(-72vh) scale(1.1);opacity:0}}
 
-  .pl-top{
+  .lp-scene{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  .lp-halo{
+    fill:var(--glow);opacity:.55;filter:blur(18px);
+    animation:haloPulse var(--dur,7.5s) ease-in-out infinite;animation-delay:var(--delay,0s);
+    transform-box:fill-box;transform-origin:center;
+  }
+  .lp-halo.core{filter:blur(8px);opacity:.62;animation-duration:calc(var(--dur,7.5s) * .8)}
+  @keyframes haloPulse{0%,100%{opacity:.36;transform:scale(.92)}50%{opacity:.82;transform:scale(1.07)}}
+  .lp.tapped .lp-halo{animation:haloFlash .7s ease-out !important}
+  @keyframes haloFlash{0%{opacity:.55;transform:scale(.96)}45%{opacity:.96;transform:scale(1.12)}100%{opacity:.55;transform:scale(1)}}
+  .lp-float{
+    animation:lotusBob var(--bob,9s) ease-in-out infinite;animation-delay:var(--delay,0s);
+    transform-box:fill-box;transform-origin:center bottom;
+  }
+  @keyframes lotusBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.2deg)}}
+  .lp-petals{filter:drop-shadow(0 0 5px var(--glow))}
+  .lp-petal{stroke:rgba(255,255,255,.42);stroke-width:1;stroke-linejoin:round}
+  .lotus-cyan{--c1:#25b6c3;--c2:#4dd3d2;--c3:#93eeea;--c4:#e4fffd;--glow:rgba(68,224,232,.8)}
+  .lotus-yellow{--c1:#e6a52c;--c2:#ffc94f;--c3:#ffe28a;--c4:#fff6d4;--glow:rgba(255,208,92,.85)}
+  .lotus-red{--c1:#df5658;--c2:#ff7c72;--c3:#ffab97;--c4:#ffe2d6;--glow:rgba(255,120,104,.8)}
+  .lotus-white{--c1:#b9dff2;--c2:#dcf3fd;--c3:#f5fcff;--c4:#ffffff;--glow:rgba(215,246,255,.98)}
+  .lotus-white .lp-petal{stroke:rgba(108,166,205,.5)}
+  .lp-petal.p1{fill:var(--c1);opacity:.95}
+  .lp-petal.p2{fill:var(--c2);opacity:.96}
+  .lp-petal.p3{fill:var(--c3);opacity:.97}
+  .lp-petal.p4{fill:var(--c4)}
+  .lp-seed{fill:#ffe08a;stroke:#ebb64a;stroke-width:1}
+  .lp-seeddot{fill:#fff4c6}
+  .lp-leaf{fill:#6cc4a7;opacity:.82}
+  .lp-leaf.light{fill:#96d8be;opacity:.72}
+  .lp-ripple{
+    fill:none;stroke:#ffffff;stroke-width:1.2;opacity:.5;
+    animation:ripplePulse var(--rdur,7s) ease-in-out infinite;animation-delay:var(--rdelay,0s);
+    transform-box:fill-box;transform-origin:center;
+  }
+  @keyframes ripplePulse{0%,100%{transform:scale(1);opacity:.48}50%{transform:scale(1.06);opacity:.24}}
+  .lp-wave{
+    fill:none;stroke:#ffffff;stroke-width:1.3;stroke-linecap:round;opacity:.38;
+    stroke-dasharray:18 34;animation:waveMove 20s linear infinite;
+  }
+  @keyframes waveMove{to{stroke-dashoffset:-208}}
+  .lp-twinkle{
+    fill:#fffdf0;animation:twinkle var(--tw,3.6s) ease-in-out infinite;animation-delay:var(--twd,0s);
+    transform-box:fill-box;transform-origin:center;
+  }
+  @keyframes twinkle{0%,100%{opacity:.18;transform:scale(.7)}50%{opacity:1;transform:scale(1.12)}}
+
+  .lp-bokeh{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .lp-bokeh i{position:absolute;border-radius:50%;filter:blur(6px);opacity:.4;animation:bokehFloat 18s ease-in-out infinite alternate}
+  .lp-bokeh i:nth-child(1){width:90px;height:90px;left:8%;top:16%;background:radial-gradient(circle,rgba(120,230,235,.5),rgba(120,230,235,0) 70%);animation-duration:18s}
+  .lp-bokeh i:nth-child(2){width:70px;height:70px;right:10%;top:20%;background:radial-gradient(circle,rgba(255,218,130,.55),rgba(255,218,130,0) 70%);animation-duration:21s;animation-delay:-5s}
+  .lp-bokeh i:nth-child(3){width:110px;height:110px;left:20%;top:30%;background:radial-gradient(circle,rgba(255,180,170,.42),rgba(255,180,170,0) 70%);animation-duration:24s;animation-delay:-9s}
+  .lp-bokeh i:nth-child(4){width:80px;height:80px;right:22%;top:32%;background:radial-gradient(circle,rgba(255,255,255,.68),rgba(255,255,255,0) 70%);animation-duration:20s;animation-delay:-12s}
+  @keyframes bokehFloat{from{transform:translate(-4px,-6px)}to{transform:translate(6px,10px)}}
+
+  .lp-motes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .lp-motes i{
+    position:absolute;bottom:6%;width:5px;height:5px;border-radius:50%;background:rgba(255,253,240,.94);
+    box-shadow:0 0 10px rgba(255,238,186,.95), 0 0 22px rgba(255,247,214,.7);animation:moteUp linear infinite;
+  }
+  .lp-motes i:nth-child(1){left:12%;animation-duration:13s;animation-delay:-2s}
+  .lp-motes i:nth-child(2){left:28%;animation-duration:16s;animation-delay:-7s;width:4px;height:4px}
+  .lp-motes i:nth-child(3){left:52%;animation-duration:14s;animation-delay:-4s}
+  .lp-motes i:nth-child(4){left:73%;animation-duration:18s;animation-delay:-9s;width:4px;height:4px}
+  .lp-motes i:nth-child(5){left:88%;animation-duration:15s;animation-delay:-11s}
+  .lp-motes i:nth-child(6){left:40%;animation-duration:17s;animation-delay:-13s;width:3px;height:3px}
+  @keyframes moteUp{0%{transform:translateY(0) scale(.8);opacity:0}14%{opacity:.9}100%{transform:translateY(-76vh) scale(1.1);opacity:0}}
+
+  .lp-top{
     position:relative;z-index:4;flex:0 0 auto;display:flex;align-items:center;gap:10px;
     padding:calc(13px + env(safe-area-inset-top)) 16px 4px;
   }
-  .pl-back{
+  .lp-back{
     padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.95);
     color:#27557c;font-size:12.5px;letter-spacing:.04em;backdrop-filter:blur(8px);white-space:nowrap;flex:0 0 auto;
     box-shadow:0 5px 14px -9px rgba(28,95,155,.5);
   }
-  .pl-back:active{transform:scale(.96)}
-  .pl-heading{flex:1;min-width:0;text-align:center}
-  .pl-heading b{
+  .lp-back:active{transform:scale(.96)}
+  .lp-heading{flex:1;min-width:0;text-align:center}
+  .lp-heading b{
     display:block;font-family:var(--serif);font-size:21px;letter-spacing:.2em;text-indent:.2em;font-weight:600;
-    color:#1b486f;text-shadow:0 1px 0 rgba(255,255,255,.85), 0 6px 18px rgba(255,255,255,.75);
+    color:#194a70;text-shadow:0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(255,255,255,.8);
   }
-  .pl-heading small{display:block;font-size:10px;letter-spacing:.08em;color:#4b799a;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pl-spacer{width:54px;flex:0 0 auto}
+  .lp-heading small{display:block;font-size:10px;letter-spacing:.06em;color:#447795;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-spacer{width:54px;flex:0 0 auto}
 
-  .pl-stage{position:relative;z-index:3;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 16px 0}
-  .pl-arch{position:relative;height:min(36vh,360px);max-width:84vw;display:flex;align-items:center;justify-content:center}
-  .pl-halo{
-    position:absolute;left:50%;top:50%;width:min(96vw,500px);aspect-ratio:1;border-radius:50%;
-    transform:translate(-50%,-50%);pointer-events:none;filter:blur(1px);
-    background:radial-gradient(circle, rgba(255,252,236,.96) 0%, rgba(255,246,212,.58) 30%, rgba(255,240,190,0) 66%);
-    animation:plHalo 6s ease-in-out infinite;
-  }
-  @keyframes plHalo{0%,100%{opacity:.86;transform:translate(-50%,-50%) scale(.98)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}}
-  .pl-halo.flash{animation:plHaloFlash .65s ease-out}
-  @keyframes plHaloFlash{0%{transform:translate(-50%,-50%) scale(.97);opacity:.86}45%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.02);opacity:.92}}
-  .pl-pedestal{
-    position:absolute;left:50%;bottom:-10px;width:112%;height:24px;transform:translateX(-50%);
-    background:radial-gradient(ellipse at center, rgba(255,250,232,.95), rgba(244,208,146,.5) 56%, rgba(244,208,146,0) 76%);
-    filter:blur(1px);pointer-events:none;
-  }
-  .pl-frame{
-    position:relative;z-index:2;height:100%;padding:7px;border-radius:999px 999px 22px 22px;
-    background:linear-gradient(180deg,#fff9ea 0%,#ffe9b5 36%,#f4d18a 100%);
-    box-shadow:0 0 0 1.5px rgba(255,255,255,.92), 0 0 0 3px rgba(240,196,110,.55),
-      0 18px 44px -18px rgba(40,110,160,.55), 0 0 60px rgba(255,235,180,.72);
-  }
-  .pl-frame img{
-    display:block;height:100%;width:auto;max-width:100%;object-fit:cover;
-    border-radius:999px 999px 17px 17px;filter:brightness(1.14) saturate(1.04) contrast(1.01);
-    background:#2b3a48;box-shadow:0 8px 24px rgba(30,80,120,.28);
-  }
-
-  .pl-bottom{position:relative;z-index:4;flex:0 0 auto;padding:0 14px calc(9px + env(safe-area-inset-bottom))}
-  .pl-credit{
-    width:fit-content;margin:0 auto 5px;padding:3px 10px;border-radius:999px;
-    background:rgba(255,255,255,.5);backdrop-filter:blur(4px);
-    text-align:center;font-size:9px;letter-spacing:.03em;color:rgba(40,88,124,.7);line-height:1.4;
-  }
-  .pl-practice{
+  .lp-bottom{position:relative;z-index:4;flex:0 0 auto;margin-top:auto;padding:0 14px calc(9px + env(safe-area-inset-bottom))}
+  .lp-practice{
     position:relative;display:flex;align-items:center;gap:12px;padding:11px 13px 11px 18px;border-radius:26px;
-    background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.96);
+    background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.96);
     box-shadow:0 14px 34px -20px rgba(30,100,160,.45);backdrop-filter:blur(12px);
   }
-  .pl-info{flex:1;min-width:0;text-align:left}
-  .pl-sutra{font-size:11.5px;letter-spacing:.05em;color:#5b85a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pl-count{display:flex;align-items:baseline;gap:5px;margin-top:2px;color:#1f4a70}
-  .pl-count b{
+  .lp-info{flex:1;min-width:0;text-align:left}
+  .lp-sutra{font-size:11.5px;letter-spacing:.05em;color:#5b85a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-count{display:flex;align-items:baseline;gap:5px;margin-top:2px;color:#1f4a70}
+  .lp-count b{
     font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;
     background:linear-gradient(135deg,#3f8af0,#2f6fd8);-webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .pl-count span{font-size:11px;color:#6a90ad;letter-spacing:.03em}
-  .pl-count em{font-style:normal;font-size:10.5px;color:#7d9fb8;margin-left:3px}
-  .pl-count.done b{background:linear-gradient(135deg,#16b09a,#3f96e8);-webkit-background-clip:text;background-clip:text}
-  .pl-tap{
+  .lp-count span{font-size:11px;color:#6a90ad;letter-spacing:.03em}
+  .lp-count em{font-style:normal;font-size:10.5px;color:#7d9fb8;margin-left:3px}
+  .lp-count.done b{background:linear-gradient(135deg,#16b09a,#3f96e8);-webkit-background-clip:text;background-clip:text}
+  .lp-tap{
     position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:50%;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;
     background:linear-gradient(145deg,#72beff 0%,#4a96f2 52%,#3476df 100%);
@@ -496,12 +525,12 @@
     box-shadow:0 10px 24px -10px rgba(36,110,215,.75), inset 0 1px 0 rgba(255,255,255,.42);
     transition:transform .12s cubic-bezier(.3,1.4,.5,1);
   }
-  .pl-tap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(74,150,242,.25);animation:tapRing 3.4s ease-out infinite;pointer-events:none}
+  .lp-tap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(74,150,242,.25);animation:tapRing 3.4s ease-out infinite;pointer-events:none}
   @keyframes tapRing{0%{transform:scale(.94);opacity:.55}70%{transform:scale(1.16);opacity:0}100%{opacity:0}}
-  .pl-tap:active{transform:scale(.94)}
-  .pl-tap .tl svg{width:22px;height:22px;display:block;margin:0 auto}
-  .pl-tap b{font-size:11px;font-weight:600;letter-spacing:.02em}
-  .pl-tap small{font-size:8.5px;color:rgba(255,255,255,.88);letter-spacing:.06em}
+  .lp-tap:active{transform:scale(.94)}
+  .lp-tap .tl svg{width:22px;height:22px;display:block;margin:0 auto}
+  .lp-tap b{font-size:11px;font-weight:600;letter-spacing:.02em}
+  .lp-tap small{font-size:8.5px;color:rgba(255,255,255,.88);letter-spacing:.06em}
 
   .temple-fx{position:absolute;right:56px;bottom:62px;width:0;height:0;pointer-events:none;z-index:5}
   .temple-petal{
@@ -521,11 +550,11 @@
   @keyframes tapRipple{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.55);opacity:0}}
 
   @media (max-height:700px){
-    .pl-heading b{font-size:19px}
-    .pl-arch{height:min(30vh,290px)}
-    .pl-practice{padding:9px 12px 9px 16px}
-    .pl-count b{font-size:26px}
-    .pl-tap{width:82px;height:82px}
+    .lp-scene{transform:translateY(-5.5%)}
+    .lp-heading b{font-size:19px}
+    .lp-practice{padding:9px 12px 9px 16px}
+    .lp-count b{font-size:26px}
+    .lp-tap{width:82px;height:82px}
     .temple-fx{right:50px;bottom:56px}
   }
 </style>
@@ -573,7 +602,7 @@
     <span class="te-ic" aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/><path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/><path d="M8.6 10.2c2.9 1 5.2 2.7 6.9 4.8"/><path d="M23.4 10.2c-2.9 1-5.2 2.7-6.9 4.8"/><path d="M5.5 16.6c3.2-.6 6-.1 8.3 1.5 1.3.9 2 2 2.2 3.2"/><path d="M26.5 16.6c-3.2-.6-6-.1-8.3 1.5-1.3.9-2 2-2.2 3.2"/><path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>
     </span>
-    <span class="te-txt"><b>进入极乐世界</b><small>西方三聖 · 清净念佛</small></span>
+    <span class="te-txt"><b>进入莲池</b><small>青黄赤白 · 四色莲华</small></span>
     <span class="te-arrow" aria-hidden="true">›</span>
   </button>
 
@@ -634,7 +663,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261223d';
+var APP_VER = '20261223e';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1725,8 +1754,8 @@ function openSettings(){
   $('sInstall').addEventListener('click', startInstall);
 }
 
-/* ---------- 虚拟佛堂 → 西方极乐世界 ---------- */
-var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+/* ---------- 七宝莲池（四色莲华，依《佛说阿弥陀经》） ---------- */
+var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/>' +
   '<path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/>' +
   '<path d="M8.6 10.2c2.9 1 5.2 2.7 6.9 4.8"/>' +
@@ -1735,36 +1764,86 @@ var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" s
   '<path d="M26.5 16.6c-3.2-.6-6-.1-8.3 1.5-1.3.9-2 2-2.2 3.2"/>' +
   '<path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>';
 
+function lpRing(angles, cls, scale){
+  return angles.map(function(a){
+    return '<use href="#lpPetal" class="lp-petal ' + cls + '" transform="rotate(' + a + ') scale(' + scale + ')"/>';
+  }).join('');
+}
+function lpLotus(color, x, y, s, opt){
+  opt = opt || {};
+  var dur = opt.dur || 7.5, delay = opt.delay || -1, bob = opt.bob || 9, rdur = opt.rdur || 7;
+  var petals = lpRing([-78, -54, -28, 0, 28, 54, 78], 'p1', 1.12) +
+               lpRing([-62, -32, 0, 32, 62], 'p2', .96) +
+               lpRing([-38, 0, 38], 'p3', .8) +
+               lpRing([0], 'p4', .62);
+  var dots = '';
+  [[-4, -6], [0, -8], [4, -6], [-2, -3], [2, -3]].forEach(function(p){
+    dots += '<circle class="lp-seeddot" cx="' + p[0] + '" cy="' + p[1] + '" r="1.1"/>';
+  });
+  return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')" class="lotus-' + color + '">' +
+    '<ellipse class="lp-halo" cx="0" cy="-30" rx="86" ry="62" style="--dur:' + dur + 's;--delay:' + delay + 's"/>' +
+    '<ellipse class="lp-halo core" cx="0" cy="-24" rx="54" ry="42" style="--dur:' + dur + 's;--delay:' + delay + 's"/>' +
+    '<ellipse class="lp-leaf" cx="0" cy="8" rx="52" ry="11"/>' +
+    '<ellipse class="lp-leaf light" cx="-24" cy="4" rx="24" ry="5.5"/>' +
+    '<ellipse class="lp-ripple" cx="0" cy="12" rx="74" ry="16" style="--rdur:' + rdur + 's;--rdelay:' + delay + 's"/>' +
+    '<g class="lp-float" style="--bob:' + bob + 's;--delay:' + delay + 's">' +
+      '<g class="lp-petals">' + petals + '</g>' +
+      '<ellipse class="lp-seed" cx="0" cy="-4" rx="9" ry="6"/>' + dots +
+    '</g></g>';
+}
+function lpScene(){
+  var waves = '';
+  [512, 540, 575, 628, 690, 752].forEach(function(y, i){
+    waves += '<path class="lp-wave" d="M-20 ' + y + ' q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" style="animation-delay:-' + (i * 3.1) + 's;opacity:' + (0.42 - i * 0.045).toFixed(2) + '"/>';
+  });
+  var sparkles = '';
+  [[34, 150, .55, 2.2, -.4], [352, 190, .5, 1.8, -1.6], [120, 262, .6, 2.4, -2.8], [286, 318, .5, 2, -.8], [58, 352, .42, 1.6, -2.2], [332, 386, .5, 2.2, -3.2], [198, 118, .48, 1.8, -1.2]].forEach(function(t){
+    sparkles += '<path class="lp-twinkle" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" transform="translate(' + t[0] + ',' + t[1] + ') scale(' + t[2] + ')" style="--tw:' + t[3] + 's;--twd:' + t[4] + 's"/>';
+  });
+  var far = lpLotus('white', 48, 468, .46, { dur: 8, delay: -2, bob: 9, rdur: 7 }) +
+            lpLotus('cyan', 144, 462, .42, { dur: 7, delay: -4, bob: 10, rdur: 8 }) +
+            lpLotus('yellow', 242, 470, .4, { dur: 9, delay: -6, bob: 8.5, rdur: 7.5 });
+  var near = lpLotus('cyan', 82, 590, 1.28, { dur: 7, delay: -1.6, bob: 9, rdur: 6.5 }) +
+             lpLotus('yellow', 298, 520, 1.12, { dur: 8.4, delay: -3.2, bob: 10.5, rdur: 8 }) +
+             lpLotus('white', 322, 636, 1.05, { dur: 7.8, delay: -2.2, bob: 8.6, rdur: 7.4 }) +
+             lpLotus('red', 194, 668, 1.55, { dur: 9, delay: -4.4, bob: 11, rdur: 9 });
+  return '<svg class="lp-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<defs>' +
+      '<path id="lpPetal" d="M0 6 C-12 -6 -17 -22 -8 -40 C-5 -45 -2 -45 0 -48 C2 -45 5 -45 8 -40 C17 -22 12 -6 0 6 Z"/>' +
+      '<radialGradient id="lpHaze" cx=".5" cy=".5" r=".5">' +
+        '<stop offset="0" stop-color="#fffdf0" stop-opacity=".95"/>' +
+        '<stop offset=".55" stop-color="#fff3cf" stop-opacity=".5"/>' +
+        '<stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>' +
+      '</radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="195" cy="472" rx="300" ry="96" fill="url(#lpHaze)"/>' +
+    waves + sparkles + far + near +
+  '</svg>';
+}
 function openTemple(){
   var s = currentSutra();
   if(!s) return;
   closeSheet();
   if(R) closeReader();
-  $('templeRoot').innerHTML = '<div class="pl" id="temple" role="dialog" aria-modal="true" aria-label="西方極樂世界">' +
-    '<img class="pl-bg" src="./pureland-scene.svg" alt="" aria-hidden="true">' +
-    '<div class="pl-rays" aria-hidden="true"></div>' +
-    '<div class="pl-clouds" aria-hidden="true"></div>' +
-    '<div class="pl-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
-    '<div class="pl-top">' +
-      '<button class="pl-back" id="templeClose" type="button">‹ 返回</button>' +
-      '<div class="pl-heading"><b>西方極樂世界</b><small>阿彌陀佛 · 觀世音菩薩 · 大勢至菩薩</small></div>' +
-      '<span class="pl-spacer" aria-hidden="true"></span>' +
+  $('templeRoot').innerHTML = '<div class="lp" id="temple" role="dialog" aria-modal="true" aria-label="七寶蓮池">' +
+    '<div class="lp-rays" aria-hidden="true"></div>' +
+    '<div class="lp-sun" aria-hidden="true"></div>' +
+    '<div class="lp-clouds" aria-hidden="true"></div>' +
+    '<div class="lp-bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+    lpScene() +
+    '<div class="lp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+    '<div class="lp-top">' +
+      '<button class="lp-back" id="templeClose" type="button">‹ 返回</button>' +
+      '<div class="lp-heading"><b>七寶蓮池</b><small>青色青光 · 黃色黃光 · 赤色赤光 · 白色白光</small></div>' +
+      '<span class="lp-spacer" aria-hidden="true"></span>' +
     '</div>' +
-    '<div class="pl-stage">' +
-      '<div class="pl-arch">' +
-        '<div class="pl-halo" id="templeHalo" aria-hidden="true"></div>' +
-        '<div class="pl-pedestal" aria-hidden="true"></div>' +
-        '<div class="pl-frame"><img src="./west-triad.jpg" alt="西方三聖像：阿彌陀佛、觀世音菩薩、大勢至菩薩"></div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="pl-bottom">' +
-      '<div class="pl-credit">西方三聖像 · 高麗時代阿彌陀三尊圖（CC0）</div>' +
-      '<div class="pl-practice">' +
-        '<div class="pl-info">' +
-          '<div class="pl-sutra" id="templeSutra"></div>' +
-          '<div class="pl-count" id="templeCountRow"><b id="templeCount">0</b><span>遍 · 今日</span><em id="templeGoal"></em></div>' +
+    '<div class="lp-bottom">' +
+      '<div class="lp-practice">' +
+        '<div class="lp-info">' +
+          '<div class="lp-sutra" id="templeSutra"></div>' +
+          '<div class="lp-count" id="templeCountRow"><b id="templeCount">0</b><span>遍 · 今日</span><em id="templeGoal"></em></div>' +
         '</div>' +
-        '<button class="pl-tap" id="templeTap" type="button" aria-label="记 1 遍"><span class="tl">' + TEMPLE_LOTUS + '</span><b>轻点记 1 遍</b><small>念佛 · 持咒</small></button>' +
+        '<button class="lp-tap" id="templeTap" type="button" aria-label="记 1 遍"><span class="tl">' + TEMPLE_LOTUS + '</span><b>轻点记 1 遍</b><small>念佛 · 持咒</small></button>' +
         '<div class="temple-fx" id="templeFx" aria-hidden="true"></div>' +
       '</div>' +
     '</div>' +
@@ -1802,8 +1881,13 @@ function templeTap(){
   }
 }
 function templeFx(){
-  var halo = $('templeHalo');
-  if(halo){ halo.classList.remove('flash'); void halo.offsetWidth; halo.classList.add('flash'); }
+  var root = $('temple');
+  if(root){
+    root.classList.remove('tapped');
+    void root.offsetWidth;
+    root.classList.add('tapped');
+    setTimeout(function(){ if($('temple')) $('temple').classList.remove('tapped'); }, 720);
+  }
   var tap = $('templeTap');
   if(tap){
     var r = document.createElement('span');
