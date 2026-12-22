@@ -104,7 +104,43 @@ function exportCSV(state){
   return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
 }
 
-const api = { createEmptyState, addEntry, exportJSON, importJSON, exportCSV, validateState };
+function practiceDays(state){
+  const set = new Set();
+  for(const e of (state && state.entries) || []) set.add(e.date);
+  return Array.from(set).sort();
+}
+
+function shiftDateStr(dateStr, delta){
+  const p = dateStr.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta));
+  return d.toISOString().slice(0, 10);
+}
+
+function currentStreak(state, today){
+  const set = new Set(practiceDays(state));
+  let day = today || new Date().toISOString().slice(0, 10);
+  if(!set.has(day)) day = shiftDateStr(day, -1);
+  let n = 0;
+  while(set.has(day)){ n++; day = shiftDateStr(day, -1); }
+  return n;
+}
+
+function bestStreak(state){
+  const days = practiceDays(state);
+  let best = 0, run = 0, prev = '';
+  for(const d of days){
+    run = (prev && shiftDateStr(prev, 1) === d) ? run + 1 : 1;
+    if(run > best) best = run;
+    prev = d;
+  }
+  return best;
+}
+
+function badgeCount(state){
+  return Math.min(12, Math.floor(practiceDays(state).length / 30));
+}
+
+const api = { createEmptyState, addEntry, exportJSON, importJSON, exportCSV, validateState, practiceDays, currentStreak, bestStreak, badgeCount };
 if(typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.PersonalData = api;
 

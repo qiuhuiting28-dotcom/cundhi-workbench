@@ -360,7 +360,7 @@
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
 
-  /* ---------- 七宝莲池 · 四色莲华 ---------- */
+  /* ---------- 莲池入口 ---------- */
   .temple-entry{
     display:flex;align-items:center;gap:11px;width:100%;margin:4px 0 12px;padding:10px 13px 10px 11px;
     border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(233,245,255,.92));
@@ -379,80 +379,145 @@
   .temple-entry .te-txt small{font-size:10.5px;color:#8296ae;letter-spacing:.06em}
   .temple-entry .te-arrow{color:#8fb4dd;font-size:20px;line-height:1;flex:0 0 auto;padding-right:2px}
 
+  /* ---------- 连胜打卡 ---------- */
+  .streak-card{
+    margin:2px 0 12px;padding:14px 14px 13px;border-radius:22px;
+    background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(236,247,255,.94));
+    border:1px solid rgba(255,255,255,.96);box-shadow:var(--shadow-sm);backdrop-filter:blur(8px);
+  }
+  .sk-head{display:flex;align-items:center;gap:10px}
+  .sk-ico{
+    width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;color:#fff;
+    background:linear-gradient(135deg,#ffd98a,#ffb65c);
+    box-shadow:0 8px 18px -10px rgba(225,140,40,.85), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .sk-ico svg{width:22px;height:22px}
+  .sk-tt{flex:1;min-width:0}
+  .sk-tt b{display:block;font-size:14px;color:var(--ink);letter-spacing:.05em}
+  .sk-tt small{display:block;font-size:10.5px;color:#7f95ac;margin-top:2px;line-height:1.45}
+  .sk-streak{flex:0 0 auto;text-align:right;color:#e07a2f}
+  .sk-streak b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .sk-streak span{display:block;font-size:10px;color:#9b7b5f;margin-top:2px}
+  .sk-week{display:flex;justify-content:space-between;gap:5px;margin:12px 0 9px}
+  .sk-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .sk-day .dot{
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e9f2fa;
+    color:#fff;border:1.5px solid transparent;
+  }
+  .sk-day .dot svg{width:17px;height:17px;opacity:0}
+  .sk-day.on .dot{background:linear-gradient(145deg,#8fd2ff,#4d96f2);color:#fff;box-shadow:0 4px 10px -5px rgba(47,110,215,.7)}
+  .sk-day.on .dot svg{opacity:1}
+  .sk-day.today .dot{border-color:#4d96f2;box-shadow:0 0 0 3px rgba(77,150,242,.15)}
+  .sk-day .lb{font-size:9px;color:#8aa2b7}
+  .sk-day.today .lb{color:#3f7ac4;font-weight:700}
+  .sk-garden-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .sk-garden-head b{font-size:12px;color:#2d5c80;letter-spacing:.03em}
+  .sk-garden-head b i{font-style:normal;font-size:16px;color:#3a78c9;margin:0 1px}
+  .sk-garden-head span{font-size:10px;color:#7f9ab0}
+  .sk-garden{display:flex;align-items:center;gap:1px;overflow-x:auto;padding:5px 0 3px;min-height:32px;scrollbar-width:none}
+  .sk-garden::-webkit-scrollbar{display:none}
+  .sk-garden svg{width:22px;height:22px;flex:0 0 auto}
+  .sk-garden .sk-empty{font-size:11px;color:#8fa6ba;padding:2px 0;white-space:nowrap}
+  .sk-progress{height:7px;border-radius:99px;background:#e3eef8;overflow:hidden;margin:5px 0 6px}
+  .sk-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7cc2ff,#4f9bf5,#8a7cf0);transition:width .5s ease}
+  .sk-next{font-size:10.5px;color:#6d8aa2;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+  .sk-next b{color:#3b76c4;font-weight:700}
+  .sk-badges{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 4px}
+  .sk-badge{position:relative;width:100%;max-width:50px;aspect-ratio:1;margin:0 auto;padding:0;border:none;background:none;border-radius:50%;transition:transform .15s ease}
+  .sk-badge:active{transform:scale(.93)}
+  .sk-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(40,90,140,.22))}
+  .sk-badge.locked svg{filter:grayscale(1) brightness(1.04);opacity:.36}
+  .sk-badge.locked::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%, rgba(242,248,254,.55), rgba(235,242,249,.15))}
+  .sk-badge.fresh::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffd27a;animation:badgeGlow 1.5s ease-in-out infinite}
+  @keyframes badgeGlow{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+
+  /* ---------- 莲池 · 全屏光景 ---------- */
   .lp{
     position:fixed;inset:0;z-index:78;display:flex;flex-direction:column;overflow:hidden;color:#1f4a70;
-    background:linear-gradient(180deg,#eefaff 0%,#d9f2ff 28%,#c2ebff 47%,#a2dcf8 56%,#86cff1 72%,#6dbfe8 100%);
+    background:linear-gradient(180deg,#f2fbff 0%,#e0f5ff 26%,#c6eeff 46%,#a6e0fb 56%,#89d3f5 72%,#6fc2ea 100%);
     animation:templeIn .32s ease;
   }
   @keyframes templeIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
   .lp-rays{
-    position:absolute;left:50%;top:23%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);
-    z-index:0;pointer-events:none;opacity:.45;mix-blend-mode:soft-light;
-    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,253,240,.66) 0deg 4deg, rgba(255,253,240,0) 4deg 16deg);
-    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 24%, transparent 60%);
-    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 24%, transparent 60%);
-    animation:raysSpin 150s linear infinite;
+    position:absolute;left:50%;top:24%;width:200vmax;height:200vmax;transform:translate(-50%,-50%);
+    z-index:0;pointer-events:none;opacity:.62;mix-blend-mode:screen;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,253,240,.7) 0deg 4deg, rgba(255,253,240,0) 4deg 15deg);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 26%, transparent 62%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.55) 26%, transparent 62%);
+    animation:raysSpin 140s linear infinite;
   }
   @keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
   .lp-sun{
-    position:absolute;left:50%;top:17%;width:min(125vw,600px);aspect-ratio:1;transform:translate(-50%,-50%);
+    position:absolute;left:50%;top:18%;width:min(150vw,700px);aspect-ratio:1;transform:translate(-50%,-50%);
     border-radius:50%;pointer-events:none;z-index:0;
-    background:radial-gradient(circle, rgba(255,254,242,.96) 0%, rgba(255,247,214,.58) 30%, rgba(255,244,200,0) 68%);
-    animation:sunPulse 9s ease-in-out infinite;
+    background:radial-gradient(circle, rgba(255,255,248,1) 0%, rgba(255,249,224,.72) 26%, rgba(255,244,208,.35) 48%, rgba(255,244,208,0) 70%);
+    animation:sunPulse 8s ease-in-out infinite;
   }
-  @keyframes sunPulse{0%,100%{opacity:.82;transform:translate(-50%,-50%) scale(.98)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+  @keyframes sunPulse{0%,100%{opacity:.85;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+  .lp-aura{
+    position:absolute;inset:-6%;z-index:0;pointer-events:none;mix-blend-mode:screen;opacity:.95;
+    background:
+      radial-gradient(42% 32% at 18% 60%, rgba(50,222,235,.4), rgba(50,222,235,0) 72%),
+      radial-gradient(38% 30% at 84% 46%, rgba(255,203,86,.44), rgba(255,203,86,0) 72%),
+      radial-gradient(48% 34% at 52% 82%, rgba(255,108,98,.36), rgba(255,108,98,0) 72%),
+      radial-gradient(42% 34% at 50% 30%, rgba(255,255,255,.72), rgba(255,255,255,0) 72%);
+    animation:auraDrift 16s ease-in-out infinite alternate;
+  }
+  @keyframes auraDrift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(0,-1.5%)}}
   .lp-clouds{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
   .lp-clouds::before,.lp-clouds::after{
-    content:'';position:absolute;left:-45%;width:190%;height:140px;filter:blur(1.5px);
+    content:'';position:absolute;left:-45%;width:190%;height:150px;filter:blur(3px);
     background:
-      radial-gradient(closest-side at 14% 60%, rgba(255,255,255,.88), rgba(255,255,255,0) 72%),
-      radial-gradient(closest-side at 34% 44%, rgba(255,255,255,.8), rgba(255,255,255,0) 70%),
-      radial-gradient(closest-side at 55% 62%, rgba(255,255,255,.76), rgba(255,255,255,0) 72%),
-      radial-gradient(closest-side at 76% 46%, rgba(255,255,255,.82), rgba(255,255,255,0) 70%);
+      radial-gradient(closest-side at 14% 60%, rgba(255,255,255,.9), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 34% 44%, rgba(255,255,255,.82), rgba(255,255,255,0) 70%),
+      radial-gradient(closest-side at 55% 62%, rgba(255,255,255,.78), rgba(255,255,255,0) 72%),
+      radial-gradient(closest-side at 76% 46%, rgba(255,255,255,.84), rgba(255,255,255,0) 70%);
     animation:cloudDrift 85s ease-in-out infinite alternate;
   }
-  .lp-clouds::before{top:8%;opacity:.5}
-  .lp-clouds::after{top:31%;opacity:.32;animation-duration:105s;animation-direction:alternate-reverse}
+  .lp-clouds::before{top:7%;opacity:.6}
+  .lp-clouds::after{top:33%;opacity:.4;animation-duration:105s;animation-direction:alternate-reverse}
   @keyframes cloudDrift{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
 
-  .lp-scene{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  .lp-scene{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
   .lp-halo{
-    fill:var(--glow);opacity:.55;filter:blur(18px);
+    fill:var(--glow);opacity:.55;filter:blur(24px);
     animation:haloPulse var(--dur,7.5s) ease-in-out infinite;animation-delay:var(--delay,0s);
     transform-box:fill-box;transform-origin:center;
   }
-  .lp-halo.core{filter:blur(8px);opacity:.62;animation-duration:calc(var(--dur,7.5s) * .8)}
-  @keyframes haloPulse{0%,100%{opacity:.36;transform:scale(.92)}50%{opacity:.82;transform:scale(1.07)}}
+  .lp-halo.mid{filter:blur(11px);opacity:.56;animation-duration:calc(var(--dur,7.5s) * .86)}
+  .lp-halo.core{filter:blur(5px);fill:var(--corec,#fffbe8);opacity:.4;animation-duration:calc(var(--dur,7.5s) * .7)}
+  @keyframes haloPulse{0%,100%{opacity:.36;transform:scale(.9)}50%{opacity:.9;transform:scale(1.13)}}
   .lp.tapped .lp-halo{animation:haloFlash .7s ease-out !important}
-  @keyframes haloFlash{0%{opacity:.55;transform:scale(.96)}45%{opacity:.96;transform:scale(1.12)}100%{opacity:.55;transform:scale(1)}}
+  @keyframes haloFlash{0%{opacity:.55;transform:scale(.96)}45%{opacity:1;transform:scale(1.16)}100%{opacity:.6;transform:scale(1)}}
   .lp-float{
     animation:lotusBob var(--bob,9s) ease-in-out infinite;animation-delay:var(--delay,0s);
     transform-box:fill-box;transform-origin:center bottom;
   }
   @keyframes lotusBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.2deg)}}
-  .lp-petals{filter:drop-shadow(0 0 5px var(--glow))}
-  .lp-petal{stroke:rgba(255,255,255,.42);stroke-width:1;stroke-linejoin:round}
-  .lotus-cyan{--c1:#25b6c3;--c2:#4dd3d2;--c3:#93eeea;--c4:#e4fffd;--glow:rgba(68,224,232,.8)}
-  .lotus-yellow{--c1:#e6a52c;--c2:#ffc94f;--c3:#ffe28a;--c4:#fff6d4;--glow:rgba(255,208,92,.85)}
-  .lotus-red{--c1:#df5658;--c2:#ff7c72;--c3:#ffab97;--c4:#ffe2d6;--glow:rgba(255,120,104,.8)}
-  .lotus-white{--c1:#b9dff2;--c2:#dcf3fd;--c3:#f5fcff;--c4:#ffffff;--glow:rgba(215,246,255,.98)}
-  .lotus-white .lp-petal{stroke:rgba(108,166,205,.5)}
-  .lp-petal.p1{fill:var(--c1);opacity:.95}
-  .lp-petal.p2{fill:var(--c2);opacity:.96}
-  .lp-petal.p3{fill:var(--c3);opacity:.97}
-  .lp-petal.p4{fill:var(--c4)}
-  .lp-seed{fill:#ffe08a;stroke:#ebb64a;stroke-width:1}
-  .lp-seeddot{fill:#fff4c6}
-  .lp-leaf{fill:#6cc4a7;opacity:.82}
-  .lp-leaf.light{fill:#96d8be;opacity:.72}
+  .lp-petals{filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 14px var(--glow))}
+  .lp-ring.r-2{filter:drop-shadow(0 3px 3px rgba(64,22,40,.3))}
+  .lp-ring.r-3{filter:drop-shadow(0 2px 2px rgba(64,22,40,.26))}
+  .lp-petal{stroke:rgba(255,255,255,.44);stroke-width:.8;stroke-linejoin:round}
+  .lp-petal.back{stroke:rgba(255,255,255,.2);opacity:.92}
+  .lp-petal.p1{opacity:.97}
+  .lp-petal.p3{stroke:rgba(255,255,255,.56)}
+  .lp-vein{fill:none;stroke:rgba(255,255,255,.3);stroke-width:.75;stroke-linecap:round}
+  .lp-seed{fill:url(#lpSeedGrad);stroke:#e8b142;stroke-width:.8}
+  .lp-seeddot{fill:#fff7cf;opacity:.9}
+  .lp-stamen{stroke:rgba(255,238,176,.85);stroke-width:1.1;stroke-linecap:round;fill:none}
+  .lp-stamondot{fill:#fff4c2}
+  .lp-shadow{fill:rgba(16,74,112,.28);filter:blur(4px)}
+  .lp-reflect{fill:var(--glow);opacity:.32;filter:blur(10px)}
+  .lp-leaf{fill:url(#lpPadGrad);opacity:.95}
+  .lp-leaf-rim{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.1}
   .lp-ripple{
-    fill:none;stroke:#ffffff;stroke-width:1.2;opacity:.5;
+    fill:none;stroke:#ffffff;stroke-width:1.3;opacity:.55;
     animation:ripplePulse var(--rdur,7s) ease-in-out infinite;animation-delay:var(--rdelay,0s);
     transform-box:fill-box;transform-origin:center;
   }
-  @keyframes ripplePulse{0%,100%{transform:scale(1);opacity:.48}50%{transform:scale(1.06);opacity:.24}}
+  @keyframes ripplePulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.07);opacity:.22}}
   .lp-wave{
-    fill:none;stroke:#ffffff;stroke-width:1.3;stroke-linecap:round;opacity:.38;
+    fill:none;stroke:#ffffff;stroke-width:1.3;stroke-linecap:round;opacity:.4;
     stroke-dasharray:18 34;animation:waveMove 20s linear infinite;
   }
   @keyframes waveMove{to{stroke-dashoffset:-208}}
@@ -460,51 +525,58 @@
     fill:#fffdf0;animation:twinkle var(--tw,3.6s) ease-in-out infinite;animation-delay:var(--twd,0s);
     transform-box:fill-box;transform-origin:center;
   }
-  @keyframes twinkle{0%,100%{opacity:.18;transform:scale(.7)}50%{opacity:1;transform:scale(1.12)}}
+  @keyframes twinkle{0%,100%{opacity:.18;transform:scale(.7)}50%{opacity:1;transform:scale(1.14)}}
 
   .lp-bokeh{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-  .lp-bokeh i{position:absolute;border-radius:50%;filter:blur(6px);opacity:.4;animation:bokehFloat 18s ease-in-out infinite alternate}
-  .lp-bokeh i:nth-child(1){width:90px;height:90px;left:8%;top:16%;background:radial-gradient(circle,rgba(120,230,235,.5),rgba(120,230,235,0) 70%);animation-duration:18s}
-  .lp-bokeh i:nth-child(2){width:70px;height:70px;right:10%;top:20%;background:radial-gradient(circle,rgba(255,218,130,.55),rgba(255,218,130,0) 70%);animation-duration:21s;animation-delay:-5s}
-  .lp-bokeh i:nth-child(3){width:110px;height:110px;left:20%;top:30%;background:radial-gradient(circle,rgba(255,180,170,.42),rgba(255,180,170,0) 70%);animation-duration:24s;animation-delay:-9s}
-  .lp-bokeh i:nth-child(4){width:80px;height:80px;right:22%;top:32%;background:radial-gradient(circle,rgba(255,255,255,.68),rgba(255,255,255,0) 70%);animation-duration:20s;animation-delay:-12s}
-  @keyframes bokehFloat{from{transform:translate(-4px,-6px)}to{transform:translate(6px,10px)}}
+  .lp-bokeh i{position:absolute;border-radius:50%;filter:blur(7px);opacity:.68;animation:bokehFloat 18s ease-in-out infinite alternate}
+  .lp-bokeh i:nth-child(1){width:110px;height:110px;left:6%;top:14%;background:radial-gradient(circle,rgba(120,232,238,.62),rgba(120,232,238,0) 70%);animation-duration:18s}
+  .lp-bokeh i:nth-child(2){width:90px;height:90px;right:6%;top:18%;background:radial-gradient(circle,rgba(255,218,130,.66),rgba(255,218,130,0) 70%);animation-duration:21s;animation-delay:-5s}
+  .lp-bokeh i:nth-child(3){width:130px;height:130px;left:16%;top:30%;background:radial-gradient(circle,rgba(255,170,160,.5),rgba(255,170,160,0) 70%);animation-duration:24s;animation-delay:-9s}
+  .lp-bokeh i:nth-child(4){width:100px;height:100px;right:18%;top:32%;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);animation-duration:20s;animation-delay:-12s}
+  .lp-bokeh i:nth-child(5){width:70px;height:70px;left:44%;top:10%;background:radial-gradient(circle,rgba(205,180,255,.5),rgba(205,180,255,0) 70%);animation-duration:23s;animation-delay:-7s}
+  @keyframes bokehFloat{from{transform:translate(-4px,-6px) scale(.96)}to{transform:translate(6px,10px) scale(1.06)}}
 
   .lp-motes{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
   .lp-motes i{
-    position:absolute;bottom:6%;width:5px;height:5px;border-radius:50%;background:rgba(255,253,240,.94);
-    box-shadow:0 0 10px rgba(255,238,186,.95), 0 0 22px rgba(255,247,214,.7);animation:moteUp linear infinite;
+    position:absolute;bottom:5%;width:5px;height:5px;border-radius:50%;background:rgba(255,253,240,.95);
+    box-shadow:0 0 10px rgba(255,238,186,.98), 0 0 24px rgba(255,247,214,.8);animation:moteUp linear infinite;
   }
-  .lp-motes i:nth-child(1){left:12%;animation-duration:13s;animation-delay:-2s}
-  .lp-motes i:nth-child(2){left:28%;animation-duration:16s;animation-delay:-7s;width:4px;height:4px}
+  .lp-motes i:nth-child(1){left:10%;animation-duration:13s;animation-delay:-2s}
+  .lp-motes i:nth-child(2){left:26%;animation-duration:16s;animation-delay:-7s;width:4px;height:4px}
   .lp-motes i:nth-child(3){left:52%;animation-duration:14s;animation-delay:-4s}
   .lp-motes i:nth-child(4){left:73%;animation-duration:18s;animation-delay:-9s;width:4px;height:4px}
   .lp-motes i:nth-child(5){left:88%;animation-duration:15s;animation-delay:-11s}
   .lp-motes i:nth-child(6){left:40%;animation-duration:17s;animation-delay:-13s;width:3px;height:3px}
-  @keyframes moteUp{0%{transform:translateY(0) scale(.8);opacity:0}14%{opacity:.9}100%{transform:translateY(-76vh) scale(1.1);opacity:0}}
+  .lp-motes i:nth-child(7){left:60%;animation-duration:19s;animation-delay:-5s;width:3px;height:3px}
+  @keyframes moteUp{0%{transform:translateY(0) scale(.8);opacity:0}14%{opacity:.95}100%{transform:translateY(-78vh) scale(1.15);opacity:0}}
 
   .lp-top{
-    position:relative;z-index:4;flex:0 0 auto;display:flex;align-items:center;gap:10px;
-    padding:calc(13px + env(safe-area-inset-top)) 16px 4px;
+    position:relative;z-index:4;flex:0 0 auto;display:flex;align-items:center;gap:8px;
+    padding:calc(13px + env(safe-area-inset-top)) 14px 4px;
   }
   .lp-back{
-    padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.95);
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.96);
     color:#27557c;font-size:12.5px;letter-spacing:.04em;backdrop-filter:blur(8px);white-space:nowrap;flex:0 0 auto;
     box-shadow:0 5px 14px -9px rgba(28,95,155,.5);
   }
   .lp-back:active{transform:scale(.96)}
   .lp-heading{flex:1;min-width:0;text-align:center}
   .lp-heading b{
-    display:block;font-family:var(--serif);font-size:21px;letter-spacing:.2em;text-indent:.2em;font-weight:600;
-    color:#194a70;text-shadow:0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(255,255,255,.8);
+    display:block;font-family:var(--serif);font-size:24px;letter-spacing:.34em;text-indent:.34em;font-weight:600;
+    color:#16466b;text-shadow:0 1px 0 rgba(255,255,255,.95), 0 6px 20px rgba(255,255,255,.9);
   }
-  .lp-heading small{display:block;font-size:10px;letter-spacing:.06em;color:#447795;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lp-spacer{width:54px;flex:0 0 auto}
+  .lp-heading small{display:block;font-size:10px;letter-spacing:.05em;color:#3f7596;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-total{
+    flex:0 0 auto;min-width:52px;text-align:right;font-size:10.5px;letter-spacing:.02em;color:#2f668c;
+    padding:6px 8px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);
+    backdrop-filter:blur(6px);white-space:nowrap;
+  }
+  .lp-total b{font-size:12px;color:#2f6fc4}
 
   .lp-bottom{position:relative;z-index:4;flex:0 0 auto;margin-top:auto;padding:0 14px calc(9px + env(safe-area-inset-bottom))}
   .lp-practice{
     position:relative;display:flex;align-items:center;gap:12px;padding:11px 13px 11px 18px;border-radius:26px;
-    background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.96);
+    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.97);
     box-shadow:0 14px 34px -20px rgba(30,100,160,.45);backdrop-filter:blur(12px);
   }
   .lp-info{flex:1;min-width:0;text-align:left}
@@ -550,13 +622,94 @@
   @keyframes tapRipple{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.55);opacity:0}}
 
   @media (max-height:700px){
-    .lp-scene{transform:translateY(-5.5%)}
-    .lp-heading b{font-size:19px}
+    .lp-scene{transform:translateY(-6%)}
+    .lp-heading b{font-size:21px}
     .lp-practice{padding:9px 12px 9px 16px}
     .lp-count b{font-size:26px}
     .lp-tap{width:82px;height:82px}
     .temple-fx{right:50px;bottom:56px}
   }
+
+  /* ---------- 当日打卡奖励：莲花由小变大 ---------- */
+  .rw{
+    position:fixed;inset:0;z-index:96;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 44%, #ffffff 0%, #f0faff 30%, #d3f0ff 56%, #b3e2fb 82%, #9bd6f5 100%);
+    animation:rwFade .25s ease;
+  }
+  @keyframes rwFade{from{opacity:0}to{opacity:1}}
+  .rw::before{
+    content:'';position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,253,236,.8) 0deg 4deg, rgba(255,253,236,0) 4deg 15deg);
+    animation:rwRays 26s linear infinite;opacity:.66;pointer-events:none;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 28%, transparent 64%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,.6) 28%, transparent 64%);
+  }
+  @keyframes rwRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .rw-aura{
+    position:absolute;inset:-10%;pointer-events:none;
+    background:
+      radial-gradient(42% 36% at 24% 44%, rgba(86,226,236,.4), rgba(86,226,236,0) 70%),
+      radial-gradient(40% 36% at 78% 40%, rgba(255,214,120,.5), rgba(255,214,120,0) 70%),
+      radial-gradient(46% 40% at 50% 72%, rgba(255,130,116,.34), rgba(255,130,116,0) 70%);
+    animation:rwAura 5s ease-in-out infinite alternate;
+  }
+  @keyframes rwAura{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .rw-lotus{
+    position:relative;z-index:2;width:min(126vw, 680px);max-width:none;transform-origin:50% 58%;
+    animation:rwBloom 3.4s cubic-bezier(.18,.82,.2,1) both;
+  }
+  .rw-lotus svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 26px rgba(255,238,190,.95)) drop-shadow(0 0 70px rgba(255,214,120,.6))}
+  @keyframes rwBloom{
+    0%{opacity:0;transform:translateY(26px) scale(.045)}
+    12%{opacity:1;transform:translateY(14px) scale(.07)}
+    34%{transform:translateY(0) scale(.26)}
+    62%{transform:scale(.78)}
+    78%{transform:scale(1.04)}
+    88%{transform:scale(1.09)}
+    100%{transform:scale(1.06)}
+  }
+  .rw-text{position:relative;z-index:3;text-align:center;margin-top:-2vh;opacity:0;animation:rwIn .65s ease 1.65s forwards}
+  .rw-text small{display:block;font-size:11px;letter-spacing:.34em;text-indent:.34em;color:#487b9d}
+  .rw-text b{display:block;font-size:27px;font-weight:800;letter-spacing:.06em;color:#1b4c71;margin-top:5px;text-shadow:0 2px 0 rgba(255,255,255,.8)}
+  .rw-text span{display:block;font-size:12px;letter-spacing:.05em;color:#5a84a2;margin-top:6px}
+  .rw-badge{
+    position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 16px 8px 9px;border-radius:99px;
+    background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.96);box-shadow:0 10px 26px -16px rgba(40,90,140,.5);
+    opacity:0;animation:rwIn .55s ease 2.5s forwards;
+  }
+  .rw-badge svg{width:42px;height:42px;flex:0 0 auto}
+  .rw-badge b{display:block;font-size:12.5px;color:#27557c;letter-spacing:.05em}
+  .rw-badge span{display:block;font-size:10px;color:#7c97ae;margin-top:1px}
+  .rw-btn{
+    position:relative;z-index:3;margin-top:16px;padding:10px 28px;border-radius:99px;color:#fff;font-size:13px;letter-spacing:.08em;
+    background:linear-gradient(135deg,#72beff,#3f86e8);border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 10px 22px -12px rgba(35,105,215,.8);opacity:0;animation:rwIn .5s ease 2.2s forwards;
+  }
+  @keyframes rwIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rw-spark{
+    position:absolute;left:50%;top:44%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:1;
+    background:radial-gradient(circle,#fffef4,rgba(255,238,180,0));box-shadow:0 0 12px rgba(255,238,180,.9);
+    animation:rwSpark 2.6s ease-out forwards;
+  }
+  @keyframes rwSpark{
+    0%{opacity:0;transform:translate(0,0) scale(.4)}
+    15%{opacity:1}
+    100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(1.1)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rw-lotus,.rw-text,.rw-btn,.rw-badge,.rw::before,.rw-aura,.rw-spark{animation:none !important;opacity:1 !important}
+    .rw-lotus{transform:scale(1)}
+  }
+
+  /* ---------- 徽章详情 ---------- */
+  .badge-detail{text-align:center;padding:6px 0 4px}
+  .badge-detail .bd-ico{width:118px;height:118px;margin:2px auto 10px;display:block;filter:drop-shadow(0 10px 22px rgba(40,90,140,.28))}
+  .badge-detail .bd-ico.locked{filter:grayscale(1);opacity:.4}
+  .badge-detail h4{margin:0;font-size:19px;letter-spacing:.12em;color:var(--ink)}
+  .badge-detail .bd-sub{font-size:11.5px;color:#7d97ae;letter-spacing:.12em;margin-top:4px}
+  .badge-detail .bd-desc{font-size:13px;color:var(--muted);line-height:1.8;margin:14px 0 4px}
+  .badge-detail .bd-cond{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;font-size:11.5px;letter-spacing:.04em;background:#eef6ff;color:#35699f;border:1px solid #d5e7fa}
+  .badge-detail .bd-cond.done{background:#fff7e6;color:#a06a1c;border-color:#f3ddb2}
 </style>
 
 
@@ -605,6 +758,8 @@
     <span class="te-txt"><b>进入莲池</b><small>青黄赤白 · 四色莲华</small></span>
     <span class="te-arrow" aria-hidden="true">›</span>
   </button>
+
+  <section class="streak-card" id="streakCard" aria-label="连胜打卡"></section>
 
   <div class="input-card">
     <label class="lbl" for="manualInput">今天念了</label>
@@ -663,7 +818,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261223e';
+var APP_VER = '20261224a';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -862,11 +1017,23 @@ function addBatch(n, sutraId, opts){
     sutra = S.sutras.filter(function(x){ return x.id === sutraId; })[0] || sutra;
   }
   var prevToday = todayOf(sutra.id);
+  var day = todayStr();
+  var wasCheckedToday = S.entries.some(function(e){ return e.date === day; });
+  var badgesBefore = PD.badgeCount(S);
   try {
-    S = PD.addEntry(S, { date: todayStr(), sutraId: sutra.id, count: n, createdAt: new Date().toISOString() });
+    S = PD.addEntry(S, { date: day, sutraId: sutra.id, count: n, createdAt: new Date().toISOString() });
   } catch(e){ toast('请稍后再试'); return false; }
   saveState();
   render();
+  if(!wasCheckedToday){
+    var afterBadge = PD.badgeCount(S);
+    var info = {
+      days: PD.practiceDays(S).length,
+      streak: PD.currentStreak(S, day),
+      badgeNew: afterBadge > badgesBefore ? afterBadge - 1 : -1
+    };
+    setTimeout(function(){ showLotusReward(info); }, 340);
+  }
   var el = $('countNum');
   if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   var target = Math.max(0, Number(sutra.target) || 0);
@@ -1027,6 +1194,7 @@ function render(){
   renderDz();
   renderStats();
   renderHistory();
+  renderStreak();
 }
 
 /* ---------- toast ---------- */
@@ -1754,7 +1922,7 @@ function openSettings(){
   $('sInstall').addEventListener('click', startInstall);
 }
 
-/* ---------- 七宝莲池（四色莲华，依《佛说阿弥陀经》） ---------- */
+/* ---------- 莲池 · 四色立体莲华 + 连胜打卡 ---------- */
 var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M16 5.5c2.2 2.6 3.3 5.6 3.3 8.4 0 1.8-.4 3.4-1.2 4.8"/>' +
   '<path d="M16 5.5c-2.2 2.6-3.3 5.6-3.3 8.4 0 1.8.4 3.4 1.2 4.8"/>' +
@@ -1764,78 +1932,144 @@ var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" s
   '<path d="M26.5 16.6c-3.2-.6-6-.1-8.3 1.5-1.3.9-2 2-2.2 3.2"/>' +
   '<path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>';
 
-function lpRing(angles, cls, scale){
-  return angles.map(function(a){
-    return '<use href="#lpPetal" class="lp-petal ' + cls + '" transform="rotate(' + a + ') scale(' + scale + ')"/>';
-  }).join('');
+var MINI_LOTUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 C6.4 19 3.2 15.4 3.8 10.6 C7.2 12.4 9.9 15.2 12 18.8 C14.1 15.2 16.8 12.4 20.2 10.6 C20.8 15.4 17.6 19 12 20Z" fill="currentColor" opacity=".9"/><path d="M12 20 C8.2 16.2 7.4 11.6 11 6 C11.7 4.8 12.3 4.8 13 6 C16.6 11.6 15.8 16.2 12 20Z" fill="currentColor"/><ellipse cx="12" cy="10" rx="1.7" ry="1.2" fill="#fff" opacity=".55"/></svg>';
+
+var LP_COLORS = {
+  cyan:   { d:'#06606f', m:'#0d9faf', l:'#3fd0cf', p:'#a9f2ee', w:'#e8fffd', glow:'rgba(46,212,230,.9)' },
+  yellow: { d:'#9c5806', m:'#dc9318', l:'#ffc23a', p:'#ffe39a', w:'#fffbea', glow:'rgba(255,196,60,.9)' },
+  red:    { d:'#851a2a', m:'#d4333d', l:'#ff6c5c', p:'#ffb3a2', w:'#ffefe6', glow:'rgba(255,98,90,.9)' },
+  white:  { d:'#6c9cb8', m:'#a6cfe5', l:'#d8f0fd', p:'#f8fdff', w:'#ffffff', glow:'rgba(185,236,255,1)' },
+  reward: { d:'#bd8420', m:'#e8b243', l:'#ffd97a', p:'#fff0c2', w:'#ffffff', glow:'rgba(255,220,132,1)' }
+};
+
+function lpDefs(p){
+  p = p || 'lp';
+  var out = '<defs>';
+  out += '<path id="' + p + 'Petal" d="M0 6 C-12 -6 -17 -22 -8 -40 C-5 -45 -2 -45 0 -48 C2 -45 5 -45 8 -40 C17 -22 12 -6 0 6 Z"/>';
+  out += '<path id="' + p + 'PetalIn" d="M0 6 C-9 -6 -12 -23 -5 -41 C-3 -45 3 -45 5 -41 C12 -23 9 -6 0 6 Z"/>';
+  out += '<path id="' + p + 'Vein" d="M0 -2 C-1 -13 -1 -25 0 -37"/>';
+  Object.keys(LP_COLORS).forEach(function(c){
+    var k = LP_COLORS[c];
+    out += '<linearGradient id="' + p + 'G-' + c + '-b" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.d + '"/><stop offset=".62" stop-color="' + k.m + '"/><stop offset="1" stop-color="' + k.l + '"/></linearGradient>';
+    out += '<linearGradient id="' + p + 'G-' + c + '-1" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.d + '"/><stop offset=".44" stop-color="' + k.m + '"/><stop offset=".84" stop-color="' + k.l + '"/><stop offset="1" stop-color="' + k.p + '"/></linearGradient>';
+    out += '<linearGradient id="' + p + 'G-' + c + '-2" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.m + '"/><stop offset=".68" stop-color="' + k.l + '"/><stop offset="1" stop-color="' + k.p + '"/></linearGradient>';
+    out += '<linearGradient id="' + p + 'G-' + c + '-3" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.l + '"/><stop offset=".72" stop-color="' + k.p + '"/><stop offset="1" stop-color="' + k.w + '"/></linearGradient>';
+    out += '<linearGradient id="' + p + 'G-' + c + '-4" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.p + '"/><stop offset="1" stop-color="' + k.w + '"/></linearGradient>';
+    out += '<linearGradient id="' + p + 'G-' + c + '-5" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="' + k.p + '"/><stop offset="1" stop-color="' + k.w + '"/></linearGradient>';
+  });
+  out += '<radialGradient id="lpHaze" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffdf0" stop-opacity=".95"/><stop offset=".55" stop-color="#fff3cf" stop-opacity=".5"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>';
+  out += '<radialGradient id="lpPadGrad" cx=".5" cy=".32" r=".78"><stop offset="0" stop-color="#c2f0d8"/><stop offset=".5" stop-color="#6ecba8"/><stop offset="1" stop-color="#2b9885"/></radialGradient>';
+  out += '<radialGradient id="lpSeedGrad" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="#fff8d2"/><stop offset=".55" stop-color="#ffe28a"/><stop offset="1" stop-color="#dfa239"/></radialGradient>';
+  out += '</defs>';
+  return out;
 }
+
 function lpLotus(color, x, y, s, opt){
   opt = opt || {};
+  var p = opt.prefix || 'lp';
+  var k = LP_COLORS[color] || LP_COLORS.white;
   var dur = opt.dur || 7.5, delay = opt.delay || -1, bob = opt.bob || 9, rdur = opt.rdur || 7;
-  var petals = lpRing([-78, -54, -28, 0, 28, 54, 78], 'p1', 1.12) +
-               lpRing([-62, -32, 0, 32, 62], 'p2', .96) +
-               lpRing([-38, 0, 38], 'p3', .8) +
-               lpRing([0], 'p4', .62);
+  var rot = opt.rot || 0;
+  function ring(angles, layer, scale, inner){
+    var ref = '#' + p + 'Petal' + (inner ? 'In' : '');
+    var body = angles.map(function(a){
+      return '<use href="' + ref + '" fill="url(#' + p + 'G-' + color + '-' + layer + ')" transform="rotate(' + a + ') scale(' + scale + ')" class="lp-petal ' + layer + '"/>';
+    }).join('');
+    if(layer === '1' || layer === '2'){
+      body += angles.map(function(a){
+        return '<use href="#' + p + 'Vein" class="lp-vein" transform="rotate(' + a + ') scale(' + scale + ')"/>';
+      }).join('');
+    }
+    return '<g class="lp-ring r-' + layer + '">' + body + '</g>';
+  }
+  var petals = ring([-90, -68, -46, -23, 0, 23, 46, 68, 90], 'b', 1.34, false) +
+               ring([-80, -54, -27, 0, 27, 54, 80], '1', 1.18, false) +
+               ring([-64, -32, 0, 32, 64], '2', 1.02, false) +
+               ring([-44, -15, 15, 44], '3', .88, true) +
+               ring([-22, 0, 22], '4', .74, true) +
+               ring([0], '5', .58, true);
+  var stamens = '';
+  for(var a = -56; a <= 56; a += 14){
+    stamens += '<g transform="rotate(' + a + ')"><line class="lp-stamen" x1="0" y1="-4" x2="0" y2="-17"/><circle class="lp-stamondot" cx="0" cy="-18" r="1.35"/></g>';
+  }
   var dots = '';
-  [[-4, -6], [0, -8], [4, -6], [-2, -3], [2, -3]].forEach(function(p){
-    dots += '<circle class="lp-seeddot" cx="' + p[0] + '" cy="' + p[1] + '" r="1.1"/>';
+  [[-4, -6], [0, -8], [4, -6], [-2, -3], [2, -3]].forEach(function(q){
+    dots += '<circle class="lp-seeddot" cx="' + q[0] + '" cy="' + q[1] + '" r="1.05"/>';
   });
-  return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')" class="lotus-' + color + '">' +
-    '<ellipse class="lp-halo" cx="0" cy="-30" rx="86" ry="62" style="--dur:' + dur + 's;--delay:' + delay + 's"/>' +
-    '<ellipse class="lp-halo core" cx="0" cy="-24" rx="54" ry="42" style="--dur:' + dur + 's;--delay:' + delay + 's"/>' +
-    '<ellipse class="lp-leaf" cx="0" cy="8" rx="52" ry="11"/>' +
-    '<ellipse class="lp-leaf light" cx="-24" cy="4" rx="24" ry="5.5"/>' +
-    '<ellipse class="lp-ripple" cx="0" cy="12" rx="74" ry="16" style="--rdur:' + rdur + 's;--rdelay:' + delay + 's"/>' +
-    '<g class="lp-float" style="--bob:' + bob + 's;--delay:' + delay + 's">' +
+  return '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ') scale(' + s + ')" class="lotus-' + color + '" style="--glow:' + k.glow + ';--corec:' + k.w + ';--dur:' + dur + 's;--delay:' + delay + 's;--bob:' + bob + 's;--rdur:' + rdur + 's;--rdelay:' + delay + 's">' +
+    '<ellipse class="lp-shadow" cx="0" cy="23" rx="62" ry="14"/>' +
+    '<ellipse class="lp-reflect" cx="0" cy="42" rx="48" ry="14"/>' +
+    '<ellipse class="lp-halo" cx="0" cy="-34" rx="104" ry="78"/>' +
+    '<ellipse class="lp-halo mid" cx="0" cy="-30" rx="70" ry="53"/>' +
+    '<ellipse class="lp-halo core" cx="0" cy="-22" rx="38" ry="29"/>' +
+    '<ellipse class="lp-leaf" cx="0" cy="14" rx="58" ry="13"/>' +
+    '<ellipse class="lp-leaf-rim" cx="0" cy="14" rx="58" ry="13"/>' +
+    '<ellipse class="lp-ripple" cx="0" cy="18" rx="78" ry="17"/>' +
+    '<g class="lp-float">' +
       '<g class="lp-petals">' + petals + '</g>' +
-      '<ellipse class="lp-seed" cx="0" cy="-4" rx="9" ry="6"/>' + dots +
-    '</g></g>';
+      '<g class="lp-stamens">' + stamens + '</g>' +
+      '<ellipse class="lp-seed" cx="0" cy="-4" rx="9" ry="6.4"/>' + dots +
+    '</g>' +
+  '</g>';
 }
+
 function lpScene(){
+  var p = 'lp';
   var waves = '';
-  [512, 540, 575, 628, 690, 752].forEach(function(y, i){
-    waves += '<path class="lp-wave" d="M-20 ' + y + ' q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" style="animation-delay:-' + (i * 3.1) + 's;opacity:' + (0.42 - i * 0.045).toFixed(2) + '"/>';
+  [508, 536, 572, 624, 686, 748].forEach(function(y, i){
+    waves += '<path class="lp-wave" d="M-20 ' + y + ' q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" style="animation-delay:-' + (i * 3.1) + 's;opacity:' + (0.44 - i * 0.045).toFixed(2) + '"/>';
   });
   var sparkles = '';
-  [[34, 150, .55, 2.2, -.4], [352, 190, .5, 1.8, -1.6], [120, 262, .6, 2.4, -2.8], [286, 318, .5, 2, -.8], [58, 352, .42, 1.6, -2.2], [332, 386, .5, 2.2, -3.2], [198, 118, .48, 1.8, -1.2]].forEach(function(t){
+  [[30, 150, .55, 2.2, -.4], [352, 190, .5, 1.8, -1.6], [120, 250, .62, 2.4, -2.8], [286, 300, .52, 2, -.8], [56, 330, .42, 1.6, -2.2], [334, 366, .5, 2.2, -3.2], [198, 108, .46, 1.8, -1.2], [252, 172, .4, 2.6, -2]].forEach(function(t){
     sparkles += '<path class="lp-twinkle" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" transform="translate(' + t[0] + ',' + t[1] + ') scale(' + t[2] + ')" style="--tw:' + t[3] + 's;--twd:' + t[4] + 's"/>';
   });
-  var far = lpLotus('white', 48, 468, .46, { dur: 8, delay: -2, bob: 9, rdur: 7 }) +
-            lpLotus('cyan', 144, 462, .42, { dur: 7, delay: -4, bob: 10, rdur: 8 }) +
-            lpLotus('yellow', 242, 470, .4, { dur: 9, delay: -6, bob: 8.5, rdur: 7.5 });
-  var near = lpLotus('cyan', 82, 590, 1.28, { dur: 7, delay: -1.6, bob: 9, rdur: 6.5 }) +
-             lpLotus('yellow', 298, 520, 1.12, { dur: 8.4, delay: -3.2, bob: 10.5, rdur: 8 }) +
-             lpLotus('white', 322, 636, 1.05, { dur: 7.8, delay: -2.2, bob: 8.6, rdur: 7.4 }) +
-             lpLotus('red', 194, 668, 1.55, { dur: 9, delay: -4.4, bob: 11, rdur: 9 });
+  var list = [
+    ['white', 42, 345, .52], ['cyan', 126, 330, .46], ['yellow', 238, 326, .44], ['red', 340, 342, .50],
+    ['yellow', 72, 468, 1.20], ['cyan', 198, 438, .95], ['white', 318, 456, 1.05],
+    ['cyan', 64, 600, 1.38], ['yellow', 206, 574, 1.30], ['red', 318, 580, 1.16],
+    ['yellow', 46, 682, .90], ['white', 318, 676, 1.14], ['red', 190, 692, 1.78]
+  ];
+  var flowers = list.map(function(f, i){
+    return lpLotus(f[0], f[1], f[2], f[3], {
+      prefix: p,
+      dur: 6.4 + (i % 5) * 0.7,
+      delay: -((i * 1.9) % 9),
+      bob: 8.2 + (i % 4) * 0.9,
+      rdur: 6.2 + (i % 3) * 1.1,
+      rot: ((i * 37) % 9) - 4
+    });
+  }).join('');
   return '<svg class="lp-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-    '<defs>' +
-      '<path id="lpPetal" d="M0 6 C-12 -6 -17 -22 -8 -40 C-5 -45 -2 -45 0 -48 C2 -45 5 -45 8 -40 C17 -22 12 -6 0 6 Z"/>' +
-      '<radialGradient id="lpHaze" cx=".5" cy=".5" r=".5">' +
-        '<stop offset="0" stop-color="#fffdf0" stop-opacity=".95"/>' +
-        '<stop offset=".55" stop-color="#fff3cf" stop-opacity=".5"/>' +
-        '<stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>' +
-      '</radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="195" cy="472" rx="300" ry="96" fill="url(#lpHaze)"/>' +
-    waves + sparkles + far + near +
+    lpDefs(p) +
+    '<ellipse cx="195" cy="466" rx="310" ry="100" fill="url(#lpHaze)"/>' +
+    waves + sparkles +
+    '<g class="lp-flowers">' + flowers + '</g>' +
   '</svg>';
 }
+
 function openTemple(){
   var s = currentSutra();
   if(!s) return;
   closeSheet();
   if(R) closeReader();
-  $('templeRoot').innerHTML = '<div class="lp" id="temple" role="dialog" aria-modal="true" aria-label="七寶蓮池">' +
+  $('templeRoot').innerHTML = '<div class="lp" id="temple" role="dialog" aria-modal="true" aria-label="莲池">' +
     '<div class="lp-rays" aria-hidden="true"></div>' +
     '<div class="lp-sun" aria-hidden="true"></div>' +
+    '<div class="lp-aura" aria-hidden="true"></div>' +
     '<div class="lp-clouds" aria-hidden="true"></div>' +
-    '<div class="lp-bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+    '<div class="lp-bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
     lpScene() +
-    '<div class="lp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+    '<div class="lp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
     '<div class="lp-top">' +
       '<button class="lp-back" id="templeClose" type="button">‹ 返回</button>' +
-      '<div class="lp-heading"><b>七寶蓮池</b><small>青色青光 · 黃色黃光 · 赤色赤光 · 白色白光</small></div>' +
-      '<span class="lp-spacer" aria-hidden="true"></span>' +
+      '<div class="lp-heading"><b>莲池</b><small>青色青光 · 黃色黃光 · 赤色赤光 · 白色白光</small></div>' +
+      '<span class="lp-total" id="templeTotal">0 朵</span>' +
     '</div>' +
     '<div class="lp-bottom">' +
       '<div class="lp-practice">' +
@@ -1854,7 +2088,7 @@ function openTemple(){
   $('templeTap').addEventListener('click', templeTap);
   document.addEventListener('keydown', onTempleKey);
 }
-function onTempleKey(e){ if(e.key === 'Escape') closeTemple(); }
+function onTempleKey(e){ if(e.key === 'Escape' && !$('reward')) closeTemple(); }
 function closeTemple(){
   document.removeEventListener('keydown', onTempleKey);
   $('templeRoot').innerHTML = '';
@@ -1870,6 +2104,7 @@ function updateTempleCounts(){
   $('templeSutra').textContent = '当前 · ' + s.name;
   $('templeCount').textContent = fmt(n);
   $('templeGoal').textContent = target > 0 ? ('目标 ' + fmt(target)) : '';
+  $('templeTotal').textContent = fmt(PD.practiceDays(S).length) + ' 朵';
   row.classList.toggle('done', target > 0 && n >= target);
 }
 function templeTap(){
@@ -1912,6 +2147,246 @@ function templeFx(){
       setTimeout(function(){ p.remove(); }, 1900);
     })(i);
   }
+}
+
+/* ---------- 十二枚徽章（金、银、宝石、佛教元素；无佛像） ---------- */
+var BADGES = [
+  { name:'银莲', sub:'初发心', metal:'silver', bg:['#f8fcff','#cfe9f8'], desc:'银白莲华初开。纪念你开始每天念诵打卡。' },
+  { name:'法轮', sub:'法轮常转', metal:'gold', bg:['#fffaea','#ffe0a0'], desc:'金色八辐法轮，象征念诵相续、法轮常转。' },
+  { name:'琉璃珠', sub:'心净如琉璃', metal:'silver', bg:['#f0fbff','#9fe3f0'], desc:'青蓝琉璃宝珠，内外明澈，愿心念清净。' },
+  { name:'红宝莲', sub:'赤莲放光', metal:'gold', bg:['#fff4f1','#ffb4a8'], desc:'赤红宝莲，如经文所说「赤色赤光」。' },
+  { name:'吉祥结', sub:'盘长无尽', metal:'silver', bg:['#f0fdf8','#9fe6cf'], desc:'绿松石色的吉祥盘长结，寓意善缘相续、绵长不断。' },
+  { name:'法螺', sub:'妙音远闻', metal:'gold', bg:['#fff9ee','#ffe1ae'], desc:'金色法螺，象征经咒之音远闻，利益有情。' },
+  { name:'青莲', sub:'青色青光', metal:'silver', bg:['#eef7ff','#a9cdff'], desc:'蓝宝石般的青色莲华，如经文所说「青色青光」。' },
+  { name:'菩提叶', sub:'觉意增长', metal:'gold', bg:['#f5fdef','#c8e9b0'], desc:'金色菩提叶，愿智慧与觉意日日增长。' },
+  { name:'紫晶莲', sub:'微妙香洁', metal:'silver', bg:['#f8f2ff','#d9bdff'], desc:'紫水晶色莲华，微妙香洁，庄严自心。' },
+  { name:'宝瓶', sub:'福慧盈满', metal:'gold', bg:['#fff9ea','#ffe2a6'], desc:'金色宝瓶，盛满福德与智慧，所求皆能盈满。' },
+  { name:'钻莲', sub:'净无瑕秽', metal:'platinum', bg:['#f4fcff','#d6f0ff'], desc:'净白如钻的莲华，象征心地无瑕。' },
+  { name:'摩尼宝珠', sub:'所愿皆成', metal:'gold', bg:['#fff7fb','#ffd8f0'], desc:'第十二枚圆满徽章。摩尼宝珠，象征一年十二个月的精进与满愿。' }
+];
+var BADGE_METAL = {
+  gold: ['#fff6cf','#efc667','#b07c22','#6f4a12'],
+  silver: ['#ffffff','#d8e4ef','#8fa0b1','#5f6f80'],
+  platinum: ['#ffffff','#dff2ff','#93bdd6','#5d87a3']
+};
+
+function bdLotus(c1, c2, core, stroke){
+  var st = stroke ? ' stroke="' + stroke + '" stroke-width=".7"' : '';
+  return '<g transform="translate(32,43)">' +
+    '<path d="M0 0 C-13 -6 -20 -15 -21 -26 C-13 -23 -5 -14 0 -4Z" fill="' + c1 + '"' + st + '/>' +
+    '<path d="M0 0 C13 -6 20 -15 21 -26 C13 -23 5 -14 0 -4Z" fill="' + c1 + '"' + st + '/>' +
+    '<path d="M0 2 C-8 -8 -10 -20 -3 -30 C0 -33 0 -33 3 -30 C10 -20 8 -8 0 2Z" fill="' + c2 + '"' + st + '/>' +
+    '<path d="M0 4 C-9 0 -14 -8 -14 -17 C-8 -14 -3 -8 0 -1Z" fill="' + c2 + '" opacity=".86"' + st + '/>' +
+    '<path d="M0 4 C9 0 14 -8 14 -17 C8 -14 3 -8 0 -1Z" fill="' + c2 + '" opacity=".86"' + st + '/>' +
+    '<ellipse cx="0" cy="-5" rx="5.2" ry="3.5" fill="' + core + '"/>' +
+  '</g>';
+}
+
+function badgeSVG(i, prefix){
+  var b = BADGES[i];
+  var p = (prefix || 'g') + i;
+  var m = BADGE_METAL[b.metal] || BADGE_METAL.gold;
+  var defs = '<defs>' +
+    '<linearGradient id="' + p + 'm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset=".35" stop-color="' + m[1] + '"/><stop offset=".72" stop-color="' + m[2] + '"/><stop offset="1" stop-color="' + m[3] + '"/></linearGradient>' +
+    '<radialGradient id="' + p + 'b" cx=".38" cy=".3" r=".86"><stop offset="0" stop-color="' + b.bg[0] + '"/><stop offset="1" stop-color="' + b.bg[1] + '"/></radialGradient>' +
+    '</defs>';
+  var body = '';
+  if(i === 0) body = bdLotus('#cfe8f6', '#f5fcff', '#8db6d2', 'rgba(70,115,150,.6)');
+  else if(i === 1){
+    body = '<g transform="translate(32,32)" fill="none" stroke="#b9812a">' +
+      '<circle r="16" stroke="#f1c15c" stroke-width="3.4"/><circle r="9.6" stroke="#b9812a" stroke-width="1.4"/>' +
+      '<circle r="3.6" fill="#f5cc6d" stroke="#b9812a" stroke-width="1.1"/>';
+    for(var a = 0; a < 360; a += 45) body += '<line x1="0" y1="-7" x2="0" y2="-14.4" transform="rotate(' + a + ')" stroke="#cf972f" stroke-width="2.2"/>';
+    body += '</g>';
+  } else if(i === 2){
+    body = '<g><path d="M32 14 L45 24 L41 42 L32 50 L23 42 L19 24Z" fill="#6ed4e6" stroke="#2c9fb5" stroke-width="1.4"/>' +
+      '<path d="M32 14 L32 50 L23 42 L19 24Z" fill="#a9eef6" opacity=".75"/>' +
+      '<path d="M19 24 L45 24 L41 42 L23 42Z" fill="#7fdcea" opacity=".55"/>' +
+      '<path d="M25 21 L29 18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/></g>';
+  } else if(i === 3) body = bdLotus('#ff8d82', '#e65356', '#ffd672', 'rgba(160,50,50,.35)');
+  else if(i === 4){
+    body = '<g transform="translate(32,32)" fill="none" stroke="#1fa892" stroke-width="3.2" stroke-linejoin="round">' +
+      '<rect x="-13" y="-13" width="26" height="26" rx="5"/>' +
+      '<rect x="-13" y="-13" width="26" height="26" rx="5" transform="rotate(45)" stroke="#63cdb7"/></g>';
+  } else if(i === 5){
+    body = '<g><path d="M41 15 C29 17 20 25 21 35 C22 45 32 49 40 43 C33 42 29 37 30 31 C31 24 36 20 44 20Z" fill="#fff6dd" stroke="#c99236" stroke-width="1.5"/>' +
+      '<path d="M30 31 C30 37 34 41 38 43 M34 25 C32 30 33 35 36 38" stroke="#d9a54c" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="26" cy="39" r="2" fill="#e8bd6c"/></g>';
+  } else if(i === 6) body = bdLotus('#7fb9ff', '#3f78e8', '#ffe083', 'rgba(40,80,170,.35)');
+  else if(i === 7){
+    body = '<g><path d="M32 13 C45 20 46 35 32 50 C18 35 19 20 32 13Z" fill="#e7c15b" stroke="#a97a25" stroke-width="1.5"/>' +
+      '<path d="M32 17 C40 24 40 36 32 46 C24 36 24 24 32 17Z" fill="#f6df96" opacity=".65"/>' +
+      '<path d="M32 18 L32 45 M32 26 L25 21 M32 26 L39 21 M32 34 L24 28 M32 34 L40 28" stroke="#a97a25" stroke-width="1.2" stroke-linecap="round"/></g>';
+  } else if(i === 8) body = bdLotus('#c9a4ff', '#8a5ee0', '#ffe083', 'rgba(90,50,160,.35)');
+  else if(i === 9){
+    body = '<g><path d="M27 18 h10 v7 c8 4 11 14 6 20 c-2 2 -6 3 -11 3 s-9 -1 -11 -3 c-5 -6 -2 -16 6 -20Z" fill="#f1c35e" stroke="#a97a25" stroke-width="1.5"/>' +
+      '<rect x="26" y="14" width="12" height="4.5" rx="2" fill="#f7d685" stroke="#a97a25" stroke-width="1.2"/>' +
+      '<path d="M25 32 c4 -3 10 -3 14 0" fill="none" stroke="#fff5d0" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>';
+  } else if(i === 10){
+    body = bdLotus('#d6eeff', '#ffffff', '#8fbcd9', 'rgba(70,120,160,.55)');
+  } else {
+    body = '<g><circle cx="32" cy="31" r="15" fill="#8fd7f2"/>' +
+      '<path d="M17.5 31 A14.5 14.5 0 0 1 46.5 31" fill="none" stroke="#ff9aa8" stroke-width="3"/>' +
+      '<path d="M19.5 37 A14 14 0 0 0 44.5 37" fill="none" stroke="#ffe08a" stroke-width="3"/>' +
+      '<path d="M24 22 A13 13 0 0 1 40 22" fill="none" stroke="#b9a4ff" stroke-width="2.4"/>' +
+      '<circle cx="26" cy="26" r="3.2" fill="#fff" opacity=".8"/></g>';
+  }
+  return '<svg viewBox="0 0 64 64" class="bd-svg" aria-hidden="true">' + defs +
+    '<circle cx="32" cy="32" r="30.5" fill="url(#' + p + 'm)"/>' +
+    '<circle cx="32" cy="32" r="30.5" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1"/>' +
+    '<circle cx="32" cy="32" r="25.6" fill="url(#' + p + 'b)"/>' +
+    '<circle cx="32" cy="32" r="25.6" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"/>' +
+    '<path d="M14.5 22.5 A21.5 21.5 0 0 1 39.5 11.4" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round" opacity=".65"/>' +
+    body + '</svg>';
+}
+
+function renderStreak(){
+  var card = $('streakCard');
+  if(!card) return;
+  var days = PD.practiceDays(S);
+  var total = days.length;
+  var set = {}; days.forEach(function(d){ set[d] = true; });
+  var today = todayStr();
+  var checked = !!set[today];
+  var streak = PD.currentStreak(S, today);
+  var earned = PD.badgeCount(S);
+  var dayColors = ['#27b3c2','#eeb03b','#ef6a62','#8dbcdd'];
+  var dayIdx = {}; days.forEach(function(d, i){ dayIdx[d] = i; });
+
+  var weekHtml = '';
+  for(var i = 6; i >= 0; i--){
+    var ds = shiftDate(today, -i);
+    var dt = new Date(Number(ds.slice(0,4)), Number(ds.slice(5,7)) - 1, Number(ds.slice(8,10)));
+    var lb = ['日','一','二','三','四','五','六'][dt.getDay()];
+    weekHtml += '<div class="sk-day' + (set[ds] ? ' on' : '') + (i === 0 ? ' today' : '') + '">' +
+      '<span class="dot">' + (set[ds] ? MINI_LOTUS : '') + '</span><span class="lb">' + (i === 0 ? '今' : lb) + '</span></div>';
+  }
+  var gardenHtml = '';
+  if(!total){
+    gardenHtml = '<span class="sk-empty">今天念完记一笔，第一朵莲花就开在这里</span>';
+  } else {
+    var shown = days.slice(-24);
+    if(total > shown.length) gardenHtml += '<span class="sk-empty">…</span>';
+    gardenHtml += shown.map(function(d){
+      var c = dayColors[(dayIdx[d] || 0) % dayColors.length];
+      return '<span style="color:' + c + ';display:inline-flex" title="' + d + '">' + MINI_LOTUS + '</span>';
+    }).join('');
+  }
+  var badgesHtml = BADGES.map(function(b, i){
+    var got = i < earned;
+    var fresh = got && days[30 * (i + 1) - 1] === today;
+    return '<button type="button" class="sk-badge' + (got ? '' : ' locked') + (fresh ? ' fresh' : '') + '" data-badge="' + i + '" aria-label="' + esc(b.name + ' · ' + b.sub + (got ? ' · 已点亮' : ' · 未点亮')) + '">' + badgeSVG(i, 'g') + '</button>';
+  }).join('');
+  var sub = checked
+    ? '今日已打卡，明天再来续上'
+    : (streak > 0 ? '今日还没打卡，念完记一笔就续上' : '每天念完记一笔，莲花一朵朵开');
+  var nextHtml, pct;
+  if(earned >= 12){
+    pct = 100;
+    nextHtml = '<span>全年十二枚徽章已圆满</span><span>十二枚全亮</span>';
+  } else {
+    var rem = 30 - (total % 30);
+    pct = (total % 30) / 30 * 100;
+    nextHtml = '<span>再累积 <b>' + rem + '</b> 天点亮「' + esc(BADGES[earned].name) + '」</span><span>' + earned + ' / 12</span>';
+  }
+  card.innerHTML =
+    '<div class="sk-head">' +
+      '<span class="sk-ico" aria-hidden="true">' + MINI_LOTUS + '</span>' +
+      '<div class="sk-tt"><b>连胜打卡</b><small>' + sub + '</small></div>' +
+      '<div class="sk-streak"><b>' + fmt(streak) + '</b><span>天连续</span></div>' +
+    '</div>' +
+    '<div class="sk-week">' + weekHtml + '</div>' +
+    '<div class="sk-garden-head"><b>莲池里已有 <i>' + fmt(total) + '</i> 朵莲华</b><span>每天记一笔，多开一朵</span></div>' +
+    '<div class="sk-garden">' + gardenHtml + '</div>' +
+    '<div class="sk-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+    '<div class="sk-next">' + nextHtml + '</div>' +
+    '<div class="sk-badges">' + badgesHtml + '</div>';
+  Array.prototype.forEach.call(card.querySelectorAll('[data-badge]'), function(btn){
+    btn.addEventListener('click', function(){ openBadgeDetail(Number(btn.getAttribute('data-badge'))); });
+  });
+}
+
+function openBadgeDetail(i){
+  var b = BADGES[i];
+  if(!b) return;
+  var days = PD.practiceDays(S);
+  var earned = PD.badgeCount(S);
+  var need = 30 * (i + 1);
+  var got = i < earned;
+  var gotDate = got ? days[need - 1] : '';
+  var dateTxt = '';
+  if(gotDate){
+    var q = gotDate.split('-');
+    dateTxt = ' · ' + Number(q[1]) + '月' + Number(q[2]) + '日';
+  }
+  var cond = got ? ('已点亮' + dateTxt) : ('还差 ' + (need - days.length) + ' 天（累计 ' + days.length + ' / ' + need + ' 天）');
+  $('sheetRoot').innerHTML = '<div class="mask" id="badgeMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="徽章 · ' + esc(b.name) + '">' +
+    '<div class="sheet-head"><h3>徽章</h3><button id="closeBadge">关闭</button></div>' +
+    '<div class="badge-detail">' +
+      '<div class="bd-ico' + (got ? '' : ' locked') + '">' + badgeSVG(i, 's') + '</div>' +
+      '<h4>' + esc(b.name) + '</h4>' +
+      '<div class="bd-sub">' + esc(b.sub) + ' · 第 ' + (i + 1) + ' 枚 / 共 12 枚</div>' +
+      '<div class="bd-desc">' + esc(b.desc) + '</div>' +
+      '<div class="bd-cond' + (got ? ' done' : '') + '">' + esc(cond) + '</div>' +
+      '<div class="note" style="margin-top:16px">每累计打卡 30 天点亮一枚徽章，一年十二枚。徽章只看累计天数，断签不会没收已点亮的徽章。</div>' +
+    '</div>' +
+  '</div></div>';
+  var mask = $('badgeMask');
+  $('closeBadge').addEventListener('click', closeSheet);
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
+}
+
+/* ---------- 当日打卡奖励动画 ---------- */
+function showLotusReward(info){
+  if($('reward')) return;
+  var prevOverflow = document.body.style.overflow;
+  var el = document.createElement('div');
+  el.className = 'rw';
+  el.id = 'reward';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', '今日打卡奖励');
+  var badgeHtml = '';
+  if(info && info.badgeNew >= 0){
+    var b = BADGES[info.badgeNew];
+    badgeHtml = '<div class="rw-badge">' + badgeSVG(info.badgeNew, 'r') +
+      '<div><b>点亮徽章 · ' + esc(b.name) + '</b><span>' + esc(b.sub) + '</span></div></div>';
+  }
+  el.innerHTML = '<div class="rw-aura" aria-hidden="true"></div>' +
+    '<div class="rw-lotus" aria-hidden="true"><svg viewBox="-175 -160 350 240" preserveAspectRatio="xMidYMid meet">' +
+      lpDefs('rw') + lpLotus('reward', 0, 0, 1.28, { prefix: 'rw', dur: 6, delay: 0, bob: 7, rdur: 6 }) +
+    '</svg></div>' +
+    '<div class="rw-text"><small>今 日 打 卡</small><b>+1 朵莲华</b><span>连续 ' + fmt(info.streak) + ' 天 · 莲池已有 ' + fmt(info.days) + ' 朵</span></div>' +
+    badgeHtml +
+    '<button class="rw-btn" type="button">收入莲池</button>';
+  var sparkColors = ['rgba(255,244,200,.95)', 'rgba(160,236,240,.95)', 'rgba(255,210,130,.95)', 'rgba(255,180,168,.9)', 'rgba(255,255,255,.95)'];
+  for(var i = 0; i < 18; i++){
+    var sp = document.createElement('span');
+    sp.className = 'rw-spark';
+    var ang = Math.random() * Math.PI * 2;
+    var dist = 90 + Math.random() * 190;
+    sp.style.setProperty('--sx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+    sp.style.setProperty('--sy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+    sp.style.animationDelay = (0.5 + Math.random() * 0.9).toFixed(2) + 's';
+    sp.style.width = sp.style.height = (5 + Math.random() * 7).toFixed(0) + 'px';
+    sp.style.background = 'radial-gradient(circle,' + sparkColors[i % sparkColors.length] + ',rgba(255,255,255,0) 70%)';
+    el.appendChild(sp);
+  }
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  var timer = setTimeout(close, 7000);
+  var openedAt = Date.now();
+  function close(){
+    clearTimeout(timer);
+    document.removeEventListener('keydown', onKey);
+    if(el.parentNode) el.parentNode.removeChild(el);
+    document.body.style.overflow = prevOverflow;
+  }
+  function onKey(e){ if(e.key === 'Escape') close(); }
+  el.addEventListener('click', function(e){
+    if((e.target && e.target.closest && e.target.closest('.rw-btn')) || Date.now() - openedAt > 1500) close();
+  });
+  document.addEventListener('keydown', onKey);
 }
 
 /* ---------- install ---------- */

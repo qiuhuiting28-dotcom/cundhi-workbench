@@ -58,6 +58,46 @@ test('old backups without dedication fields still import with empty defaults', (
   assert.deepEqual(s.dedicationTemplates, []);
 });
 
+test('practice days dedupe multiple entries on the same date', () => {
+  const s = store.createEmptyState();
+  const a = store.addEntry(s, { date: '2026-12-21', sutraId: 'sutra-1', count: 1, createdAt: '2026-12-21T10:00:00.000Z' });
+  const b = store.addEntry(a, { date: '2026-12-21', sutraId: 'sutra-1', count: 7, createdAt: '2026-12-21T11:00:00.000Z' });
+  const c = store.addEntry(b, { date: '2026-12-22', sutraId: 'sutra-1', count: 3, createdAt: '2026-12-22T10:00:00.000Z' });
+  assert.deepEqual(store.practiceDays(c), ['2026-12-21', '2026-12-22']);
+});
+
+test('current streak counts back from today or yesterday and breaks on a gap', () => {
+  const s = store.createEmptyState();
+  let x = s;
+  for(const date of ['2026-12-19', '2026-12-20', '2026-12-22']){
+    x = store.addEntry(x, { date, sutraId: 'sutra-1', count: 1, createdAt: date + 'T10:00:00.000Z' });
+  }
+  assert.equal(store.currentStreak(x, '2026-12-22'), 1);
+  assert.equal(store.currentStreak(x, '2026-12-23'), 1);
+  assert.equal(store.currentStreak(x, '2026-12-24'), 0);
+  assert.equal(store.bestStreak(x), 2);
+});
+
+test('badges unlock every 30 distinct practice days and cap at 12', () => {
+  const s = store.createEmptyState();
+  let x = s;
+  const start = Date.UTC(2026, 0, 1);
+  for(let i = 0; i < 95; i++){
+    const date = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    x = store.addEntry(x, { date, sutraId: 'sutra-1', count: 1, createdAt: date + 'T08:00:00.000Z' });
+  }
+  assert.equal(store.practiceDays(x).length, 95);
+  assert.equal(store.badgeCount(x), 3);
+  assert.equal(store.badgeCount(store.createEmptyState()), 0);
+  assert.equal(store.currentStreak(x, '2026-04-05'), 95);
+  let y = x;
+  for(let i = 0; i < 400; i++){
+    const date = new Date(start + (200 + i) * 86400000).toISOString().slice(0, 10);
+    y = store.addEntry(y, { date, sutraId: 'sutra-1', count: 1, createdAt: date + 'T08:00:00.000Z' });
+  }
+  assert.equal(store.badgeCount(y), 12);
+});
+
 test('long dedication text and custom templates survive export and import', () => {
   const s = store.createEmptyState();
   const text = '愿以此功德，回向给母亲。\n'.repeat(120);
