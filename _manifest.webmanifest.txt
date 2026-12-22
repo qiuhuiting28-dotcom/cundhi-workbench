@@ -1,0 +1,20 @@
+{
+  "name": "准提咒共修工作台",
+  "short_name": "准提共修",
+  "description": "每日统计准提咒念诵遍数，2-3 人共修进度一目了然",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e8",
+  "theme_color": "#f7f2e8",
+  "orientation": "portrait",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+/* 准提共修工作台 · Service Worker
+   作用：让页面可被「添加到主屏幕」，并让页面发出的提醒以系统通知显示（后台也能看到）。 */
+self.addEventListener('install', function(e){
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function(e){
+  e.waitUntil(self.clients.claim());
+});
+
+// 页面侧调用：reg.showNotification(...)，此处接管点击行为
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+      for(var i = 0; i < list.length; i++){
+        if('focus' in list[i]) return list[i].focus();
+      }
+      if(self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
+});
+
+// 预留：将来可用 Web Push 实现真正的锁屏推送
+self.addEventListener('push', function(e){
+  var data = { title: '准提共修', body: '该念咒了。' };
+  try { if(e.data) data = e.data.json(); } catch(err){}
+  e.waitUntil(self.registration.showNotification(data.title, { body: data.body, tag: 'zhunti-daily' }));
+});

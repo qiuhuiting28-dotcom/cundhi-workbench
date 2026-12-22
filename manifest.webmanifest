@@ -1,0 +1,44 @@
+{
+  "name": "共修工作台",
+  "short_name": "共修工作台",
+  "description": "每日统计准提咒与各类经咒念诵遍数，读经计数一目了然",
+  "start_url": "./?sharecode=Q3FMLLL4GL",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2e8",
+  "theme_color": "#f7f2e8",
+  "orientation": "portrait",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png?sharecode=Q3FMLLL4GL",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?sharecode=Q3FMLLL4GL",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192.png?sharecode=Q3FMLLL4GL",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png?sharecode=Q3FMLLL4GL",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg?sharecode=Q3FMLLL4GL",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
