@@ -143,6 +143,8 @@
   .batch .x{color:#c4b49c;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px}
   .batch .x:hover{color:#b9584a;background:#f6ece0}
   .batch.more{background:transparent;border-style:dashed;border-color:#e6dac4;color:#a4937a;padding:4px 10px;font-size:11.5px}
+  .tap-sum{font-size:11.5px;color:#a4937a;letter-spacing:.02em;padding:4px 8px;font-variant-numeric:tabular-nums}
+  .tap-sum b{font-weight:600;color:#8d7d66}
 
   /* stats */
   .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 0 2px}
@@ -404,7 +406,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261222b';
+var APP_VER = '20261222c';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -659,13 +661,19 @@ function renderBatches(){
   var s = currentSutra(), t = todayStr();
   var list = S.entries.filter(function(e){ return e.sutraId === s.id && e.date === t; })
     .sort(function(a,b){ return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0; });
-  var shown = list.slice(-12);
-  var html = shown.map(function(e){
+  var taps = list.filter(function(e){ return e.count === 1; });
+  var bigs = list.filter(function(e){ return e.count > 1; });
+  var html = '';
+  if(taps.length){
+    html += '<span class="tap-sum">1 遍 × <b>' + fmt(taps.length) + '</b> 笔 · 共 <b>' + fmt(sumOf(taps)) + '</b> 遍</span>';
+  }
+  var shown = bigs.slice(-12);
+  html += shown.map(function(e){
     return '<span class="batch"><b>' + fmt(e.count) + '</b> 遍<button class="x" data-del="' + esc(e.id) + '" aria-label="删除这一笔">×</button></span>';
   }).join('');
-  if(list.length > shown.length){
-    var rest = list.slice(0, list.length - shown.length);
-    html = '<span class="batch more">今天更早 ' + fmt(rest.length) + ' 笔 · 共 ' + fmt(sumOf(rest)) + ' 遍（撤销上一笔可逐笔回退）</span>' + html;
+  if(bigs.length > shown.length){
+    var rest = bigs.slice(0, bigs.length - shown.length);
+    html += '<span class="batch more">更早 ' + fmt(rest.length) + ' 笔 · 共 ' + fmt(sumOf(rest)) + ' 遍</span>';
   }
   $('batchList').innerHTML = html;
   Array.prototype.forEach.call($('batchList').querySelectorAll('[data-del]'), function(b){

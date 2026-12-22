@@ -1,6 +1,6 @@
 /* 念诵记录 · PWA Service Worker
    只缓存本机应用外壳；数据在浏览器 localStorage，不经过网络，也不缓存任何云端请求。 */
-var CACHE_NAME = 'cundhi-personal-shell-v2';
+var CACHE_NAME = 'cundhi-personal-shell-v3';
 var SHELL = [
   './',
   './index.html',
