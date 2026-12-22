@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f2e8">
-<title>共修工作台</title>
+<title>念诵记录</title>
 <meta name="theme-color" content="#f7f2e8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="共修工作台">
-<link rel="manifest" href="./manifest.webmanifest?sharecode=Q3FMLLL4GL">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?sharecode=Q3FMLLL4GL">
-<link rel="icon" type="image/svg+xml" href="./icon.svg?sharecode=Q3FMLLL4GL">
+<meta name="apple-mobile-web-app-title" content="念诵记录">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <style>
   :root{
     --paper:#f7f2e8;
@@ -21,6 +20,7 @@
     --muted:#95897a;
     --line:#e8dfcd;
     --accent:#b0522c;
+    --accent-2:#a84a26;
     --accent-soft:#f0d9c8;
     --gold:#c19341;
     --green:#5b7c62;
@@ -46,7 +46,7 @@
   button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
   input,textarea,select{font-family:inherit}
 
-  /* ---------- top ---------- */
+  /* top */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 2px 0}
   .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;letter-spacing:.14em;color:var(--ink)}
   .brand .seal{
@@ -54,29 +54,20 @@
     background:linear-gradient(160deg,#c96a3e,#9d431f);color:#fff8ec;font-size:13px;letter-spacing:0;
     box-shadow:0 4px 10px -4px rgba(157,67,31,.6);
   }
-  .me-chip{
-    display:flex;align-items:center;gap:8px;padding:6px 12px 6px 7px;border-radius:999px;
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .pill-btn{
+    display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
     background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);
-    font-size:13.5px;color:var(--ink-2);transition:transform .15s ease;
+    font-size:13px;color:var(--ink-2);transition:transform .15s ease;
   }
-  .me-chip:active{transform:scale(.97)}
-  .me-chip .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
-  .me-chip .sw{color:var(--muted);font-size:11px;letter-spacing:.08em}
+  .pill-btn:active{transform:scale(.97)}
+  .pill-btn.primary{background:linear-gradient(160deg,#c96a3e,#a84a26);border-color:#a84a26;color:#fff8ec}
 
   .dateline{display:flex;align-items:baseline;gap:10px;padding:16px 2px 4px;color:var(--muted);font-size:12.5px;letter-spacing:.06em}
   .dateline b{color:var(--ink-2);font-weight:600;font-size:13px;letter-spacing:.1em}
   .dateline .r{margin-left:auto;color:#a99372}
 
-  .remind-strip{
-    display:none;align-items:center;gap:7px;margin:10px 2px 0;padding:7px 12px;border-radius:99px;
-    background:#fbf3e4;border:1px solid #efe2cb;font-size:11.5px;color:#9a8b74;letter-spacing:.04em;
-  }
-  .remind-strip.show{display:inline-flex}
-  .remind-strip .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto}
-  .remind-strip .dot.off{background:#cfc3ae}
-  .remind-strip button{margin-left:4px;color:var(--accent);font-size:11.5px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;flex:0 0 auto}
-
-  /* ---------- sutra chips ---------- */
+  /* sutra chips */
   .sutra-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
   .sutra-bar::-webkit-scrollbar{display:none}
   .s-chip{
@@ -89,118 +80,8 @@
   .s-chip.on{background:linear-gradient(160deg,#c96a3e,#a84a26);border-color:#a84a26;color:#fff8ec;box-shadow:0 8px 18px -12px rgba(157,67,31,.9)}
   .s-chip.on .n{color:#f6ddcb}
   .s-chip.add{color:var(--muted);border-style:dashed;box-shadow:none;background:transparent}
-  .s-chip .primary-dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
-  .s-chip.on .primary-dot{background:#f7d9a8}
-  /* chip 上的「读经」小按钮 */
-  .s-chip .chip-read{
-    display:inline-flex;align-items:center;margin-left:2px;padding:2px 8px;border-radius:99px;
-    font-size:11px;letter-spacing:.08em;line-height:1.5;
-    background:#f6ecd9;border:1px solid #ecdcc4;color:#9a7a48;
-  }
-  .s-chip.on .chip-read{background:rgba(255,248,236,.18);border-color:rgba(255,248,236,.4);color:#fff3df}
 
-  /* ---------- 读经（全屏阅读器） ---------- */
-  .reader{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
-    background:radial-gradient(1100px 520px at 12% -8%, #fdf8ee 0%, rgba(253,248,238,0) 60%), var(--paper);
-    animation:fade .2s ease}
-  .reader-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;
-    padding:14px 16px calc(10px + env(safe-area-inset-top));
-    border-bottom:1px solid var(--line);background:rgba(255,253,247,.9);backdrop-filter:blur(6px)}
-  .reader-head .ttl{font-family:var(--serif);font-size:16px;letter-spacing:.18em;color:var(--ink);
-    flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .reader-head .rbtn{flex:0 0 auto;padding:7px 12px;border-radius:999px;font-size:12.5px;
-    background:var(--card);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-  .reader-head .rbtn.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent)}
-  .reader-head .close{font-size:13px;color:var(--muted);padding:7px 4px 7px 10px}
-  .reader-tools{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 16px;
-    border-bottom:1px dashed var(--line);background:rgba(255,253,247,.6)}
-  .reader-tools .st{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-right:auto}
-  .reader-tools .fbtn{width:34px;height:30px;border-radius:9px;background:var(--card);
-    border:1px solid var(--line);font-size:13px;color:var(--ink-2);display:grid;place-items:center}
-  .reader-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px 30px}
-  .reader-par{font-family:var(--serif);font-weight:500;color:var(--ink);
-    line-height:2.05;letter-spacing:.1em;margin:0 0 1.35em;cursor:pointer;
-    transition:background .18s ease;border-radius:10px;padding:2px 8px;margin-left:-8px;margin-right:-8px}
-  .reader-par:hover{background:rgba(193,147,65,.07)}
-  .reader-title{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.3em;
-    text-align:center;color:var(--ink);margin:6px 0 4px}
-  .reader-trans{text-align:center;font-size:12px;color:var(--muted);letter-spacing:.2em;margin:0 0 26px}
-  .reader-end{font-family:var(--serif);text-align:center;color:#a97f3d;letter-spacing:.2em;
-    font-size:17px;margin:30px 0 8px}
-  .reader-foot{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:center;
-    padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
-    background:rgba(255,253,247,.9)}
-  .reader-foot .done{
-    width:100%;max-width:420px;padding:14px;border-radius:15px;text-align:center;
-    background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;font-size:15px;letter-spacing:.2em;
-    box-shadow:0 10px 22px -14px rgba(160,74,37,.9);transition:transform .14s ease}
-  .reader-foot .done:active{transform:scale(.98)}
-  /* 翻页模式：一次只显示一段；段比屏幕长时段内可滚动，不再裁字 */
-  .reader.paged .reader-body{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:18px 26px 26px}
-  .reader.paged .reader-par{display:none;font-size:calc(var(--rf, 30px) * 1.06);line-height:2.3;margin:0}
-  .reader.paged .reader-par.cur{display:block;margin:auto 0}
-  .reader.paged .reader-title,.reader.paged .reader-trans{display:none}
-  .reader.paged .reader-end{display:none;font-size:0}
-  .reader.paged .reader-end.show-end{display:block;font-size:17px;margin:auto 0}
-  .reader.paged .pg-hint{text-align:center;font-size:11px;color:#b3a68f;letter-spacing:.14em;margin-top:26px}
-  .reader:not(.paged) .pg-hint{display:none}
-  /* 沉浸全屏：收起所有控件，只留经文；右上保留极小的唤出条 */
-  .reader.immersive .reader-head,.reader.immersive .reader-tools,.reader.immersive .reader-foot{
-    opacity:0;pointer-events:none;transform:translateY(-8px);
-    transition:opacity .28s ease,transform .28s ease}
-  .reader.immersive.ui-on .reader-head,.reader.immersive.ui-on .reader-tools,.reader.immersive.ui-on .reader-foot{
-    opacity:1;pointer-events:auto;transform:none}
-  .reader.immersive.ui-on .reader-foot{transform:translateY(8px)}
-  .rd-imm-bar{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:9;
-    display:none;align-items:center;gap:8px}
-  .reader.immersive .rd-imm-bar{display:flex}
-  .reader.immersive.ui-on .rd-imm-bar{display:none}
-  .rd-imm-bar button{padding:7px 11px;border-radius:999px;font-size:12px;letter-spacing:.06em;
-    background:rgba(255,253,247,.86);border:1px solid var(--line);color:var(--ink-2);
-    box-shadow:var(--shadow-sm);opacity:.5}
-  .rd-imm-bar button:active{opacity:1}
-  /* 新版本更新横幅 */
-  #updateBar{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:14px;
-    padding:10px 16px;background:#7a4a22;color:#ffe9c8;font-size:13px;box-shadow:0 2px 10px rgba(60,30,10,.25)}
-  #updateBar span{letter-spacing:.02em}
-  #updateBar button{border:none;border-radius:999px;padding:6px 16px;background:#f7d9a8;color:#5d3413;font-size:13px;font-weight:700;cursor:pointer}
-  /* ---------- 书签 ---------- */
-  .fbtn.wide{width:auto;padding:0 11px;border-radius:99px;font-size:12px;letter-spacing:.04em}
-  .reader-par.marked{position:relative}
-  .reader-par.marked::after{
-    content:'';position:absolute;top:-3px;right:6px;width:11px;height:15px;
-    background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);
-    box-shadow:0 1px 2px rgba(58,45,30,.25);
-  }
-  .reader-marks-mask{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;
-    background:rgba(43,34,25,.34);backdrop-filter:blur(3px);animation:fade .2s ease}
-  .reader-marks-mask.hidden{display:none}
-  .reader-marks{width:100%;max-width:520px;max-height:72%;overflow:auto;background:var(--paper);
-    border-radius:24px 24px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 40px -12px rgba(43,34,25,.4);animation:up .26s cubic-bezier(.2,.9,.25,1)}
-  .reader-marks h3{margin:0 0 10px;font-family:var(--serif);font-size:16px;letter-spacing:.2em;font-weight:600;
-    display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
-  .reader-marks h3 button{font-size:12.5px;color:var(--muted);padding:4px 6px;letter-spacing:.06em}
-  .mk-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px dashed #e9e0cf;cursor:pointer;border-radius:10px}
-  .mk-row:active{background:rgba(193,147,65,.08)}
-  .mk-row:last-child{border-bottom:none}
-  .mk-row .mt{flex:1;min-width:0}
-  .mk-row .t1{font-size:12px;color:var(--accent);letter-spacing:.08em}
-  .mk-row .t2{font-family:var(--serif);font-size:13.5px;color:var(--ink-2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.04em}
-  .mk-row .del{color:#b9584a;font-size:12px;padding:6px 9px;border-radius:8px;flex:0 0 auto}
-  .mk-empty{font-size:12.5px;color:#b3a68f;line-height:2.1;padding:16px 4px;text-align:center}
-  /* 选中自己添加的经咒时，chip 右侧出现删除标记 */
-  .s-chip.on .chip-x{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:17px;height:17px;margin-left:3px;border-radius:50%;
-    font-size:13px;line-height:1;font-weight:400;
-    color:#8d7d66;background:#f6ece0;border:1px solid #ecdcc4;
-    transition:all .14s ease;
-  }
-  .s-chip.on .chip-x:hover{background:#b9584a;border-color:#b9584a;color:#fff8ec}
-
-  /* ---------- counter ---------- */
+  /* counter */
   .counter-wrap{display:grid;place-items:center;padding:14px 0 4px}
   .counter{
     position:relative;width:min(72vw,286px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;
@@ -213,22 +94,16 @@
   .ring-track{fill:none;stroke:#ece2cf;stroke-width:9}
   .ring-progress{fill:none;stroke:url(#grad);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
   .counter-inner{position:relative;display:grid;place-items:center;text-align:center;padding-bottom:4px}
-  .count-num{
-    font-variant-numeric:tabular-nums;font-size:clamp(50px,14vw,64px);line-height:1;font-weight:600;letter-spacing:-.02em;
-  }
+  .count-num{font-variant-numeric:tabular-nums;font-size:clamp(50px,14vw,64px);line-height:1;font-weight:600;letter-spacing:-.02em}
   .count-num.pop{animation:pop .28s ease}
   @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
   .count-unit{margin-top:7px;font-size:11.5px;letter-spacing:.2em;color:var(--muted);max-width:180px}
   .target-line{margin-top:10px;font-size:12px;color:#9c8f7d;letter-spacing:.04em}
   .target-line b{color:var(--accent);font-weight:600}
-  .tap-hint{margin-top:12px;font-size:10.5px;letter-spacing:.18em;color:#b9ab96;display:flex;align-items:center;gap:6px}
+  .tap-hint{margin-top:12px;font-size:10.5px;letter-spacing:.18em;color:#b9ab96}
   .counter.done .tap-hint{color:var(--green)}
-  .ripple{position:absolute;width:14px;height:14px;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,rgba(176,82,44,.28),rgba(176,82,44,0) 70%);
-    transform:translate(-50%,-50%) scale(0);animation:ripple .62s ease-out forwards}
-  @keyframes ripple{to{transform:translate(-50%,-50%) scale(16);opacity:0}}
 
-  /* ---------- input row ---------- */
+  /* input */
   .input-card{
     display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px;border-radius:18px;
     background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);
@@ -255,2640 +130,467 @@
   .quick-row button:active{transform:scale(.95)}
   .quick-row button.minus{color:var(--muted);min-width:50px}
 
-  /* ---------- stats ---------- */
-  .batches{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;padding:10px 0 0;min-height:0;max-height:132px;overflow-y:auto;scrollbar-width:none}
+  /* batches */
+  .batches{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;padding:10px 0 0;max-height:132px;overflow-y:auto;scrollbar-width:none}
   .batches::-webkit-scrollbar{display:none}
   .batches:empty{display:none}
-  .batches-lbl{font-size:11px;color:#b3a48e;letter-spacing:.1em}
   .batch{
     display:flex;align-items:center;gap:5px;padding:4px 6px 4px 10px;border-radius:11px;
     background:#fdf7ec;border:1px solid #f0e5d2;font-size:12px;color:#8d7d66;
     font-variant-numeric:tabular-nums;letter-spacing:.02em;
   }
-  .batch.un{opacity:.62;border-style:dashed}
   .batch b{font-weight:600;color:var(--ink-2)}
-  .batch .x{
-    color:#c4b49c;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px;
-    background:transparent;border:none;
-  }
+  .batch .x{color:#c4b49c;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px}
   .batch .x:hover{color:#b9584a;background:#f6ece0}
 
-  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 0 2px}
-  .all-note{text-align:center;font-size:11px;color:#a3947f;letter-spacing:.04em;padding-top:9px;line-height:1.8}
+  /* stats */
+  .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 0 2px}
+  .stat{padding:14px 14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .stat .k{font-size:11.5px;color:#a3947f;letter-spacing:.1em}
+  .stat .v{margin-top:6px;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1;display:flex;align-items:baseline;gap:4px}
+  .stat .v .u{font-size:11px;color:var(--muted);font-weight:400}
+  .all-note{text-align:center;font-size:11px;color:#a3947f;letter-spacing:.04em;padding-top:10px;line-height:1.8}
   .all-note b{color:#7d6c56;font-weight:600;font-variant-numeric:tabular-nums}
   .all-note:empty{display:none}
 
-  /* ---------- 回向 ---------- */
-  .dz-card{
-    display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 12px 11px 13px;
-    border-radius:16px;border:1px solid var(--line);background:var(--card);
-    box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease;
-  }
-  .dz-card.pending{border-color:#e3c08a;background:linear-gradient(160deg,#fdf6e8,#fbf0dd);
-    box-shadow:0 8px 20px -16px rgba(163,109,44,.85)}
-  .dz-card.done{border-color:#dfd3bd;background:#fbf8f1}
-  .dz-card.idle{border-color:#e8dfcd;background:#fbf8f1}
-  .dz-card.idle .dz-seal{background:#f1ece1;border-color:#e0d7c4;color:#a4937a}
-  .dz-card.hidden{display:none}
-  .dz-seal{
-    flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-    font-size:13px;color:#8a6a2f;background:#f4e6c8;border:1px solid #e8d3aa;letter-spacing:0;
-  }
-  .dz-card.pending .dz-seal{background:#f0dcb4;border-color:#ddc294;color:#7d5a1e}
-  .dz-txt{flex:1;min-width:0;font-size:12.5px;color:#8d7d66;line-height:1.6}
-  .dz-txt b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
-  .dz-txt .sub{display:block;font-size:11px;color:#b0a390;margin-top:2px}
-  .dz-btn{
-    flex:0 0 auto;padding:7px 15px;border-radius:11px;font-size:12.5px;letter-spacing:.06em;
-    color:#7d5a1e;background:#f7ebd3;border:1px solid #e6d2ac;transition:transform .12s ease;
-  }
-  .dz-btn:active{transform:scale(.96)}
-  .dz-card.pending .dz-btn{color:#fff9f0;background:linear-gradient(160deg,#c9a35e,#a9832f);border-color:#a9832f;
-    box-shadow:0 8px 16px -12px rgba(160,115,37,.9)}
-  .dz-card.nudge{animation:dzPulse .9s ease-out}
-  @keyframes dzPulse{
-    0%{box-shadow:0 0 0 0 rgba(201,163,94,.55)}
-    70%{box-shadow:0 0 0 12px rgba(201,163,94,0)}
-    100%{box-shadow:0 0 0 0 rgba(201,163,94,0)}
-  }
+  /* history */
+  .history-card{margin-top:18px;padding:16px 16px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .sec-head h2{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--ink)}
+  .sec-head span{font-size:11px;color:#b3a68f;letter-spacing:.04em}
+  .h-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed #eee5d4;font-size:13px;color:var(--ink-2)}
+  .h-row:last-child{border-bottom:none}
+  .h-row .d{color:var(--muted);letter-spacing:.04em}
+  .h-row .w{font-size:11px;color:#b3a68f}
+  .h-row .v{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+  .h-empty{padding:14px 2px 16px;text-align:center;font-size:12.5px;color:#b3a68f;line-height:1.9}
 
-  /* 回向弹窗 */
-  .dz-verse{
-    font-size:13.5px;line-height:2.15;color:#6b5c46;text-align:center;
-    padding:16px 12px;border-radius:14px;background:#fbf6ea;border:1px solid #f0e5cf;
-    letter-spacing:.04em;margin-bottom:18px;
-  }
-  .dz-verse .v-first{color:#8a6a2f;font-size:12px;letter-spacing:.16em;display:block;margin-bottom:8px}
-  .dz-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
-  .dz-chips button{
-    padding:6px 12px;border-radius:999px;font-size:12px;color:#8d7d66;
-    background:#fbf6ea;border:1px solid #eee0c8;
-  }
-  .dz-chips button:active{transform:scale(.96)}
-  .dz-list{margin-top:20px}
-  .dz-item{
-    display:flex;align-items:baseline;gap:8px;font-size:12px;color:#8d7d66;
-    padding:8px 2px;border-bottom:1px dashed #f0e8d8;
-  }
-  .dz-item:last-child{border-bottom:none}
-  .dz-item .t{font-variant-numeric:tabular-nums;color:#b0a390;flex:0 0 auto;font-size:11.5px}
-  .dz-item .n{color:var(--ink-2)}
-  .pill{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;box-shadow:var(--shadow-sm)}
-  .pill .k{font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
-  .pill .v{margin-top:6px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .pill .v small{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px;letter-spacing:0}
+  footer{padding:26px 2px 0;text-align:center}
+  .privacy{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:#fbf3e4;border:1px solid #efe2cb;font-size:11.5px;color:#9a8b74;letter-spacing:.03em}
+  .privacy .lock{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;background:#f0dcb4;color:#7d5a1e;font-size:10px}
+  .foot-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .foot-actions button{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--ink-2)}
+  .foot-actions button:active{transform:scale(.97)}
 
-  /* ---------- cards ---------- */
-  .card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
-  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
-  .card-head h2{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
-  .card-head .act{font-size:11.5px;color:var(--accent);letter-spacing:.04em;white-space:nowrap}
-  .card-head span{font-size:11.5px;color:var(--muted)}
-
-  .member{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:14px}
-  .member.me{background:linear-gradient(90deg,#fdf6ea,#fdfaf3)}
-  .av{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
-    font-family:var(--serif);font-size:16px;color:#fff;box-shadow:0 6px 14px -8px rgba(90,70,45,.7)}
-  .member-main{flex:1;min-width:0}
-  .member-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .member-name{font-size:14px;display:flex;align-items:center;gap:6px}
-  .member-name .tag{font-size:9.5px;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent-soft);background:#fdf1e8;border-radius:5px;padding:1px 4px}
-  .member-num{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-  .member-num b{font-size:15px;font-weight:600}
-  .member-num i{font-style:normal;color:var(--muted);font-size:11.5px}
-  .bar{margin-top:7px;height:5px;border-radius:99px;background:#f0e8d8;overflow:hidden}
-  .bar > i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-  .member-sub{font-size:10.5px;color:#b3a68f;margin-top:5px;letter-spacing:.02em}
-
-  /* ---------- chart ---------- */
-  .chart{display:flex;align-items:flex-end;gap:5px;height:104px;padding-top:6px}
-  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-  .col .stack{width:100%;display:flex;justify-content:center;align-items:flex-end;flex:1}
-  .col .fill{width:100%;max-width:16px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#d9a97f,#c58a58);min-height:3px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
-  .col.hit .fill{background:linear-gradient(180deg,#c96a3e,#a84a26)}
-  .col.today .fill{background:linear-gradient(180deg,#c96a3e,#9d431f);box-shadow:0 0 0 2px rgba(201,106,62,.16)}
-  .col .zero{width:100%;max-width:16px;height:3px;border-radius:3px;background:#eee5d5}
-  .col .lb{font-size:9.5px;color:#b2a794;white-space:nowrap}
-  .col.today .lb{color:var(--accent);font-weight:600}
-
-  /* ---------- mantra ---------- */
-  .mantra{background:linear-gradient(170deg,#fffdf7,#fbf5e9);text-align:center;padding:26px 22px 24px}
-  .mantra p{font-family:var(--serif);font-size:15px;line-height:2;letter-spacing:.12em;margin:0;color:var(--ink)}
-  .mantra .mantra-act{margin-top:20px;color:#9d6a44}
-  .mantra .mantra-note{margin-top:20px;color:#b3a68f}
-
-  footer{margin-top:22px;text-align:center;font-size:11px;color:#b7ab98;letter-spacing:.1em;line-height:1.9}
-  footer .dedication{font-family:var(--serif);font-size:12px;color:#9c8f7d;letter-spacing:.14em;line-height:2}
-  footer .manage{margin-top:10px;color:#a89a85;text-decoration:underline;text-underline-offset:3px;font-size:11px}
-
-  /* ---------- screens ---------- */
-  .screen{max-width:520px;margin:0 auto;padding-top:8vh}
-  .screen h1{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.18em;margin:0 0 10px}
-  .screen .sub{font-size:13px;color:var(--muted);line-height:1.9;letter-spacing:.05em;margin:0 0 26px}
-  .pick-list{display:grid;gap:10px}
-  .pick{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--card);
-    border:1px solid var(--line);box-shadow:var(--shadow-sm);text-align:left;transition:transform .14s ease}
-  .pick:active{transform:scale(.985)}
-  .pick .av{width:40px;height:40px;border-radius:13px}
-  .pick .txt{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left}
-  .pick .nm{font-size:15px;color:var(--ink)}
-  .pick .mt{font-size:11.5px;color:var(--muted)}
-  .pick .go{margin-left:auto;color:#c3b49d;font-size:16px}
-
-  .field{display:block;margin-bottom:12px}
-  .field .lb{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:7px}
-  input[type=text],input[type=number],input[type=time],textarea,select{
-    width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:#fffdf7;
-    font-size:15px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;
-  }
-  textarea{resize:vertical;line-height:1.9;letter-spacing:.05em}
-  input:focus,textarea:focus,select:focus{border-color:#d8b48f;box-shadow:0 0 0 3px rgba(176,82,44,.08)}
-  .btn-primary{width:100%;padding:13px;border-radius:14px;background:linear-gradient(160deg,#c96a3e,#a04a25);
-    color:#fff9f0;font-size:14.5px;letter-spacing:.12em;box-shadow:0 10px 22px -14px rgba(160,74,37,.9);transition:transform .14s ease}
-  .btn-primary:active{transform:scale(.98)}
-  .btn-primary[disabled]{opacity:.55}
-  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-  .chip{padding:6px 12px;border-radius:99px;font-size:12.5px;border:1px solid var(--line);background:#fffdf7;color:var(--ink-2)}
-  .chip.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent);font-weight:600}
-
-  /* ---------- sheet ---------- */
-  .mask{position:fixed;inset:0;background:rgba(43,34,25,.34);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:60;animation:fade .2s ease}
+  /* sheet */
+  .mask{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,34,25,.36);backdrop-filter:blur(3px);animation:fade .2s ease}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--paper);
-    border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 40px -12px rgba(43,34,25,.4);animation:up .26s cubic-bezier(.2,.9,.25,1)}
-  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
-  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-  .sheet-head h3{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.16em;font-weight:600}
-  .sheet-head button{font-size:13px;color:var(--muted);padding:4px 6px}
-  .sec{margin-bottom:22px}
-  .sec > .ttl{font-size:11px;letter-spacing:.2em;color:#a2937e;margin-bottom:10px}
-  .admin-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e9e0cf}
-  .admin-row input{flex:1;padding:8px 10px;font-size:14px;background:transparent;border:1px solid transparent;border-radius:8px}
-  .admin-row input:focus{background:#fffdf7;border-color:var(--line)}
-  .admin-row .del{color:#b9584a;font-size:12.5px;padding:6px 8px;border-radius:8px}
-  .admin-row .fill-lbl{font-size:12px;color:#b3a68f;white-space:nowrap}
-  .inline{display:flex;gap:8px}
-  .inline input,.inline select{flex:1;min-width:0}
-  .inline button{padding:0 16px;border-radius:13px;background:#f3ead9;color:var(--ink-2);font-size:13.5px;white-space:nowrap;border:1px solid var(--line)}
-
-  .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #e9e0cf}
-  .rem-row:last-of-type{border-bottom:none}
-  .rem-row .rl{font-size:13.5px;color:var(--ink-2)}
-  .rem-row .rh{font-size:11px;color:#b0a390;margin-top:3px;line-height:1.7}
-  .switch{position:relative;width:46px;height:27px;border-radius:99px;background:#e5dac7;flex:0 0 auto;transition:background .22s ease}
-  .switch::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
-    background:#fffdf7;box-shadow:0 1px 3px rgba(58,45,30,.3);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
-  .switch.on{background:linear-gradient(160deg,#c96a3e,#a84a26)}
-  .switch.on::after{transform:translateX(19px)}
-  .time-input{width:88px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;padding:7px 8px !important;border-radius:10px !important}
-  .perm-note{margin-top:10px;font-size:11.5px;line-height:1.9;color:#a99c88;background:#faf4e8;border:1px solid #efe5d3;border-radius:12px;padding:10px 12px}
-  .perm-note.warn{background:#fdf2ec;border-color:#f0d8ca;color:#a4583a}
-
-  /* ---------- report ---------- */
-  .report{display:grid;gap:14px}
-  .rp-hero{
-    border-radius:20px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;
-    background:linear-gradient(165deg,#fffaf0,#f8eeda);border:1px solid #eee1c9;
+  .sheet{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px -12px rgba(43,34,25,.4);animation:up .26s cubic-bezier(.2,.9,.25,1)}
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .sheet-head h3{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.14em;font-weight:600}
+  .sheet-head button{font-size:13px;color:var(--accent);padding:6px 4px}
+  .sec{padding:16px 0;border-bottom:1px dashed var(--line)}
+  .sec:last-child{border-bottom:none}
+  .sec .ttl{font-size:12px;letter-spacing:.12em;color:#9a8b74;margin-bottom:10px}
+  .inline{display:flex;align-items:center;gap:8px}
+  .inline input[type=text],.inline input[type=number],.inline select{
+    flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;font-size:14px;color:var(--ink);outline:none;
   }
-  .rp-hero::after{content:'';position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
-    background:radial-gradient(circle,rgba(193,147,65,.16),rgba(193,147,65,0) 70%)}
-  .rp-range{font-size:10.5px;letter-spacing:.22em;color:#a9957a}
-  .rp-total{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:8px;line-height:1}
-  .rp-total small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:.1em}
-  .rp-sub{font-size:11.5px;color:#a3947f;margin-top:9px;letter-spacing:.04em}
-  .rp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-  .rp-kpis > div{background:rgba(255,253,247,.7);border:1px solid #efe4d0;border-radius:12px;padding:9px 4px}
-  .rp-kpis .k{font-size:9.5px;letter-spacing:.12em;color:#ad9d85}
-  .rp-kpis .v{font-size:15px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+  .inline input:focus{border-color:#d8b48f;box-shadow:0 0 0 3px rgba(176,82,44,.08)}
+  .inline button{padding:10px 16px;border-radius:12px;font-size:13px;white-space:nowrap}
+  .inline button:not(.ghost){background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0}
+  .inline button.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+  .chip.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent);font-weight:600}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;font-size:14px;color:var(--ink);outline:none}
+  .row .del{padding:8px 10px;border-radius:10px;font-size:12px;color:#b9584a;background:#fbf1ec;border:1px solid #f0dcd2;white-space:nowrap}
+  .note{font-size:11.5px;color:#a3947f;line-height:1.95;letter-spacing:.02em}
+  .note b{color:#7d6c56;font-weight:600}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-row button{padding:10px 14px;border-radius:12px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+  .btn-row button.primary{background:linear-gradient(160deg,#c96a3e,#a04a25);border:none;color:#fff9f0}
 
-  .rp-sec-ttl{font-family:var(--serif);font-size:13px;letter-spacing:.16em;color:var(--ink);display:flex;align-items:center;gap:8px;margin:2px 0 10px}
-  .rp-sec-ttl::after{content:'';flex:1;height:1px;background:#ece2d0}
-
-  .sutra-row{padding:9px 0;border-bottom:1px dashed #efe6d5}
-  .sutra-row:last-child{border-bottom:none}
-  .sutra-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .sutra-name{font-size:14px;color:var(--ink);display:flex;align-items:center;gap:7px}
-  .sutra-name .pm{font-size:9px;letter-spacing:.06em;color:#a97f3d;border:1px solid #e9d6b4;background:#fbf3e4;border-radius:4px;padding:1px 4px}
-  .sutra-cnt{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--ink-2)}
-  .sutra-cnt b{font-size:16px;font-weight:600}
-  .sutra-meta{font-size:10.5px;color:#b3a68f;margin-top:4px}
-  .sbar{margin-top:6px;height:5px;border-radius:99px;background:#f0e8d8;overflow:hidden}
-  .sbar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9a97f,#b8663a)}
-
-  .rp-days{display:flex;align-items:flex-end;gap:4px;height:86px;padding-top:4px}
-  .rp-days .col .lb{font-size:9px}
-
-  .rp-members{display:grid;gap:8px}
-  .rp-mem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;background:#fdf9f0;border:1px solid #f1e7d6}
-  .rp-mem .av{width:30px;height:30px;border-radius:10px;font-size:13px}
-  .rp-mem .nm{font-size:13.5px}
-  .rp-mem .dt{font-size:10.5px;color:#b3a68f;margin-top:3px}
-  .rp-mem .num{margin-left:auto;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-  .rp-mem .num i{font-style:normal;font-size:10.5px;font-weight:400;color:var(--muted)}
-
-  .rp-note{font-size:12px;line-height:1.95;color:#8d7f6b;letter-spacing:.03em;background:#fbf6ec;border:1px solid #f0e6d3;border-radius:14px;padding:12px 14px}
-  .rp-note b{color:var(--accent)}
-  .rp-empty{text-align:center;color:#b3a68f;font-size:12.5px;line-height:2;padding:20px 0}
-
-  .wk-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px}
-  .wk-nav button{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink-2);font-size:14px;display:grid;place-items:center}
-  .wk-nav button[disabled]{opacity:.35}
-  .wk-nav .txt{font-size:12.5px;color:var(--ink-2);letter-spacing:.06em;font-variant-numeric:tabular-nums}
-
-  /* ---------- toast ---------- */
-  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,14px);background:rgba(43,34,25,.92);color:#fdf8ee;
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,14px);background:rgba(43,34,25,.92);color:#fdf8ee;
     font-size:12.5px;letter-spacing:.05em;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;
     transition:all .3s ease;z-index:120;max-width:86vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  .boot{display:grid;place-items:center;height:70vh;gap:14px;color:var(--muted);font-size:12.5px;letter-spacing:.2em}
-  .boot .ring2{width:26px;height:26px;border-radius:50%;border:2px solid #e6dbc6;border-top-color:var(--accent);animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <main id="app">
-  <div id="boot" class="boot"><div class="ring2"></div><div>正在连接共修记录</div></div>
-
-  <!-- 首次使用 -->
-  <section id="onboarding" class="screen hidden">
-    <h1>共修工作台</h1>
-    <p class="sub">先把一起念诵的人记下来。之后每天只需记下今天念了多少，<br>彼此今日的进度都会显示在同一个页面。</p>
-    <label class="field">
-      <span class="lb">共修成员（每行一个名字，2-3 人即可）</span>
-      <textarea id="namesInput" rows="3" placeholder="慧明&#10;妙音" autocomplete="off"></textarea>
-    </label>
-    <label class="field">
-      <span class="lb">每日目标（遍，之后每人都能各自调整）</span>
-      <input type="number" id="targetInput" value="108" min="1" max="99999" inputmode="numeric">
-    </label>
-    <div class="chips" id="targetChips">
-      <button class="chip" data-t="21">21</button>
-      <button class="chip on" data-t="108">108</button>
-      <button class="chip" data-t="216">216</button>
-      <button class="chip" data-t="1080">1080</button>
+  <header class="topbar">
+    <div class="brand"><span class="seal">念</span>念诵记录</div>
+    <div class="top-actions">
+      <button class="pill-btn primary hidden" id="installBtn">安装到主屏幕</button>
+      <button class="pill-btn" id="settingsBtn">设置</button>
     </div>
-    <div style="height:22px"></div>
-    <button class="btn-primary" id="createBtn">开始共修</button>
+  </header>
+
+  <div class="dateline">
+    <b id="dateText"></b>
+    <span class="r" id="goalText"></span>
+  </div>
+
+  <div class="sutra-bar" id="sutraBar"></div>
+
+  <section class="counter-wrap">
+    <button type="button" class="counter" id="counterBtn" aria-label="计数加一">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d9a97f"/><stop offset="1" stop-color="#a84a26"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="50" cy="50" r="45"/>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="45"/>
+      </svg>
+      <span class="counter-inner">
+        <span class="count-num" id="countNum">0</span>
+        <span class="count-unit" id="countUnit">遍 · 今日</span>
+        <span class="target-line" id="targetLine"></span>
+        <span class="tap-hint" id="tapHint">轻点计数</span>
+      </span>
+    </button>
   </section>
 
-  <!-- 选择身份 -->
-  <section id="picker" class="screen hidden">
-    <h1>你是哪一位</h1>
-    <p class="sub">选择自己的名字，今天的计数会记在这个名字下。</p>
-    <div class="pick-list" id="pickList"></div>
+  <div class="input-card">
+    <label class="lbl" for="manualInput">今天念了</label>
+    <input id="manualInput" type="number" inputmode="numeric" min="1" placeholder="输入遍数">
+    <span class="unit">遍</span>
+    <button class="ok" id="manualSave">记一笔</button>
+  </div>
+
+  <div class="quick-row">
+    <button class="minus" id="undoBtn">撤销上一笔</button>
+    <button data-add="7">+7</button>
+    <button data-add="21">+21</button>
+    <button data-add="108">+108</button>
+  </div>
+  <div class="batches" id="batchList"></div>
+
+  <section class="stats-row" aria-label="统计">
+    <div class="stat"><div class="k">今日</div><div class="v"><span id="stToday">0</span><span class="u">遍</span></div></div>
+    <div class="stat"><div class="k">累计</div><div class="v"><span id="stTotal">0</span><span class="u">遍</span></div></div>
+    <div class="stat"><div class="k">连续</div><div class="v"><span id="stStreak">0</span><span class="u">天</span></div></div>
+    <div class="stat"><div class="k">本周</div><div class="v"><span id="stWeek">0</span><span class="u">遍</span></div></div>
+  </section>
+  <div class="all-note" id="allNote"></div>
+
+  <section class="history-card">
+    <div class="sec-head"><h2>最近记录</h2><span id="histRange"></span></div>
+    <div id="historyList"></div>
   </section>
 
-  <!-- 主界面 -->
-  <section id="main" class="hidden">
-    <header class="topbar">
-      <div class="brand"><span class="seal">共</span>共修工作台</div>
-      <button class="me-chip" id="meChip"><span class="av" id="meAv">准</span><span id="meName">—</span><span class="sw">切换</span></button>
-    </header>
-
-    <div class="dateline">
-      <b id="dateText">—</b>
-      <span id="weekText"></span>
-      <span class="r" id="statusText"></span>
+  <footer>
+    <div class="privacy"><span class="lock">存</span>数据只保存在这台设备，不会上传云端</div>
+    <div class="foot-actions">
+      <button id="footExport">导出备份</button>
+      <button id="footImport">导入备份</button>
+      <button id="footSettings">设置</button>
     </div>
-
-    <div class="remind-strip" id="remindStrip">
-      <span class="dot" id="remindDot"></span>
-      <span id="remindStripText">每日提醒</span>
-      <button id="remindStripBtn">调整</button>
-    </div>
-
-    <!-- 经咒选择 -->
-    <div class="sutra-bar" id="sutraBar"></div>
-
-    <div class="counter-wrap">
-      <button class="counter" id="counterBtn" aria-label="轻点计数加一">
-        <svg class="ring" viewBox="0 0 280 280" aria-hidden="true">
-          <defs>
-            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#d9a15f"/>
-              <stop offset="55%" stop-color="#c2683c"/>
-              <stop offset="100%" stop-color="#a2441f"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="140" cy="140" r="122"/>
-          <circle class="ring-progress" id="ringProgress" cx="140" cy="140" r="122"/>
-        </svg>
-        <div class="counter-inner">
-          <div class="count-num" id="countNum">0</div>
-          <div class="count-unit" id="countUnit">遍 · 今日</div>
-          <div class="target-line" id="targetLine">目标 108 遍</div>
-          <div class="tap-hint" id="tapHint">轻 点 计 数</div>
-        </div>
-      </button>
-    </div>
-
-    <div class="input-card">
-      <span class="lbl">本次念了</span>
-      <input type="number" id="manualInput" inputmode="numeric" min="1" max="999999" placeholder="输入遍数">
-      <span class="unit">遍</span>
-      <button class="ok" id="manualSave">累加</button>
-    </div>
-
-    <div class="quick-row">
-      <button class="minus" id="undoBtn">撤销上一笔</button>
-      <button data-add="7">＋7</button>
-      <button data-add="21">＋21</button>
-      <button data-add="27">＋27</button>
-      <button data-add="108">＋108</button>
-    </div>
-
-    <div class="batches" id="batchList"></div>
-
-    <div class="stats-row">
-      <div class="pill"><div class="k" id="statTotalLabel">准 提 累 计</div><div class="v" id="statTotal">0<small>遍</small></div></div>
-      <div class="pill"><div class="k">连 续</div><div class="v" id="statStreak">0<small>天</small></div></div>
-      <div class="pill"><div class="k">本 周 合 计</div><div class="v" id="statMonth">0<small>遍</small></div></div>
-    </div>
-    <div class="all-note" id="statAllNote"></div>
-
-    <!-- 回向 -->
-    <div class="dz-card hidden" id="dzCard">
-      <span class="dz-seal">回</span>
-      <span class="dz-txt" id="dzText"></span>
-      <button class="dz-btn" id="dzBtn">回向</button>
-    </div>
-
-    <section class="card">
-      <div class="card-head"><h2>今日共修</h2><span id="totalLine"></span></div>
-      <div id="memberList"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2>本周周报</h2>
-        <button class="act" id="openReport">查看完整周报 →</button>
-      </div>
-      <div id="weekBrief"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head"><h2>近十四日</h2><span id="chartUnit">准提咒 · 每日遍数</span></div>
-      <div class="chart" id="chart"></div>
-    </section>
-
-    <section class="card mantra">
-      <p>行动是治愈恐惧的良药，<br>而犹豫、拖延将不断滋养恐惧。</p>
-      <p class="mantra-act">行动起来，答案就在路上。<br>先完成，再完善。</p>
-      <p class="mantra-note">计数时不必赶数，字字分明。<br>念完再记录遍数即可，如实即可。</p>
-    </section>
-
-    <footer>
-      <div class="dedication">愿以此功德　普及于一切<br>我等与众生　皆共成佛道</div>
-      <button class="manage" id="manageBtn">管理与设置</button>
-    </footer>
-  </section>
+  </footer>
 </main>
 
+<div id="sheetRoot"></div>
 <div class="toast" id="toast"></div>
-<div id="modalRoot"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script src="./personal-data.js"></script>
 <script>
 (function(){
 'use strict';
 
-var PUBLIC_CONFIG = {
-  endpoint: "https://cundi-counter.app.workbuddy.host",
-  oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
-  publishableKey: "wbpk_2Ki1aTXJktvvrtIpMTl31Q_95yf2WCvgBe73yt3ADfvmwrSmAfAriFp"
-};
+var PD = window.PersonalData;
+var LS_KEY = 'cundhi.personal.v1';
+var LS_SEL = 'cundhi.selectedSutra';
+var APP_VER = '20261222a';
+var RING_LEN = 2 * Math.PI * 45;
+var S = null;
+var deferredPrompt = null;
 
-var cloud = null;
-function initCloud(){
-  if(!window.WorkBuddyCloud) throw new Error('SDK 未加载');
-  cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
-    endpoint: PUBLIC_CONFIG.endpoint,
-    oauthRelayBaseUrl: PUBLIC_CONFIG.oauthRelayBaseUrl,
-    publishableKey: PUBLIC_CONFIG.publishableKey
-  });
-  return cloud;
-}
-function db(){ return cloud.database; }
-
-/* ================== 状态 ================== */
-var LS_ME = 'zhunti.me.v2';
-var LS_PENDING = 'zhunti.pending.v2';
-var LS_SUTRA = 'zhunti.sutra.v1';
-var ACCENTS = ['#b0522c','#5b7c62','#7a6291','#a8842f','#4a7488','#9c5a5a'];
-
-var S = {
-  members: [],
-  sutras: [],         // 当前成员自己的功课（由 catalog + memberSutras 合成）
-  catalog: [],        // 全部经咒目录（全体共用，只有名字和经文）
-  memberSutras: [],   // 每个成员的功课映射 {member_id, sutra_id, sort_order, is_primary, target}
-  today: {},          // key: memberId|sutraId -> count（由批次汇总得出）
-  batches: [],        // 今天的分笔记录 {id, member_id, sutra_id, count}
-  dedications: [],    // 今天的回向记录
-  history: [],        // {member_id, sutra_id, practice_date, count}
-  stats: {},
-  meId: null,
-  sutraId: null,      // 当前选中的经咒
-  date: todayStr(),
-  saving: {},         // key -> timer
-  dirty: {},          // key -> true
-  booted: false,
-  reportOffset: 0
-};
-
-/* ================== 工具 ================== */
-function pad(n){ return String(n).padStart(2,'0'); }
-function todayStr(d){
-  d = d || new Date();
-  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-}
-function parseDate(str){
-  var p = String(str).slice(0,10).split('-');
-  return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
-}
-function shiftDate(str, days){
-  var d = parseDate(str);
-  d.setDate(d.getDate() + days);
-  return todayStr(d);
-}
-function weekStart(str){
-  var d = parseDate(str);
-  var dow = (d.getDay() + 6) % 7; // 周一为一周开始
-  d.setDate(d.getDate() - dow);
-  return todayStr(d);
-}
+function $(id){ return document.getElementById(id); }
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
   });
 }
-function num(n){ return Number(n || 0); }
-function fmt(n){ return num(n).toLocaleString('zh-CN'); }
-function firstChar(name){ return (name || '准').trim().charAt(0) || '准'; }
-function accentOf(m, i){
-  if(m && m.accent && /^#[0-9a-fA-F]{6}$/.test(m.accent)) return m.accent;
-  return ACCENTS[(i == null ? 0 : i) % ACCENTS.length];
+function fmt(n){ return Number(n || 0).toLocaleString('zh-CN'); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(d){
+  d = d || new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 }
-function $(id){ return document.getElementById(id); }
-function toast(msg){
-  var t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600);
-}
-function haptic(ms){ try { if(navigator.vibrate) navigator.vibrate(ms || 10); } catch(e){} }
-
-/* ================== 木鱼音效 ================== */
-// 用 Web Audio 现场合成木鱼声：一记短促的「笃」，不需要任何音频文件
-var WOOD = { on: true, ctx: null, last: 0 };
-
-function woodCtx(){
-  if(WOOD.ctx) return WOOD.ctx;
-  var AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return null;
-  try { WOOD.ctx = new AC(); } catch(e){ WOOD.ctx = null; }
-  return WOOD.ctx;
+function shiftDate(dateStr, delta){
+  var p = dateStr.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  d.setDate(d.getDate() + delta);
+  return todayStr(d);
 }
 
-// 木鱼：低频木质共鸣 + 敲击瞬间的窄带噪声，衰减极快
-function knockWood(strong){
-  if(!WOOD.on) return;
-  var ctx = woodCtx();
-  if(!ctx) return;
-  if(ctx.state === 'suspended'){ try { ctx.resume(); } catch(e){} }
-  var t = ctx.currentTime;
-  // 防连击时波形堆叠爆音（首次 currentTime 接近 0，不能误伤）
-  if(WOOD.last > 0 && t - WOOD.last < 0.045) return;
-  WOOD.last = t || 0.001;
-
-  var base = 560 + Math.random() * 70;   // 每记略有音高差异，像真木鱼
-  var gain = ctx.createGain();
-  gain.connect(ctx.destination);
-  var peak = strong ? 0.34 : 0.26;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(peak, t + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-
-  // 主音：木腔共鸣（两个略微失谐的分量叠加，听感更「木」）
-  [1, 2.42, 3.9].forEach(function(mul, i){
-    var osc = ctx.createOscillator();
-    osc.type = i === 0 ? 'sine' : 'triangle';
-    osc.frequency.setValueAtTime(base * mul, t);
-    osc.frequency.exponentialRampToValueAtTime(base * mul * 0.86, t + 0.09);
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(i === 0 ? 1 : (i === 1 ? 0.24 : 0.1), t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 0 ? 0.17 : 0.055));
-    osc.connect(g); g.connect(gain);
-    osc.start(t); osc.stop(t + 0.22);
-  });
-
-  // 敲击瞬间的「嗒」：极短的噪声脉冲
-  var len = Math.floor(ctx.sampleRate * 0.022);
-  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  var data = buf.getChannelData(0);
-  for(var i=0;i<len;i++){
-    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 7);
-  }
-  var src = ctx.createBufferSource();
-  src.buffer = buf;
-  var hp = ctx.createBiquadFilter();
-  hp.type = 'bandpass';
-  hp.frequency.value = 1750;
-  hp.Q.value = 1.1;
-  var ng = ctx.createGain();
-  ng.gain.value = strong ? 0.3 : 0.22;
-  src.connect(hp); hp.connect(ng); ng.connect(gain);
-  src.start(t);
-}
-
-function loadSoundPref(){
+/* ---------- data ---------- */
+function loadState(){
   try {
-    var v = localStorage.getItem('zhunti.wood.v1');
-    if(v === '0') WOOD.on = false;
-    if(v === '1') WOOD.on = true;
-  } catch(e){}
-}
-function setSoundPref(on){
-  WOOD.on = !!on;
-  try { localStorage.setItem('zhunti.wood.v1', WOOD.on ? '1' : '0'); } catch(e){}
-  if(WOOD.on){ woodCtx(); knockWood(true); }
-}
-loadSoundPref();
-
-// 浏览器要求在用户手势里才能出声：首次按下就先唤醒音频，之后每一下都能响
-(function primeAudio(){
-  var evs = ['pointerdown', 'touchstart', 'keydown'];
-  var once = function(){
-    var c = woodCtx();
-    if(c && c.state === 'suspended'){ try { c.resume(); } catch(e){} }
-    evs.forEach(function(e){ document.removeEventListener(e, once); });
-  };
-  evs.forEach(function(e){ document.addEventListener(e, once, { passive: true }); });
-})();
-
-function keyOf(mid, sid){ return String(mid) + '|' + String(sid); }
-function mdLabel(str){ return (Number(str.slice(5,7))) + '/' + Number(str.slice(8,10)); }
-
-/* ================== 数据访问 ================== */
-function fetchMembers(){
-  return db().from('zhunti_members').select('id,name,target,accent,sort_order')
-    .order('sort_order', { ascending: true }).order('id', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 经咒目录（全体共用，只存名字与默认目标）
-function fetchSutras(){
-  return db().from('zhunti_sutras').select('id,name,is_primary,sort_order,target,is_builtin')
-    .order('sort_order', { ascending: true }).order('id', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 每个成员的功课清单（谁的功课里有哪个经咒）
-function fetchMemberSutras(){
-  return db().from('zhunti_member_sutras').select('member_id,sutra_id,sort_order,is_primary,target')
-    .order('sort_order', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 按成员合成他自己的功课列表（每个人的功课彼此独立）
-function sutrasOf(mid){
-  var rows = S.memberSutras.filter(function(r){ return String(r.member_id) === String(mid); });
-  rows.sort(function(a, b){
-    return (num(a.sort_order) - num(b.sort_order)) || (num(a.sutra_id) - num(b.sutra_id));
-  });
-  var out = [];
-  rows.forEach(function(r){
-    var c = null;
-    S.catalog.forEach(function(x){ if(String(x.id) === String(r.sutra_id)) c = x; });
-    if(!c) return;
-    out.push({
-      id: c.id, name: c.name, is_builtin: c.is_builtin,
-      is_primary: !!r.is_primary, target: num(r.target), sort_order: num(r.sort_order)
-    });
-  });
-  return out;
-}
-function primaryOf(mid){
-  var list = sutrasOf(mid);
-  for(var i = 0; i < list.length; i++) if(list[i].is_primary) return list[i];
-  return list[0] || null;
-}
-function applyMemberSutras(mid){
-  S.sutras = sutrasOf(mid);
-  // 当前选中的经咒若不在自己的功课里，退回自己的主项
-  if(!S.sutras.some(function(s){ return String(s.id) === String(S.sutraId); })){
-    var p = primarySutra();
-    S.sutraId = p ? String(p.id) : null;
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return PD.createEmptyState();
+    return PD.validateState(JSON.parse(raw));
+  } catch(e){
+    try { localStorage.setItem(LS_KEY + '.corrupt', localStorage.getItem(LS_KEY) || ''); } catch(x){}
+    toast('本机数据读取失败，已备份原数据到浏览器存储并重新开始');
+    return PD.createEmptyState();
   }
-  try { localStorage.setItem(LS_SUTRA, S.sutraId); } catch(e){}
 }
-function fetchDay(dateStr){
-  return db().from('zhunti_records').select('member_id,sutra_id,count,practice_date')
-    .eq('practice_date', dateStr)
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 今天的分笔记录（一笔一笔的累加来源）
-function fetchBatches(dateStr){
-  return db().from('zhunti_batches').select('id,member_id,sutra_id,count,created_at')
-    .eq('practice_date', dateStr)
-    .order('id', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 把分批记录求和后写回按日汇总表（zhunti_records 仍作为聚合缓存，周报/统计照旧）
-function syncTotals(mid, sid, dateStr){
-  return db().from('zhunti_batches').select('count')
-    .eq('member_id', num(mid)).eq('sutra_id', num(sid)).eq('practice_date', dateStr)
-    .then(function(r){
-      if(r.error) throw r.error;
-      var sum = 0;
-      (r.data || []).forEach(function(x){ sum += num(x.count); });
-      return db().from('zhunti_records').upsert({
-        member_id: num(mid), sutra_id: num(sid), practice_date: dateStr,
-        count: sum, updated_at: new Date().toISOString()
-      }, { onConflict: 'member_id,sutra_id,practice_date' });
-    }).then(function(r){
-      if(r.error) throw r.error;
-      refreshStatsSoon();
-      return true;
-    });
-}
-function fetchRange(fromStr){
-  return db().from('zhunti_records').select('member_id,sutra_id,count,practice_date')
-    .gte('practice_date', fromStr).order('practice_date', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-function fetchStats(){
-  return db().rpc('zhunti_member_stats').then(function(r){
-    if(r.error) throw r.error; return r.data || [];
-  });
-}
-// 今天的回向记录
-function fetchDedications(dateStr){
-  return db().from('zhunti_dedication').select('id,member_id,practice_date,target_text,total_snapshot,created_at')
-    .eq('practice_date', dateStr)
-    .order('id', { ascending: true })
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-
-// 用户自己贴入的经文（每个经咒一份，body 为原文，段落在渲染时切分）
-function fetchSutraTexts(){
-  return db().from('zhunti_sutra_texts').select('sutra_id,title,sub,body')
-    .then(function(r){ if(r.error) throw r.error; return r.data || []; });
-}
-// 切分经文正文：段与段之间空一行的，段内换行自动合并；没有空行的按行分段
-function splitSutraBody(body){
-  var txt = String(body || '').replace(/\r/g, '').trim();
-  if(!txt) return [];
-  if(/\n\s*\n/.test(txt)){
-    return txt.split(/\n\s*\n/)
-      .map(function(b){ return b.split(/\n/).map(function(x){ return x.trim(); }).join(''); })
-      .filter(function(x){ return x; });
-  }
-  return txt.split(/\n/).map(function(x){ return x.trim(); }).filter(function(x){ return x; });
-}
-
-/* ================== 同步 ================== */
-function loadPending(){
-  try { return JSON.parse(localStorage.getItem(LS_PENDING) || '[]') || []; } catch(e){ return []; }
-}
-function savePending(list){ try { localStorage.setItem(LS_PENDING, JSON.stringify(list.slice(-400))); } catch(e){} }
-// 未上云的一笔，先在本机排队，联网后补传
-function queueBatch(b){
-  var list = loadPending();
-  list.push(b);
-  savePending(list);
-}
-function unqueueBatch(localId){
-  savePending(loadPending().filter(function(b){ return b._lid !== localId; }));
-}
-function flushPending(){
-  var list = loadPending();
-  if(!list.length) return Promise.resolve();
-  var rest = [];
-  var chain = Promise.resolve();
-  list.forEach(function(b){
-    chain = chain.then(function(){
-      return db().from('zhunti_batches').insert({
-        member_id: num(b.member_id), sutra_id: num(b.sutra_id),
-        practice_date: b.practice_date, count: num(b.count)
-      }).then(function(r){
-        if(r.error) { rest.push(b); return; }
-        return syncTotals(b.member_id, b.sutra_id, b.practice_date).catch(function(){});
-      });
-    });
-  });
-  return chain.then(function(){ savePending(rest); });
-}
-
-var statsTimer = null;
-function refreshStatsSoon(){
-  clearTimeout(statsTimer);
-  statsTimer = setTimeout(function(){
-    Promise.all([fetchStats(), fetchRange(shiftDate(S.date, -120))]).then(function(res){
-      S.stats = indexStats(res[0]);
-      mergeHistory(res[1]);
-      renderStats(); renderChart(); renderWeekBrief();
-      if($('modalRoot').innerHTML.indexOf('rp-hero') >= 0) renderReportBody();
-    }).catch(function(){});
-  }, 1200);
-}
-
-function indexStats(rows){
-  var out = {};
-  (rows || []).forEach(function(r){
-    out[r.member_id] = { total: num(r.total_count), days: num(r.active_days), best: num(r.best_day), last: r.last_date };
-  });
-  return out;
-}
-function mergeHistory(rows){
-  var map = {};
-  S.history.forEach(function(r){ map[keyOf(r.member_id, r.sutra_id) + '|' + String(r.practice_date).slice(0,10)] = r; });
-  (rows || []).forEach(function(r){ map[keyOf(r.member_id, r.sutra_id) + '|' + String(r.practice_date).slice(0,10)] = r; });
-  S.history = Object.keys(map).map(function(k){ return map[k]; });
-}
-
-/* ================== 派生计算 ================== */
-function currentMember(){
-  for(var i=0;i<S.members.length;i++) if(String(S.members[i].id) === String(S.meId)) return S.members[i];
-  return null;
+function saveState(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch(e){ toast('保存失败：浏览器存储被禁用或空间不足，请先导出备份'); }
 }
 function currentSutra(){
-  for(var i=0;i<S.sutras.length;i++) if(String(S.sutras[i].id) === String(S.sutraId)) return S.sutras[i];
-  return S.sutras[0] || null;
+  var id = null;
+  try { id = localStorage.getItem(LS_SEL); } catch(e){}
+  var s = S.sutras.filter(function(x){ return x.id === id; })[0];
+  return s || S.sutras[0];
 }
-function primarySutra(){
-  for(var i=0;i<S.sutras.length;i++) if(S.sutras[i].is_primary) return S.sutras[i];
-  return S.sutras[0] || null;
+function selectSutra(id){
+  try { localStorage.setItem(LS_SEL, id); } catch(e){}
+  render();
 }
-function sutraName(id){
-  for(var i=0;i<S.sutras.length;i++) if(String(S.sutras[i].id) === String(id)) return S.sutras[i].name;
-  return '其他';
+function entriesOf(sutraId){
+  return S.entries.filter(function(e){ return e.sutraId === sutraId; });
 }
-function sutraTarget(sutraId){
-  var s = null;
-  for(var i=0;i<S.sutras.length;i++) if(String(S.sutras[i].id) === String(sutraId)) s = S.sutras[i];
-  if(!s) return 0;
-  // 主项用这个人自己的每日目标；其他经咒用各自的目标（每人可以单独设）
-  if(s.is_primary){
-    var m = currentMember();
-    return m ? Math.max(1, num(m.target) || 108) : 108;
-  }
-  return Math.max(0, num(s.target));
+function sumOf(list){ return list.reduce(function(a, e){ return a + e.count; }, 0); }
+function todayOf(sutraId){
+  var t = todayStr();
+  return sumOf(S.entries.filter(function(e){ return e.sutraId === sutraId && e.date === t; }));
 }
-
-// 指定成员「主项」的每日目标（与当前切到谁无关）
-// 主项一律以成员自己的每日目标为准，与 sutraTarget 保持一致
-function memberPrimaryTarget(mid){
-  var p = primaryOf(mid);
-  if(!p) return 0;
-  if(p.is_primary){
-    var m = null;
-    S.members.forEach(function(x){ if(String(x.id) === String(mid)) m = x; });
-    return m ? Math.max(1, num(m.target) || 108) : Math.max(1, num(p.target) || 108);
-  }
-  return Math.max(0, num(p.target));
+function totalOf(sutraId){ return sumOf(entriesOf(sutraId)); }
+function totalAll(){ return sumOf(S.entries); }
+function streakOf(sutraId){
+  var set = {};
+  entriesOf(sutraId).forEach(function(e){ set[e.date] = true; });
+  var day = todayStr();
+  if(!set[day]) day = shiftDate(day, -1);
+  var n = 0;
+  while(set[day]){ n++; day = shiftDate(day, -1); }
+  return n;
 }
-
-// 今日某成员某经咒的所有分笔
-function batchesOf(mid, sid){
-  return S.batches.filter(function(b){
-    return String(b.member_id) === String(mid) && String(b.sutra_id) === String(sid);
-  });
+function weekStart(){
+  var now = new Date();
+  var dow = (now.getDay() + 6) % 7; // Monday = 0
+  var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+  return todayStr(d);
 }
-
-// 某成员某天所有经咒合计（今天的用分笔直接求和，与各自的功课清单无关）
-function memberDayTotal(mid, dateStr){
-  if(dateStr === S.date){
-    var t = 0;
-    S.batches.forEach(function(b){ if(String(b.member_id) === String(mid)) t += num(b.count); });
-    return t;
-  }
-  var sum = 0;
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(mid) && String(r.practice_date).slice(0,10) === dateStr) sum += num(r.count);
-  });
-  return Math.max(0, sum);
+function weekTotalOf(sutraId){
+  var ws = weekStart(), t = todayStr();
+  return sumOf(S.entries.filter(function(e){ return e.sutraId === sutraId && e.date >= ws && e.date <= t; }));
 }
-// 某成员某天某经咒
-function memberSutraDay(mid, sid, dateStr){
-  if(dateStr === S.date && S.today[keyOf(mid, sid)] != null) return num(S.today[keyOf(mid, sid)]);
-  var v = 0;
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(mid) && String(r.sutra_id) === String(sid) && String(r.practice_date).slice(0,10) === dateStr) v = num(r.count);
-  });
-  return v;
+function addBatch(n){
+  if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return; }
+  var sutra = currentSutra();
+  try {
+    S = PD.addEntry(S, { date: todayStr(), sutraId: sutra.id, count: n, createdAt: new Date().toISOString() });
+  } catch(e){ toast('请稍后再试'); return; }
+  saveState();
+  render();
+  var el = $('countNum');
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
 }
-
-/* ================== 渲染 ================== */
-function render(){
-  if(!S.booted) return;
-  renderSutraBar();
-  renderCounter();
-  renderBatchList();
-  renderStats();
-  renderMembers();
-  renderChart();
-  renderWeekBrief();
-  renderHeader();
-  renderDz();
+function undoLast(){
+  var sutra = currentSutra(), t = todayStr();
+  var list = S.entries.filter(function(e){ return e.sutraId === sutra.id && e.date === t; });
+  if(!list.length){ toast('今天还没有可撤销的记录'); return; }
+  var last = list.reduce(function(a, e){ return e.createdAt > a.createdAt ? e : a; });
+  deleteEntry(last.id, true);
+}
+function deleteEntry(id, silent){
+  var hit = S.entries.filter(function(e){ return e.id === id; })[0];
+  if(!hit) return;
+  if(!silent && !confirm('删除这一笔 ' + hit.count + ' 遍？')) return;
+  S = Object.assign({}, S, { entries: S.entries.filter(function(e){ return e.id !== id; }) });
+  saveState(); render();
+  toast('已删除 ' + hit.count + ' 遍');
 }
 
-function renderHeader(){
-  var m = currentMember();
-  if(!m) return;
-  $('meName').textContent = m.name;
-  $('meAv').textContent = firstChar(m.name);
-  $('meAv').style.background = accentOf(m, S.members.indexOf(m));
-
-  var d = new Date();
-  var weeks = ['日','一','二','三','四','五','六'];
-  $('dateText').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日';
-  $('weekText').textContent = '星期' + weeks[d.getDay()];
-
-  var done = 0;
-  S.members.forEach(function(x){
-    var p = primaryOf(x.id);              // 每个人按自己的主项算圆满
-    var t = memberPrimaryTarget(x.id);
-    if(p && t > 0 && memberSutraDay(x.id, p.id, S.date) >= t) done++;
-  });
-  $('statusText').textContent = S.members.length ? ('今日圆满 ' + done + '/' + S.members.length) : '';
-}
-
-function renderSutraBar(){
+/* ---------- render ---------- */
+function renderSutras(){
   var html = S.sutras.map(function(s){
-    var m = currentMember();
-    var c = m ? memberSutraDay(m.id, s.id, S.date) : 0;
-    var on = String(s.id) === String(S.sutraId);
-    var hasText = !!SUTRA_TEXTS[s.name] || !!S.texts[String(s.id)];
-    return '<button class="s-chip' + (on ? ' on' : '') + '" data-sid="' + s.id + '">' +
-      (s.is_primary ? '<span class="primary-dot"></span>' : '') +
-      esc(s.name) + (c > 0 ? '<span class="n">' + fmt(c) + '</span>' : '') +
-      (hasText ? '<span class="chip-read" data-readsutra="' + esc(s.name) + '" data-readsid="' + s.id + '" role="button" aria-label="读' + esc(s.name) + '">读经</span>' : '') +
-      (!s.is_primary && on
-        ? '<span class="chip-x" data-delsutra="' + s.id + '" role="button" aria-label="删除' + esc(s.name) + '">×</span>'
-        : '') +
-    '</button>';
+    var today = todayOf(s.id);
+    return '<button class="s-chip' + (s.id === currentSutra().id ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
+      esc(s.name) + '<span class="n">' + fmt(today) + '</span></button>';
   }).join('');
   html += '<button class="s-chip add" id="addSutraChip">＋ 添加经咒</button>';
   $('sutraBar').innerHTML = html;
-
-  Array.prototype.forEach.call($('sutraBar').querySelectorAll('[data-sid]'), function(b){
-    b.addEventListener('click', function(ev){
-      // 点的是 × 就走删除，不切换经咒
-      if(ev.target && ev.target.hasAttribute && ev.target.hasAttribute('data-delsutra')){
-        ev.stopPropagation();
-        ev.preventDefault();
-        confirmDelSutra(ev.target.getAttribute('data-delsutra'));
-        return;
-      }
-      // 点的是「读经」就打开阅读器
-      if(ev.target && ev.target.hasAttribute && ev.target.hasAttribute('data-readsutra')){
-        ev.stopPropagation();
-        ev.preventDefault();
-        openReader(ev.target.getAttribute('data-readsutra'), ev.target.getAttribute('data-readsid'));
-        return;
-      }
-      S.sutraId = b.getAttribute('data-sid');
-      try { localStorage.setItem(LS_SUTRA, S.sutraId); } catch(e){}
-      // 统计、分笔列表、进度环都跟着当前经咒走，统一重绘
-      paint();
-    });
+  Array.prototype.forEach.call($('sutraBar').querySelectorAll('[data-sutra]'), function(b){
+    b.addEventListener('click', function(){ selectSutra(b.getAttribute('data-sutra')); });
   });
-  var addBtn = $('addSutraChip');
-  if(addBtn) addBtn.addEventListener('click', openAddSutra);
+  $('addSutraChip').addEventListener('click', openSettings);
+  // keep selected chip visible
+  var on = $('sutraBar').querySelector('.s-chip.on');
+  if(on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch(e){} }
 }
 
-// 删除一个经咒入口（主项不可删）
-function confirmDelSutra(id){
-  var nm = sutraName(id);
-  var target = null;
-  S.sutras.forEach(function(s){ if(String(s.id) === String(id)) target = s; });
-  if(!target) return;
-  if(target.is_primary){ toast('主项不能移除，可以换一个经咒作为主项'); return; }
-  var used = memberSutraDay(currentMember() ? currentMember().id : 0, id, S.date);
-  if(!confirm('从「我的功课」移除「' + nm + '」？\n\n' +
-      '只会从你自己的经咒栏移除，别人的功课不受影响。' +
-      (used > 0 ? '今天记的 ' + fmt(used) + ' 遍' : '已记的遍数') + '仍然保留，照常计入累计和周报。')) return;
-  doDelSutra(id);
-}
-
-// 只解除「我」和这个经咒的关联：不动经咒本身，也不动任何记录
-function doDelSutra(id){
-  db().from('zhunti_member_sutras').delete()
-    .eq('member_id', num(S.meId)).eq('sutra_id', num(id))
-    .then(function(r){
-      if(r.error) throw r.error;
-      return fetchMemberSutras();
-    }).then(function(rows){
-      S.memberSutras = rows;
-      applyMemberSutras(S.meId);
-      closeSheet();
-      render();
-      toast('已从我的功课移除，记录都还在');
-    }).catch(function(){ toast('移除失败，请重试'); });
-}
-
-// 把某个经咒设为自己的主项：只动「我」和经咒的关联，不动任何记录
-function setPrimarySutra(mid, sid){
-  var rowNew = null, rowOld = null;
-  S.memberSutras.forEach(function(r){
-    if(String(r.member_id) !== String(mid)) return;
-    if(String(r.sutra_id) === String(sid)) rowNew = r;
-    if(r.is_primary) rowOld = r;
-  });
-  if(!rowNew) return;
-  if(rowOld && String(rowOld.sutra_id) === String(rowNew.sutra_id)) return;
-  var m = null;
-  S.members.forEach(function(x){ if(String(x.id) === String(mid)) m = x; });
-  var cur = m ? Math.max(1, num(m.target) || 108) : 108;        // 旧主项的每日目标，留给它自己
-  var next = num(rowNew.target) > 0 ? num(rowNew.target) : 108; // 新主项原来的目标，没有就按 108
-  var chain = Promise.resolve();
-  if(rowOld){
-    chain = chain.then(function(){
-      return db().from('zhunti_member_sutras').update({ is_primary: false, target: cur })
-        .eq('member_id', num(mid)).eq('sutra_id', num(rowOld.sutra_id));
-    }).then(function(r){ if(r.error) throw r.error; });
-  }
-  chain
-    .then(function(){
-      return db().from('zhunti_member_sutras').update({ is_primary: true, target: 0 })
-        .eq('member_id', num(mid)).eq('sutra_id', num(sid)).select();
-    })
-    .then(function(r){
-      if(r.error) throw r.error;
-      return db().from('zhunti_members').update({ target: next }).eq('id', num(mid)).select();
-    })
-    .then(function(r){
-      if(r.error) throw r.error;
-      return Promise.all([fetchMembers(), fetchMemberSutras()]);
-    })
-    .then(function(res){
-      S.members = res[0]; S.memberSutras = res[1];
-      S.sutraId = String(sid);          // 换完主项直接停在新主项上
-      applyMemberSutras(mid);
-      closeSheet(); render();
-      toast('主项已换成「' + sutraName(sid) + '」，每日目标 ' + fmt(next));
-    })
-    .catch(function(){ toast('切换失败，请重试'); });
-}
-
-var RING_LEN = 2 * Math.PI * 122;
 function renderCounter(){
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s) return;
-  var count = num(S.today[keyOf(m.id, s.id)]);
-  var target = sutraTarget(s.id);
-  var ratio = target > 0 ? Math.min(1, count / target) : 0;
-
-  $('countNum').textContent = fmt(count);
+  var s = currentSutra();
+  var today = todayOf(s.id);
+  var target = Math.max(0, Number(s.target) || 0);
+  $('countNum').textContent = fmt(today);
   $('countUnit').textContent = '遍 · ' + s.name + ' · 今日';
-
-  if(target > 0){
-    $('targetLine').innerHTML = count >= target
-      ? '目标 <b>' + fmt(target) + '</b> 遍　今日已圆满'
-      : '目标 <b>' + fmt(target) + '</b> 遍　还差 ' + fmt(target - count);
-    $('tapHint').textContent = count >= target ? '今 日 已 圆 满' : '轻 点 计 数';
-  } else {
-    $('targetLine').innerHTML = '今日已记 <b>' + fmt(count) + '</b> 遍';
-    $('tapHint').textContent = '轻 点 计 数';
-  }
-
+  $('targetLine').innerHTML = target > 0
+    ? '目标 <b>' + fmt(target) + '</b> 遍' + (today >= target ? ' · 已圆满' : ' · 还差 ' + fmt(target - today))
+    : '未设每日目标';
+  var pct = target > 0 ? Math.min(1, today / target) : 0;
   var ring = $('ringProgress');
-  ring.style.strokeDasharray = RING_LEN.toFixed(1);
-  ring.style.strokeDashoffset = (RING_LEN * (1 - ratio)).toFixed(1);
-  $('counterBtn').classList.toggle('done', target > 0 && count >= target);
-  // 累加模式：输入框只填「这一次」的遍数，不预填总数
+  ring.style.strokeDasharray = RING_LEN.toFixed(2);
+  ring.style.strokeDashoffset = (RING_LEN * (1 - pct)).toFixed(2);
+  var done = target > 0 && today >= target;
+  $('counterBtn').classList.toggle('done', done);
+  $('tapHint').textContent = done ? '今日圆满' : '轻点计数';
+  $('goalText').textContent = target > 0 ? '今日 ' + fmt(today) + ' / ' + fmt(target) : '今日 ' + fmt(today);
+}
+
+function renderBatches(){
+  var s = currentSutra(), t = todayStr();
+  var list = S.entries.filter(function(e){ return e.sutraId === s.id && e.date === t; })
+    .sort(function(a,b){ return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0; });
+  $('batchList').innerHTML = list.map(function(e){
+    return '<span class="batch"><b>' + fmt(e.count) + '</b> 遍<button class="x" data-del="' + esc(e.id) + '" aria-label="删除这一笔">×</button></span>';
+  }).join('');
+  Array.prototype.forEach.call($('batchList').querySelectorAll('[data-del]'), function(b){
+    b.addEventListener('click', function(){ deleteEntry(b.getAttribute('data-del')); });
+  });
 }
 
 function renderStats(){
-  var m = currentMember(), s = currentSutra();
-  if(!m) return;
-  if(!s) return;
-  // 三项都跟着当前选中的经咒走
-  $('statTotalLabel').textContent = s.is_primary ? (s.name + ' 累 计') : '该 咒 累 计';
-  $('statTotal').innerHTML = fmt(sutraTotalOf(m.id, s.id)) + '<small>遍</small>';
-  $('statStreak').innerHTML = fmt(sutraStreakOf(m.id, s.id)) + '<small>天</small>';
-  $('statMonth').innerHTML = fmt(sutraWeekOf(m.id, s.id, weekStart(S.date))) + '<small>遍</small>';
-
-  // 另起一行给出「全部经咒合计」，免得只看单咒时误以为是总数（含已不在功课里的旧记录）
-  var note = $('statAllNote');
-  if(note){
-    if(S.sutras.length > 1){
-      note.innerHTML = '以上为「' + esc(s.name) + '」单项统计　·　全部经咒累计 <b>' + fmt(memberAllTotal(m.id)) + '</b> 遍';
-    } else {
-      note.innerHTML = '';
-    }
-  }
+  var s = currentSutra();
+  $('stToday').textContent = fmt(todayOf(s.id));
+  $('stTotal').textContent = fmt(totalOf(s.id));
+  $('stStreak').textContent = fmt(streakOf(s.id));
+  $('stWeek').textContent = fmt(weekTotalOf(s.id));
+  $('allNote').innerHTML = S.sutras.length > 1
+    ? '以上为「' + esc(s.name) + '」单项统计 · 全部经咒累计 <b>' + fmt(totalAll()) + '</b> 遍'
+    : '';
 }
 
-// 某成员全部经咒累计（不论是否还在本人功课清单里）
-function memberAllTotal(mid){
-  var ids = {};
-  S.history.forEach(function(r){ if(String(r.member_id) === String(mid)) ids[String(r.sutra_id)] = true; });
-  Object.keys(S.today).forEach(function(k){
-    var p = k.split('|');
-    if(String(p[0]) === String(mid)) ids[String(p[1])] = true;
-  });
-  var sum = 0;
-  Object.keys(ids).forEach(function(sid){ sum += sutraTotalOf(mid, sid); });
-  return sum;
-}
-
-// 某成员某经咒的历史累计（含今日内存值）
-function sutraTotalOf(memberId, sid){
-  var sum = 0;
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(memberId) && String(r.sutra_id) === String(sid)) sum += num(r.count);
-  });
-  // 今日以内存为准，减掉历史里今天那条再补上
-  var old = 0;
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(memberId) && String(r.sutra_id) === String(sid) && String(r.practice_date).slice(0,10) === S.date) old = num(r.count);
-  });
-  var now = num(S.today[keyOf(memberId, sid)]);
-  return Math.max(0, sum - old + now);
-}
-
-// 某成员某经咒的连续天数
-function sutraStreakOf(memberId, sid){
-  var have = {};
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(memberId) && String(r.sutra_id) === String(sid) && num(r.count) > 0){
-      have[String(r.practice_date).slice(0,10)] = true;
-    }
-  });
-  if(num(S.today[keyOf(memberId, sid)]) > 0) have[S.date] = true;
-  var d = S.date;
-  if(!have[d]) d = shiftDate(d, -1);
-  var n = 0;
-  while(have[d] && n < 500){ n++; d = shiftDate(d, -1); }
-  return n;
-}
-
-// 某成员某经咒某周合计（周一为起点，含今日内存值）
-function sutraWeekOf(memberId, sid, ws){
-  var days = [];
-  for(var i=0;i<7;i++) days.push(shiftDate(ws, i));
-  var sum = 0, old = 0;
-  S.history.forEach(function(r){
-    if(String(r.member_id) !== String(memberId) || String(r.sutra_id) !== String(sid)) return;
-    var d = String(r.practice_date).slice(0,10);
-    if(days.indexOf(d) < 0) return;
-    sum += num(r.count);
-    if(d === S.date) old = num(r.count);
-  });
-  if(days.indexOf(S.date) >= 0) sum += num(S.today[keyOf(memberId, sid)]) - old;
-  return Math.max(0, sum);
-}
-
-function streakOf(memberId){
-  var have = {};
-  S.history.forEach(function(r){
-    if(String(r.member_id) === String(memberId) && num(r.count) > 0) have[String(r.practice_date).slice(0,10)] = true;
-  });
-  // 今日以内存为准
-  Object.keys(S.today).forEach(function(k){
-    var p = k.split('|');
-    if(String(p[0]) === String(memberId) && num(S.today[k]) > 0) have[S.date] = true;
-  });
-  var d = S.date;
-  if(!have[d]) d = shiftDate(d, -1);
-  var n = 0;
-  while(have[d] && n < 500){ n++; d = shiftDate(d, -1); }
-  return n;
-}
-
-function weekTotal(memberId){
-  return weekTotalOf(memberId, weekStart(S.date));
-}
-
-// 某成员某周（周一为起点）全部经咒合计，含今日内存值
-function weekTotalOf(memberId, ws){
-  var sum = 0;
-  var days = [];
-  for(var i=0;i<7;i++) days.push(shiftDate(ws, i));
-  S.history.forEach(function(r){
-    if(String(r.member_id) !== String(memberId)) return;
-    var d = String(r.practice_date).slice(0,10);
-    if(days.indexOf(d) >= 0) sum += num(r.count);
-  });
-  // 覆盖今日
-  if(days.indexOf(S.date) >= 0){
-    Object.keys(S.today).forEach(function(k){
-      var p = k.split('|');
-      if(String(p[0]) !== String(memberId)) return;
-      var sid = String(p[1]);
-      var old = 0;
-      S.history.forEach(function(r){
-        if(String(r.member_id) === String(memberId) && String(r.sutra_id) === sid && String(r.practice_date).slice(0,10) === S.date) old = num(r.count);
-      });
-      sum += num(S.today[k]) - old;
-    });
-  }
-  return Math.max(0, sum);
-}
-
-function renderMembers(){
-  var total = 0;
-  var html = S.members.map(function(m, i){
-    var mp = primaryOf(m.id);             // 每个人自己的主项
-    var mine = sutrasOf(m.id);            // 每个人自己的功课
-    var c = mp ? memberSutraDay(m.id, mp.id, S.date) : 0;
-    var all = memberDayTotal(m.id, S.date);
-    total += all;
-    var t = memberPrimaryTarget(m.id);
-    var pct = t > 0 ? Math.min(100, (c / t) * 100) : 0;
-    var isMe = String(m.id) === String(S.meId);
-    var color = accentOf(m, i);
-    // 今天念了哪些经咒
-    var list = mine.filter(function(s){ return memberSutraDay(m.id, s.id, S.date) > 0; })
-      .map(function(s){ return s.name + ' ' + fmt(memberSutraDay(m.id, s.id, S.date)); });
-    var others = list.filter(function(x){ return x.indexOf(mp ? mp.name : '') !== 0; });
-    return '<div class="member' + (isMe ? ' me' : '') + '">' +
-      '<div class="av" style="background:' + color + '">' + esc(firstChar(m.name)) + '</div>' +
-      '<div class="member-main">' +
-        '<div class="member-top">' +
-          '<span class="member-name">' + esc(m.name) + (isMe ? '<span class="tag">我</span>' : '') + '</span>' +
-          '<span class="member-num"><b>' + fmt(c) + '</b>' + (t > 0 ? '<i> / ' + fmt(t) + ' 遍</i>' : '<i> 遍</i>') + '</span>' +
-        '</div>' +
-        '<div class="bar"><i style="width:' + pct.toFixed(1) + '%;background:' + color + '"></i></div>' +
-        (others.length ? '<div class="member-sub">另 ' + esc(others.join(' · ')) + '</div>' : '') +
-      '</div>' +
-    '</div>';
-  }).join('');
-  $('memberList').innerHTML = html || '<div style="color:#a99c88;font-size:13px;padding:8px">还没有成员</div>';
-  $('totalLine').textContent = '今日合计 ' + fmt(total) + ' 遍';
-}
-
-function renderChart(){
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s) return;
-  $('chartUnit').textContent = s.name + ' · 每日遍数';
-  var days = [];
-  for(var i = 13; i >= 0; i--) days.push(shiftDate(S.date, -i));
-  var vals = days.map(function(d){ return memberSutraDay(m.id, s.id, d); });
-  var max = Math.max(1, Math.max.apply(null, vals));
-  var target = sutraTarget(s.id);
-
-  $('chart').innerHTML = days.map(function(d, i){
-    var v = vals[i];
-    var h = v > 0 ? Math.max(6, (v / max) * 100) : 0;
-    var isToday = d === S.date;
-    var cls = 'col' + (isToday ? ' today' : '') + (target > 0 && v >= target ? ' hit' : '');
-    var showLabel = i % 2 === 1 || i === days.length - 1;
-    return '<div class="' + cls + '" title="' + d + ' · ' + v + ' 遍">' +
-      '<div class="stack">' + (v > 0 ? '<div class="fill" style="height:' + h.toFixed(1) + '%"></div>' : '<div class="zero"></div>') + '</div>' +
-      '<div class="lb">' + (showLabel ? mdLabel(d) : '&nbsp;') + '</div>' +
-    '</div>';
-  }).join('');
-}
-
-/* ---------- 本周周报摘要 ---------- */
-function weekAgg(memberId, ws){
-  var days = [];
-  for(var i=0;i<7;i++) days.push(shiftDate(ws, i));
-  var bySutra = {};
-  S.history.forEach(function(r){
-    if(memberId != null && String(r.member_id) !== String(memberId)) return;
-    var d = String(r.practice_date).slice(0,10);
-    if(days.indexOf(d) < 0 || num(r.count) <= 0) return;
-    var sid = String(r.sutra_id);
-    bySutra[sid] = bySutra[sid] || { sid: sid, total: 0, days: 0 };
-    bySutra[sid].total += num(r.count);
-    bySutra[sid].days += 1;
-  });
-  // 今日内存覆盖
-  if(days.indexOf(S.date) >= 0){
-    Object.keys(S.today).forEach(function(k){
-      var p = k.split('|');
-      if(memberId != null && String(p[0]) !== String(memberId)) return;
-      var sid = String(p[1]);
-      var old = 0;
-      S.history.forEach(function(r){
-        if(String(r.member_id) === String(p[0]) && String(r.sutra_id) === sid && String(r.practice_date).slice(0,10) === S.date) old = num(r.count);
-      });
-      if(!bySutra[sid]) bySutra[sid] = { sid: sid, total: 0, days: 0 };
-      bySutra[sid].total += num(S.today[k]) - old;
-      if(old === 0 && num(S.today[k]) > 0) bySutra[sid].days += 1;
-      if(bySutra[sid].total <= 0) delete bySutra[sid];
-    });
-  }
-  var list = Object.keys(bySutra).map(function(k){ return bySutra[k]; })
-    .filter(function(x){ return x.total > 0; })
-    .sort(function(a,b){ return b.total - a.total; });
-  var total = list.reduce(function(a,b){ return a + b.total; }, 0);
-
-  var dayTotals = days.map(function(d){
-    var sum = 0;
-    S.history.forEach(function(r){
-      if(memberId != null && String(r.member_id) !== String(memberId)) return;
-      if(String(r.practice_date).slice(0,10) === d) sum += num(r.count);
-    });
-    if(d === S.date){
-      Object.keys(S.today).forEach(function(k){
-        var p = k.split('|');
-        if(memberId != null && String(p[0]) !== String(memberId)) return;
-        var sid = String(p[1]);
-        var old = 0;
-        S.history.forEach(function(r){
-          if(String(r.member_id) === String(p[0]) && String(r.sutra_id) === sid && String(r.practice_date).slice(0,10) === S.date) old = num(r.count);
-        });
-        sum += num(S.today[k]) - old;
-      });
-    }
-    return Math.max(0, sum);
-  });
-
-  var activeDays = dayTotals.filter(function(v){ return v > 0; }).length;
-  return { days: days, list: list, total: total, dayTotals: dayTotals, activeDays: activeDays };
-}
-
-function renderWeekBrief(){
-  var m = currentMember();
-  if(!m) return;
-  var ws = weekStart(S.date);
-  var agg = weekAgg(m.id, ws);
-  if(!agg.total){
-    $('weekBrief').innerHTML = '<div class="rp-empty">这一周还没有记录。<br>今天记下第一笔，周日就能看到完整周报。</div>';
+function renderHistory(){
+  var s = currentSutra();
+  var by = {};
+  entriesOf(s.id).forEach(function(e){ by[e.date] = (by[e.date] || 0) + e.count; });
+  var days = Object.keys(by).sort().reverse().slice(0, 14);
+  if(!days.length){
+    $('historyList').innerHTML = '<div class="h-empty">还没有记录。今天点一下大圈，或输入遍数记一笔。</div>';
+    $('histRange').textContent = '';
     return;
   }
-  var top = agg.list[0];
-  var html = '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">' +
-    '<span style="font-size:28px;font-weight:600;font-variant-numeric:tabular-nums">' + fmt(agg.total) + '</span>' +
-    '<span style="font-size:12px;color:var(--muted)">遍 · ' + mdLabel(ws) + '–' + mdLabel(shiftDate(ws, 6)) + '</span>' +
-  '</div>';
-  html += '<div style="font-size:11.5px;color:#a3947f;line-height:1.9;margin-bottom:12px">' +
-    '念了 <b style="color:var(--accent)">' + agg.list.length + '</b> 种经咒 · 出勤 ' + agg.activeDays + '/7 天' +
-    (top ? ' · 最多是 ' + esc(sutraName(top.sid)) + ' ' + fmt(top.total) + ' 遍' : '') +
-  '</div>';
-  html += agg.list.slice(0, 4).map(function(x){
-    var w = agg.total ? Math.max(4, (x.total / agg.total) * 100) : 0;
-    return '<div class="sutra-row">' +
-      '<div class="sutra-top"><span class="sutra-name">' + esc(sutraName(x.sid)) + '</span>' +
-      '<span class="sutra-cnt"><b>' + fmt(x.total) + '</b> 遍</span></div>' +
-      '<div class="sbar"><i style="width:' + w.toFixed(1) + '%"></i></div>' +
-    '</div>';
+  var wd = ['周日','周一','周二','周三','周四','周五','周六'];
+  var html = days.map(function(d, i){
+    var p = d.split('-');
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var label = (Number(p[1])) + '月' + Number(p[2]) + '日';
+    if(i === 0 && d === todayStr()) label = '今天';
+    return '<div class="h-row"><span class="d">' + label + '</span><span class="w">' + wd[dt.getDay()] + '</span><span class="v">' + fmt(by[d]) + ' 遍</span></div>';
   }).join('');
-  $('weekBrief').innerHTML = html;
+  $('historyList').innerHTML = html;
+  $('histRange').textContent = '近 ' + days.length + ' 天有记录';
 }
 
-/* ================== 输入与计数 ================== */
-// 由分笔求和，重算 S.today 里对应那格
-function recomputeTotals(mid, sid){
-  var sum = 0;
-  batchesOf(mid, sid).forEach(function(b){ sum += num(b.count); });
-  var k = keyOf(mid, sid);
-  if(sum > 0) S.today[k] = sum; else delete S.today[k];
-  return sum;
+function renderDate(){
+  var now = new Date();
+  var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  $('dateText').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + wd[now.getDay()];
 }
 
-// 记一笔（累加）：今天念了多少就记多少，多笔相加
-function addBatch(mid, sid, count){
-  var v = Math.max(0, Math.round(num(count)));
-  if(!v) return 0;
-  var lid = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-  var b = { id: lid, _lid: lid, member_id: num(mid), sutra_id: num(sid), count: v, pending: true };
-  S.batches.push(b);
-  var total = recomputeTotals(mid, sid);
-  queueBatch({
-    _lid: lid, member_id: num(mid), sutra_id: num(sid),
-    practice_date: S.date, count: v
-  });
-  paint();
-
-  // 记完一笔就提醒回向：回向条脉动一下；跨过目标的那一刻额外提一句（不会每一下都吵）
-  var target = sutraTarget(sid);
-  if(!myDedications().length && dzRemindOn()){
-    renderDz(true);
-    if(target > 0 && total >= target && total - v < target){
-      toast(sutraName(sid) + ' 今日 ' + fmt(total) + ' 遍已圆满，记得回向');
-    }
-  }
-
-  db().from('zhunti_batches').insert({
-    member_id: num(mid), sutra_id: num(sid), practice_date: S.date, count: v
-  }).select('id,member_id,sutra_id,count,created_at').then(function(r){
-    if(r.error) throw r.error;
-    unqueueBatch(lid);
-    var row = (r.data || [])[0];
-    if(row){
-      b.id = String(row.id); b.pending = false; delete b._lid;
-    }
-    return syncTotals(mid, sid, S.date);
-  }).catch(function(){
-    toast('暂时没能同步，已存在本机，联网后自动补上');
-  });
-  return total;
+function render(){
+  renderDate();
+  renderSutras();
+  renderCounter();
+  renderBatches();
+  renderStats();
+  renderHistory();
 }
 
-// 删掉某一笔
-function delBatch(id){
-  var idx = -1;
-  S.batches.forEach(function(b, i){ if(String(b.id) === String(id)) idx = i; });
-  if(idx < 0) return;
-  var b = S.batches[idx];
-  S.batches.splice(idx, 1);
-  if(b._lid) unqueueBatch(b._lid);
-  recomputeTotals(b.member_id, b.sutra_id);
-  paint();
-  db().from('zhunti_batches').delete().eq('id', b.id).then(function(r){
-    if(r.error) throw r.error;
-    return syncTotals(b.member_id, b.sutra_id, S.date);
-  }).catch(function(){ toast('删除没能同步，请检查网络'); });
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
 }
 
-// 撤销最后一笔
-function undoLast(){
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s) return;
-  var list = batchesOf(m.id, s.id);
-  if(!list.length){ toast('今天还没有记录'); return; }
-  var last = list[list.length - 1];
-  delBatch(last.id);
-  toast('已撤销最后一笔 ' + fmt(last.count) + ' 遍');
+/* ---------- export / import ---------- */
+function download(filename, text, mime){
+  var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+function exportJSON(){
+  download('念诵记录_' + todayStr() + '.json', PD.exportJSON(S), 'application/json;charset=utf-8');
+  toast('已导出 JSON 备份（' + S.entries.length + ' 笔记录）');
+}
+function exportCSV(){
+  download('念诵记录_' + todayStr() + '.csv', PD.exportCSV(S), 'text/csv;charset=utf-8');
+  toast('已导出 CSV 表格');
+}
+function importFromText(text){
+  var next;
+  try { next = PD.importJSON(text); }
+  catch(e){ toast('这个备份文件读不出来，请确认是「念诵记录」导出的 JSON 文件'); return; }
+  var n = next.entries.length;
+  if(!confirm('将用备份覆盖本机现有记录（备份共 ' + n + ' 笔记录）。确定继续吗？')) return;
+  S = next; saveState(); render();
+  toast('已导入 ' + n + ' 笔记录');
+}
+function pickImport(){
+  var f = $('importFile');
+  f.value = '';
+  f.click();
 }
 
-function paint(){
-  renderSutraBar(); renderCounter(); renderBatchList();
-  renderMembers(); renderHeader(); renderStats(); renderChart(); renderWeekBrief();
-  renderDz();
+/* ---------- settings sheet ---------- */
+function closeSheet(){
+  $('sheetRoot').innerHTML = '';
+  document.removeEventListener('keydown', onEsc);
 }
+function onEsc(e){ if(e.key === 'Escape') closeSheet(); }
 
-/* ================== 回向 ================== */
-var LS_DZ_TARGET = 'zhunti.dztarget.v1';
-var LS_DZ_ON = 'zhunti.dzremind.v1';
-var DZ_VERSE = ['愿以此功德，庄严佛净土。', '上报四重恩，下济三途苦。',
-                '若有见闻者，悉发菩提心。', '尽此一报身，同生极乐国。'];
-var DZ_QUICK = ['法界一切众生', '母亲', '父亲', '家人', '冤亲债主', '历代宗亲'];
-
-function dzRemindOn(){
-  try { return localStorage.getItem(LS_DZ_ON) !== '0'; } catch(e){ return true; }
-}
-function myDedications(){
-  var m = currentMember();
-  if(!m) return [];
-  return S.dedications.filter(function(d){ return String(d.member_id) === String(m.id); });
-}
-// 我今天所有经咒合计
-function myTodayTotal(){
-  var m = currentMember();
-  if(!m) return 0;
-  return memberDayTotal(m.id, S.date);
-}
-
-function renderDz(nudge){
-  var card = $('dzCard');
-  if(!card || !S.booted) return;
-  var m = currentMember();
-  card.classList.remove('pending', 'done', 'idle', 'nudge');
-  if(!m || !dzRemindOn()){ card.classList.add('hidden'); return; }
-  card.classList.remove('hidden');
-
-  var total = myTodayTotal();
-  var list = myDedications();
-
-  if(list.length){
-    card.classList.add('done');
-    $('dzText').innerHTML = '今日已回向 <b>' + list.length + '</b> 次' +
-      '<span class="sub">' + (total > 0 ? ('今日共念 ' + fmt(total) + ' 遍 · 可随时再回向') : '今天还没记遍数 · 可随时再回向') + '</span>';
-    $('dzBtn').textContent = '再回向';
-  } else if(total > 0){
-    card.classList.add('pending');
-    $('dzText').innerHTML = '今日已念 <b>' + fmt(total) + '</b> 遍，尚未回向' +
-      '<span class="sub">念完这一座，把功德回向出去再歇</span>';
-    $('dzBtn').textContent = '回向';
-  } else {
-    // 每个成员随时都能回向，即使今天还没有记录
-    card.classList.add('idle');
-    $('dzText').innerHTML = '今天还没有念诵记录' +
-      '<span class="sub">也可以先把功德回向出去，或记下遍数后再回向</span>';
-    $('dzBtn').textContent = '回向';
-  }
-  if(nudge){
-    card.classList.remove('nudge'); void card.offsetWidth; card.classList.add('nudge');
-  }
-}
-
-function openDedication(){
-  var m = currentMember();
-  if(!m) return;
-  var list = myDedications();
-  var last = '';
-  try { last = localStorage.getItem(LS_DZ_TARGET) || ''; } catch(e){}
-
-  openSheet(
-    '<div class="sheet-head"><h3>回向</h3><button id="closeSheet">关闭</button></div>' +
-    '<div class="dz-verse"><span class="v-first">回 向 偈</span>' + DZ_VERSE.join('<br>') + '</div>' +
-    '<label class="field"><span class="lb">回向给（可不填）</span>' +
-      '<input type="text" id="dzTarget" placeholder="如：母亲、法界一切众生" maxlength="40" value="' + esc(last) + '" autocomplete="off"></label>' +
-    '<div class="dz-chips">' + DZ_QUICK.map(function(q){
-      return '<button data-dzq="' + esc(q) + '">' + esc(q) + '</button>';
-    }).join('') + '</div>' +
-    '<button class="btn-primary" id="dzSave">回向圆满</button>' +
-    '<div class="dz-list" id="dzList">' + dzListHtml(list) + '</div>'
-  );
-
-  $('closeSheet').addEventListener('click', closeSheet);
-  Array.prototype.forEach.call(document.querySelectorAll('[data-dzq]'), function(b){
-    b.addEventListener('click', function(){
-      $('dzTarget').value = b.getAttribute('data-dzq');
-      $('dzTarget').focus();
-    });
-  });
-  $('dzSave').addEventListener('click', saveDedication);
-  $('dzTarget').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); saveDedication(); }
-  });
-}
-
-function dzListHtml(list){
-  if(!list.length) return '';
-  return '<div class="ttl">今日已回向</div>' + list.map(function(d){
-    var t = String(d.created_at || '');
-    var hhmm = /T(\d{2}:\d{2})/.test(t) ? t.match(/T(\d{2}:\d{2})/)[1] : '';
-    return '<div class="dz-item"><span class="t">' + hhmm + '</span>' +
-      '<span class="n">' + (d.target_text ? esc(d.target_text) : '法界一切众生') + '</span></div>';
-  }).join('');
-}
-
-function saveDedication(){
-  var m = currentMember();
-  if(!m) return;
-  var txt = ($('dzTarget').value || '').trim();
-  try { localStorage.setItem(LS_DZ_TARGET, txt); } catch(e){}
-  var total = myTodayTotal();
-  var row = {
-    member_id: num(m.id), practice_date: S.date,
-    target_text: txt || null, total_snapshot: total
-  };
-  var btn = $('dzSave');
-  if(btn){ btn.disabled = true; btn.textContent = '正在回向…'; }
-
-  db().from('zhunti_dedication').insert(row).select('id,member_id,practice_date,target_text,total_snapshot,created_at')
-    .then(function(r){
-      if(r.error) throw r.error;
-      var saved = (r.data || [])[0] || row;
-      S.dedications.push(saved);
-      closeSheet();
-      renderDz();
-      toast(txt ? ('已回向给 ' + txt) : '已回向法界一切众生');
-    }).catch(function(){
-      if(btn){ btn.disabled = false; btn.textContent = '回向圆满'; }
-      toast('回向没能记下，请检查网络后重试');
-    });
-}
-
-function bump(n, ev){
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s) return;
-  addBatch(m.id, s.id, n);
-  haptic(n > 0 ? 9 : 6);
-  if(n > 0) knockWood(false);
-  var el = $('countNum');
-  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-  if(n > 0 && ev) ripple(ev);
-}
-
-function ripple(ev){
-  var btn = $('counterBtn');
-  var rect = btn.getBoundingClientRect();
-  var x = (ev && ev.clientX) ? ev.clientX - rect.left : rect.width / 2;
-  var y = (ev && ev.clientY) ? ev.clientY - rect.top : rect.height / 2;
-  var s = document.createElement('span');
-  s.className = 'ripple';
-  s.style.left = x + 'px'; s.style.top = y + 'px';
-  btn.appendChild(s);
-  setTimeout(function(){ s.remove(); }, 640);
-}
-
-function commitManual(){
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s) return;
-  var raw = $('manualInput').value;
-  if(raw === ''){ toast('请输入这次念的遍数'); return; }
-  var v = Math.round(num(raw));
-  if(v <= 0){ toast('请输入大于 0 的遍数'); return; }
-  var total = addBatch(m.id, s.id, v);
-  $('manualInput').value = '';
-  $('manualInput').blur();
-  // 手动记一整座，最该提醒回向
-  if(!myDedications().length && dzRemindOn()){
-    toast('已记 ' + fmt(v) + ' 遍 · 今日共 ' + fmt(myTodayTotal()) + ' 遍，念完记得回向');
-  } else {
-    toast('已记 ' + fmt(v) + ' 遍 · ' + s.name + ' 今日共 ' + fmt(total) + ' 遍');
-  }
-}
-
-// 今天的分笔列表（相邻同额的笔合并为一组展示，避免满屏重复的小胶囊）
-function renderBatchList(){
-  var box = $('batchList');
-  if(!box || !S.booted) return;
-  var m = currentMember(), s = currentSutra();
-  if(!m || !s){ box.innerHTML = ''; return; }
-  var list = batchesOf(m.id, s.id);
-  if(!list.length){ box.innerHTML = ''; return; }
-  var groups = [];
-  list.forEach(function(b){
-    var g = groups[groups.length - 1];
-    if(g && num(g.v) === num(b.count)) g.items.push(b);
-    else groups.push({ v: num(b.count), items: [b] });
-  });
-  box.innerHTML = '<span class="batches-lbl">今日 ' + list.length + ' 笔</span>' +
-    groups.map(function(g){
-      var n = g.items.length;
-      var last = g.items[n - 1];
-      var label = n > 1
-        ? '<b>' + fmt(n) + '</b> × ' + fmt(g.v) + ' 遍'
-        : '<b>' + fmt(g.v) + '</b> 遍';
-      return '<span class="batch' + (last.pending ? ' un' : '') + '">' + label +
-        '<button class="x" data-delbatch="' + esc(last.id) + '" aria-label="删去这一组里最新的一笔">×</button></span>';
-    }).join('');
-  Array.prototype.forEach.call(box.querySelectorAll('[data-delbatch]'), function(btn){
-    btn.addEventListener('click', function(){
-      var id = btn.getAttribute('data-delbatch');
-      var target = null;
-      S.batches.forEach(function(b){ if(String(b.id) === String(id)) target = b; });
-      delBatch(id);
-      if(target) toast('已删去一笔 ' + fmt(target.count) + ' 遍');
-    });
-  });
-}
-
-function switchTo(memberId){
-  S.meId = String(memberId);
-  try { localStorage.setItem(LS_ME, S.meId); } catch(e){}
-  // 换成这个人自己的功课清单
-  applyMemberSutras(S.meId);
-  $('picker').classList.add('hidden');
-  $('main').classList.remove('hidden');
-  render();
-}
-
-/* ================== 页面切换 ================== */
-function renderPicker(){
-  $('pickList').innerHTML = S.members.map(function(m, i){
-    var p = primaryOf(m.id);                 // 每个人自己的主项
-    var c = p ? memberSutraDay(m.id, p.id, S.date) : 0;
-    var t = memberPrimaryTarget(m.id);
-    return '<button class="pick" data-id="' + m.id + '">' +
-      '<span class="av" style="background:' + accentOf(m, i) + '">' + esc(firstChar(m.name)) + '</span>' +
-      '<span class="txt"><span class="nm">' + esc(m.name) + '</span>' +
-      '<span class="mt">' + (p ? esc(p.name) + ' ' + fmt(c) + ' 遍' : '今日 0 遍') +
-        (t > 0 ? ' · 目标 ' + fmt(t) : '') + '</span></span>' +
-      '<span class="go">→</span>' +
-    '</button>';
-  }).join('');
-  $('main').classList.add('hidden');
-  $('onboarding').classList.add('hidden');
-  $('picker').classList.remove('hidden');
-  Array.prototype.forEach.call($('pickList').querySelectorAll('.pick'), function(btn){
-    btn.addEventListener('click', function(){ switchTo(btn.getAttribute('data-id')); });
-  });
-}
-
-/* ================== 启动 ================== */
-function boot(){
-  try { initCloud(); }
-  catch(e){
-    $('boot').innerHTML = '<div style="text-align:center;line-height:2">无法加载云端模块<br><span style="font-size:11px;color:#b7ab98">请检查网络后刷新页面</span></div>';
-    return;
-  }
-
-  flushPending().then(function(){ loadAll(); }).catch(function(){ loadAll(); });
-}
-
-function loadAll(){
-  Promise.all([fetchMembers(), fetchSutras(), fetchBatches(S.date), fetchRange(shiftDate(S.date, -120)), fetchStats(), fetchDedications(S.date), fetchSutraTexts(), fetchMemberSutras()])
-    .then(function(res){
-      S.members = res[0];
-      S.catalog = res[1] || [];
-      S.memberSutras = res[7] || [];
-      S.batches = res[2] || [];
-      S.today = {};
-      S.batches.forEach(function(b){
-        var k = keyOf(b.member_id, b.sutra_id);
-        S.today[k] = num(S.today[k]) + num(b.count);
-      });
-      S.history = res[3] || [];
-      S.stats = indexStats(res[4]);
-      S.dedications = res[5] || [];
-      S.texts = {};
-      (res[6] || []).forEach(function(t){ S.texts[String(t.sutra_id)] = t; });
-      S.date = todayStr();
-
-      // 上次看的是哪个经咒（是否属于本人功课，由 applyMemberSutras 校验）
-      try { var savedSutra = localStorage.getItem(LS_SUTRA); if(savedSutra) S.sutraId = savedSutra; } catch(e){}
-
-      $('boot').classList.add('hidden');
-
-      if(!S.members.length){ $('onboarding').classList.remove('hidden'); return; }
-
-      var me = null;
-      try { me = localStorage.getItem(LS_ME); } catch(e){}
-      var exists = S.members.some(function(m){ return String(m.id) === String(me); });
-      S.booted = true;
-      if(exists) switchTo(me); else renderPicker();
-
-      bootReminders();
-      startPolling();
-    }).catch(function(err){
-      $('boot').innerHTML = '<div style="text-align:center;line-height:2">读取记录失败<br><span style="font-size:11px">' +
-        esc((err && err.message) || '请稍后重试') + '</span></div>';
-    });
-}
-
-var pollTimer = null;
-// 拉一次今天的批次，合并到本地（本机刚记还没落库的那几笔保留）
-function pullBatches(){
-  return fetchBatches(S.date).then(function(rows){
-    var localPending = S.batches.filter(function(b){ return b.pending; });
-    var sig = function(list){ return list.map(function(b){ return String(b.id) + ':' + num(b.count); }).sort().join(','); };
-    var before = sig(S.batches.filter(function(b){ return !b.pending; }));
-    var merged = (rows || []).slice();
-    localPending.forEach(function(b){ merged.push(b); });
-    if(before === sig(rows || []) && merged.length === S.batches.length) return false;
-    S.batches = merged;
-    S.today = {};
-    S.batches.forEach(function(b){
-      var k = keyOf(b.member_id, b.sutra_id);
-      S.today[k] = num(S.today[k]) + num(b.count);
-    });
-    return true;
-  });
-}
-
-function startPolling(){
-  clearInterval(pollTimer);
-  pollTimer = setInterval(function(){
-    if(document.hidden) return;
-    if(todayStr() !== S.date){ location.reload(); return; }
-    pullBatches().then(function(changed){
-      if(changed) paint();
-    }).catch(function(){});
-  }, 12000);
-
-  document.addEventListener('visibilitychange', function(){
-    if(document.hidden) return;
-    pullBatches().then(function(changed){ if(changed) paint(); }).catch(function(){});
-    refreshStatsSoon();
-  });
-}
-
-function createMembers(){
-  var raw = $('namesInput').value || '';
-  var names = raw.split(/[\n,，、;；\s]+/).map(function(s){ return s.trim(); }).filter(Boolean);
-  if(!names.length){ toast('请先写下至少一个名字'); return; }
-  names = names.slice(0, 8);
-  var target = Math.max(1, num($('targetInput').value) || 108);
-  var btn = $('createBtn');
-  btn.disabled = true; btn.textContent = '正在建立…';
-
-  var rows = names.map(function(n, i){
-    return { name: n, target: target, accent: ACCENTS[i % ACCENTS.length], sort_order: i };
-  });
-
-  db().from('zhunti_members').insert(rows).select().then(function(r){
-    if(r.error) throw r.error;
-    return fetchMembers();
-  }).then(function(list){
-    S.members = list; S.booted = true;
-    $('onboarding').classList.add('hidden');
-    renderPicker(); bootReminders(); startPolling();
-  }).catch(function(err){
-    btn.disabled = false; btn.textContent = '开始共修';
-    toast('创建失败：' + ((err && err.message) || '请重试'));
-  });
-}
-
-/* ================== 弹层 ================== */
-function openSheet(html){
-  $('modalRoot').innerHTML = '<div class="mask" id="mask"><div class="sheet">' + html + '</div></div>';
-  $('mask').addEventListener('click', function(e){ if(e.target.id === 'mask') closeSheet(); });
-  return $('modalRoot');
-}
-function closeSheet(){ $('modalRoot').innerHTML = ''; }
-
-/* ---------- 自定义经咒 ---------- */
-function openAddSutra(){
-  var custom = S.sutras.filter(function(s){ return !s.is_primary; });
-  openSheet(
-    '<div class="sheet-head"><h3>添加经咒</h3><button id="closeSheet">关闭</button></div>' +
-    '<p style="font-size:12px;color:#a3947f;line-height:1.9;margin:0 0 18px">' +
-      '这里加的是「你自己的功课」，只有你自己看得到，不影响其他人。' +
-      '名称与内置经文一致（如「普门品」「疗痔病经」「金刚经」）时，经咒上会出现「读经」按钮，可直接阅读全文。' +
-      '阅读器里点「⛶ 沉浸」即可全屏读经，控件会自动收起，点右上「控件」唤出。</p>' +
-    '<label class="field"><span class="lb">名称</span>' +
-      '<input type="text" id="newSutraName" placeholder="输入名称，回车即添加" maxlength="16" autocomplete="off"></label>' +
-    '<button class="btn-primary" id="saveSutra">添加</button>' +
-    '<div class="sec" style="margin-top:22px"><div class="ttl">经文 · 自己贴入</div>' +
-      S.sutras.map(function(s){
-        var st = SUTRA_TEXTS[s.name] ? '内置全文' : (S.texts[String(s.id)] ? '已贴入' : '未贴入');
-        return '<div class="admin-row"><span style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.name) +
-          '<span style="font-size:10.5px;color:' + (st === '未贴入' ? '#c0b4a0' : '#8fbf7f') + ';margin-left:8px">' + st + '</span></span>' +
-          '<button class="fill-lbl" data-edittext="' + s.id + '">经文</button></div>';
-      }).join('') +
-      '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-        '点「经文」把全文粘贴进去，保存后经咒上就有「读经」按钮。段落之间空一行即可，段内折行会自动合并。</div>' +
-    '</div>' +
-    '<div class="sec" style="margin-top:22px"><div class="ttl">从我的功课移除</div>' +
-      (custom.length
-        ? custom.map(function(s){
-            return '<div class="admin-row"><input type="text" value="' + esc(s.name) + '" data-renamesutra="' + s.id + '" maxlength="16">' +
-              '<button class="del" data-delsutra="' + s.id + '">移除</button></div>';
-          }).join('') +
-          '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-            '左边可以直接改名字；点「移除」只是不再显示在你的经咒栏，别人的功课和你已念的遍数都不受影响。主项不能移除。</div>'
-        : '<div style="font-size:12px;color:#c0b4a0;line-height:1.9;padding:6px 2px">' +
-            '你的功课里只有主项，暂时没有可移除的经咒。</div>') +
-    '</div>'
-  );
-  $('closeSheet').addEventListener('click', closeSheet);
-  $('newSutraName').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); $('saveSutra').click(); }
-  });
-  setTimeout(function(){ try { $('newSutraName').focus(); } catch(e){} }, 120);
-  $('saveSutra').addEventListener('click', function(){
-    var name = ($('newSutraName').value || '').trim();
-    if(!name){ toast('请输入名称'); return; }
-    if(S.sutras.some(function(s){ return s.name === name; })){ toast('你的功课里已经有「' + name + '」了'); return; }
-    // 目录里已有同名经咒就直接加到我的功课；没有才新建目录条目
-    var existing = null;
-    S.catalog.forEach(function(c){ if(c.name === name) existing = c; });
-    var chain = existing
-      ? Promise.resolve(existing)
-      : db().from('zhunti_sutras').insert({ name: name, is_primary: false, sort_order: 99, is_builtin: false }).select()
-          .then(function(r){ if(r.error) throw r.error; return (r.data || [])[0]; });
-    chain.then(function(row){
-      if(!row) throw new Error('no row');
-      return db().from('zhunti_member_sutras').insert({
-        member_id: num(S.meId), sutra_id: num(row.id),
-        sort_order: S.sutras.length, is_primary: S.sutras.length === 0, target: 0
-      });
-    }).then(function(){
-      return Promise.all([fetchSutras(), fetchMemberSutras()]);
-    }).then(function(res){
-      S.catalog = res[0] || [];
-      S.memberSutras = res[1] || [];
-      var added = null;
-      S.catalog.forEach(function(c){ if(c.name === name) added = c; });
-      if(added) S.sutraId = String(added.id);
-      applyMemberSutras(S.meId);
-      closeSheet(); render(); toast('已加进你的功课：' + name);
-    }).catch(function(){ toast('添加失败，请重试'); });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-renamesutra]'), function(inp){
-    inp.addEventListener('change', function(){
-      var id = inp.getAttribute('data-renamesutra');
-      var nm = (inp.value || '').trim();
-      if(!nm){ toast('名称不能为空'); return; }
-      db().from('zhunti_sutras').update({ name: nm }).eq('id', id).select().then(function(r){
-        if(r.error) throw r.error;
-        S.sutras.forEach(function(s){ if(String(s.id) === String(id)) s.name = nm; });
-        S.catalog.forEach(function(s){ if(String(s.id) === String(id)) s.name = nm; });
-        render(); toast('已改名');
-      }).catch(function(){ toast('改名失败，可能重名'); });
-    });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-delsutra]'), function(b){
-    b.addEventListener('click', function(){
-      confirmDelSutra(b.getAttribute('data-delsutra'));
-    });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-edittext]'), function(b){
-    b.addEventListener('click', function(){ openTextEditor(b.getAttribute('data-edittext')); });
-  });
-}
-
-/* ---------- 自定义经文编辑 ---------- */
-function openTextEditor(sutraId){
-  var s = null;
-  S.sutras.forEach(function(x){ if(String(x.id) === String(sutraId)) s = x; });
-  if(!s) return;
-  var own = S.texts[String(s.id)];
-  var builtin = !!SUTRA_TEXTS[s.name];
-  openSheet(
-    '<div class="sheet-head"><h3>经文 · ' + esc(s.name) + '</h3><button id="closeSheet">关闭</button></div>' +
-    '<p style="font-size:12px;color:#a3947f;line-height:1.9;margin:0 0 14px">' +
-      (builtin
-        ? '这个经咒已有内置全文（当前阅读显示内置版）。你也可以在下面贴入自己的版本。'
-        : '把经文全文粘贴到下面，保存后经咒上就会出现「读经」按钮，点开即可阅读、翻页、加书签，读完能一键记功。') +
-      '段落之间空一行；同一段里的换行会自动合并成整段。</p>' +
-    '<label class="field"><span class="lb">标题（显示在阅读器顶部）</span>' +
-      '<input type="text" id="txtTitle" maxlength="24" value="' + esc(own && own.title || s.name) + '"></label>' +
-    '<label class="field"><span class="lb">译者 / 副标题（可选）</span>' +
-      '<input type="text" id="txtSub" maxlength="24" placeholder="如：姚秦三藏法師鳩摩羅什譯" value="' + esc(own && own.sub || '') + '"></label>' +
-    '<label class="field"><span class="lb">经文正文</span>' +
-      '<textarea id="txtBody" rows="11" placeholder="在此粘贴经文全文…&#10;&#10;如是我闻：一时佛在舍卫国…&#10;&#10；（段落之间空一行）">' + esc(own && own.body || '') + '</textarea></label>' +
-    '<button class="btn-primary" id="saveText">保存经文</button>' +
-    (own ? '<button id="clearText" style="width:100%;margin-top:10px;padding:11px;border-radius:12px;background:transparent;border:1px solid var(--line);color:#b9584a;font-size:13px">清除贴入的经文</button>' : '')
-  );
-  $('closeSheet').addEventListener('click', closeSheet);
-  $('saveText').addEventListener('click', function(){
-    var body = ($('txtBody').value || '').trim();
-    if(!body){ toast('正文还是空的'); return; }
-    var row = {
-      sutra_id: num(s.id),
-      title: ($('txtTitle').value || '').trim() || s.name,
-      sub: ($('txtSub').value || '').trim(),
-      body: body,
-      updated_at: new Date().toISOString()
-    };
-    $('saveText').disabled = true;
-    db().from('zhunti_sutra_texts').upsert(row, { onConflict: 'sutra_id' }).then(function(r){
-      if(r.error) throw r.error;
-      S.texts[String(s.id)] = row;
-      closeSheet();
-      openAddSutra();
-      renderSutraBar();
-      toast('「' + s.name + '」的经文已保存，点经咒上的「读经」即可阅读');
-    }).catch(function(){
-      $('saveText').disabled = false;
-      toast('保存失败，请重试');
-    });
-  });
-  var clr = $('clearText');
-  if(clr) clr.addEventListener('click', function(){
-    db().from('zhunti_sutra_texts').delete().eq('sutra_id', num(s.id)).then(function(r){
-      if(r.error) throw r.error;
-      delete S.texts[String(s.id)];
-      closeSheet();
-      openAddSutra();
-      renderSutraBar();
-      toast('已清除「' + s.name + '」的贴入经文');
-    }).catch(function(){ toast('清除失败，请重试'); });
-  });
-}
-
-/* ---------- 读经（全文阅读器） ---------- */
-// 佛说疗痔病经（CBETA 大正藏 No.1325，义净译）——文字依 PDF 原书校录
-var SUTRA_TEXTS = {
-  '疗痔病经': {
-    title: '佛說療痔病經',
-    sub: '大唐三藏義淨奉　制譯',
-    pars: [
-      '如是我聞：一時，薄伽梵在王舍大城竹林園中，與大苾芻眾五百人俱。',
-      '時，有眾多苾芻身患痔病，形體羸瘦、痛苦縈纏，於日夜中，極受憂惱。時，具壽阿難陀見是事已，詣世尊所，頂禮雙足，在一面立，白言：「世尊！今王舍城多有苾芻身患痔病，形體羸瘦、痛苦縈纏，於日夜中，極受憂惱。世尊！此諸痔病，云何救療？」',
-      '佛告阿難陀：「汝可聽此《療痔病經》，讀誦受持、繫心勿忘，亦於他人，廣為宣說，此諸痔病，悉得除差。所謂：風痔、熱痔、癊痔、三合痔、血痔、腹中痔、鼻內痔、齒痔、舌痔、眼痔、耳痔、頂痔、手足痔、脊背痔、屎痔……遍身支節所生諸痔，如是痔瘻，悉皆乾燥、墮落、消滅，畢差無疑。皆應誦持如是神呪。」',
-      '即說呪曰：',
-      '怛姪他　揭賴米　室利　室利　魔揭室至　三磨𮧔都　莎訶',
-      '此呪（丹藏云）：怛姪他　頞闌帝　頞藍謎　室利鞞　室里室里　磨羯失質　三婆跋覩　莎訶',
-      '「阿難陀！於此北方，有大雪山王。中有大莎羅樹，名曰『難勝』。有三種華：一者初生、二者圓滿、三者乾枯。猶如彼華，乾燥落時，我諸痔病亦復如是，勿復血出，亦勿膿流，永除苦痛，悉皆乾燥。又復若常誦此經者，得宿住智，能憶過去七生之事。呪法成就，莎訶。」',
-      '又說呪曰：',
-      '怛姪他　占米　占米　捨占米　占沒儞　捨占泥　莎訶',
-      '佛說是經已，時，具壽阿難陀及諸大眾，皆大歡喜，信受奉行。'
-    ],
-    end: '佛說療痔病經　終'
-  },
-  // 妙法蓮華經・觀世音菩薩普門品（姚秦三藏法師鳩摩羅什譯）
-  '普门品': {
-    title: '觀世音菩薩普門品',
-    sub: '姚秦三藏法師鳩摩羅什譯',
-    end: '觀世音菩薩普門品　終',
-    pars: [
-      '妙法蓮華經觀世音菩薩普門品第二十五',
-      '爾時，無盡意菩薩即從座起，偏袒右肩，合掌向佛而作是言：「世尊！觀世音菩薩以何因緣名觀世音？」',
-      '佛告無盡意菩薩：「善男子！若有無量百千萬億眾生受諸苦惱，聞是觀世音菩薩，一心稱名，觀世音菩薩即時觀其音聲，皆得解脫。若有持是觀世音菩薩名者，設入大火，火不能燒，由是菩薩威神力故。若為大水所漂，稱其名號，即得淺處。若有百千萬億眾生，為求金、銀、琉璃、車𤦲、馬瑙、珊瑚、虎珀、真珠等寶，入於大海。假使黑風吹其船舫，飄墮羅剎鬼國，其中若有，乃至一人，稱觀世音菩薩名者，是諸人等皆得解脫羅剎之難。以是因緣，名觀世音。若復有人臨當被害，稱觀世音菩薩名者，彼所執刀杖尋段段壞，而得解脫。若三千大千國土滿中夜叉、羅剎欲來惱人，聞其稱觀世音菩薩名者，是諸惡鬼尚不能以惡眼視之，況復加害。設復有人，若有罪、若無罪，杻械、枷鎖檢繫其身，稱觀世音菩薩名者，皆悉斷壞，即得解脫。若三千大千國土滿中怨賊，有一商主將諸商人，齎持重寶經過嶮路。其中一人作是唱言：『諸善男子！勿得恐怖！汝等應當一心稱觀世音菩薩名號。是菩薩能以無畏施於眾生。汝等若稱名者，於此怨賊當得解脫。』眾商人聞，俱發聲言：『南無觀世音菩薩。』稱其名故，即得解脫。',
-      '「無盡意！觀世音菩薩摩訶薩威神之力，巍巍如是。若有眾生多於婬欲，常念恭敬觀世音菩薩，便得離欲。若多瞋恚，常念恭敬觀世音菩薩，便得離瞋。若多愚癡，常念恭敬觀世音菩薩，便得離癡。',
-      '「無盡意！觀世音菩薩有如是等大威神力，多所饒益。是故眾生常應心念。若有女人，設欲求男，禮拜供養觀世音菩薩，便生福德智慧之男；設欲求女，便生端正有相之女。宿殖德本，眾人愛敬。',
-      '「無盡意！觀世音菩薩有如是力。若有眾生恭敬禮拜觀世音菩薩，福不唐捐。是故眾生皆應受持觀世音菩薩名號。',
-      '「無盡意！若有人受持六十二億恒河沙菩薩名字，復盡形供養飲食、衣服、臥具、醫藥。於汝意云何？是善男子、善女人，功德多不？」',
-      '無盡意言：「甚多，世尊！」',
-      '佛言：「若復有人受持觀世音菩薩名號，乃至一時禮拜、供養。是二人福，正等無異，於百千萬億劫不可窮盡。無盡意！受持觀世音菩薩名號，得如是無量無邊福德之利。」',
-      '無盡意菩薩白佛言：「世尊！觀世音菩薩云何遊此娑婆世界？云何而為眾生說法？方便之力，其事云何？」',
-      '佛告無盡意菩薩：「善男子！若有國土眾生應以佛身得度者，觀世音菩薩即現佛身而為說法；應以辟支佛身得度者，即現辟支佛身而為說法；應以聲聞身得度者，即現聲聞身而為說法；應以梵王身得度者，即現梵王身而為說法；應以帝釋身得度者，即現帝釋身而為說法；應以自在天身得度者，即現自在天身而為說法；應以大自在天身得度者，即現大自在天身而為說法；應以天大將軍身得度者，即現天大將軍身而為說法；應以毘沙門身得度者，即現毘沙門身而為說法；應以小王身得度者，即現小王身而為說法；應以長者身得度者，即現長者身而為說法；應以居士身得度者，即現居士身而為說法；應以宰官身得度者，即現宰官身而為說法；應以婆羅門身得度者，即現婆羅門身而為說法；應以比丘、比丘尼、優婆塞、優婆夷身得度者，即現比丘、比丘尼、優婆塞、優婆夷身而為說法；應以長者、居士、宰官、婆羅門婦女身得度者，即現婦女身而為說法；應以童男、童女身得度者，即現童男、童女身而為說法；應以天、龍、夜叉、乾闥婆、阿修羅、迦樓羅、緊那羅、摩睺羅伽、人非人等身得度者，即皆現之而為說法；應以執金剛身得度者，即現執金剛身而為說法。',
-      '「無盡意！是觀世音菩薩成就如是功德，以種種形，遊諸國土，度脫眾生。是故汝等應當一心供養觀世音菩薩。是觀世音菩薩摩訶薩於怖畏急難之中能施無畏，是故此娑婆世界皆號之為施無畏者。」',
-      '無盡意菩薩白佛言：「世尊！我今當供養觀世音菩薩。」即解頸眾寶珠、瓔珞，價直百千兩金，而以與之，作是言：「仁者！受此法施珍寶瓔珞。」時觀世音菩薩不肯受之。無盡意復白觀世音菩薩言：「仁者！愍我等故，受此瓔珞。」',
-      '爾時佛告觀世音菩薩：「當愍此無盡意菩薩及四眾，天、龍、夜叉、乾闥婆、阿修羅、迦樓羅、緊那羅、摩睺羅伽、人非人等故，受是瓔珞。」',
-      '即時觀世音菩薩愍諸四眾，及於天、龍、人非人等，受其瓔珞，分作二分，一分奉釋迦牟尼佛，一分奉多寶佛塔。',
-      '「無盡意！觀世音菩薩有如是自在神力，遊於娑婆世界。」',
-      '爾時無盡意菩薩以偈問曰：',
-      '「世尊妙相具，　　我今重問彼，',
-      '佛子何因緣，　　名為觀世音？',
-      '具足妙相尊，　　偈答無盡意：',
-      '『汝聽觀音行，　　善應諸方所，',
-      '弘誓深如海，　　歷劫不思議，',
-      '侍多千億佛，　　發大清淨願。',
-      '我為汝略說，　　聞名及見身，',
-      '心念不空過，　　能滅諸有苦。',
-      '假使興害意，　　推落大火坑，',
-      '念彼觀音力，　　火坑變成池。',
-      '或漂流巨海，　　龍魚諸鬼難，',
-      '念彼觀音力，　　波浪不能沒。',
-      '或在須彌峯，　　為人所推墮，',
-      '念彼觀音力，　　如日虛空住。',
-      '或被惡人逐，　　墮落金剛山，',
-      '念彼觀音力，　　不能損一毛。',
-      '或值怨賊繞，　　各執刀加害，',
-      '念彼觀音力，　　咸即起慈心。',
-      '或遭王難苦，　　臨刑欲壽終，',
-      '念彼觀音力，　　刀尋段段壞。',
-      '或囚禁枷鎖，　　手足被杻械，',
-      '念彼觀音力，　　釋然得解脫。',
-      '呪詛諸毒藥，　　所欲害身者，',
-      '念彼觀音力，　　還著於本人。',
-      '或遇惡羅剎、　　毒龍諸鬼等，',
-      '念彼觀音力，　　時悉不敢害。',
-      '若惡獸圍遶，　　利牙爪可怖，',
-      '念彼觀音力，　　疾走無邊方。',
-      '蚖蛇及蝮蠍，　　氣毒煙火燃，',
-      '念彼觀音力，　　尋聲自迴去。',
-      '雲雷鼓掣電，　　降雹澍大雨，',
-      '念彼觀音力，　　應時得消散。',
-      '眾生被困厄，　　無量苦逼身，',
-      '觀音妙智力，　　能救世間苦。',
-      '具足神通力，　　廣修智方便，',
-      '十方諸國土，　　無剎不現身。',
-      '種種諸惡趣，　　地獄鬼畜生，',
-      '生老病死苦，　　以漸悉令滅。',
-      '真觀清淨觀，　　廣大智慧觀，',
-      '悲觀及慈觀，　　常願常瞻仰。',
-      '無垢清淨光，　　慧日破諸闇，',
-      '能伏災風火，　　普明照世間。',
-      '悲體戒雷震，　　慈意妙大雲，',
-      '澍甘露法雨，　　滅除煩惱焰。',
-      '諍訟經官處，　　怖畏軍陣中，',
-      '念彼觀音力，　　眾怨悉退散。',
-      '妙音觀世音，　　梵音海潮音，',
-      '勝彼世間音，　　是故須常念，',
-      '念念勿生疑。　　觀世音淨聖，',
-      '於苦惱死厄，　　能為作依怙，',
-      '具一切功德，　　慈眼視眾生，',
-      '福聚海無量，　　是故應頂禮。』」',
-      '爾時持地菩薩即從座起，前白佛言：「世尊！若有眾生聞是觀世音菩薩品自在之業、普門示現神通力者，當知是人功德不少。」',
-      '佛說是普門品時，眾中八萬四千眾生，皆發無等等阿耨多羅三藐三菩提心。'
-    ]
-  },
-  // 金剛般若波羅蜜經（姚秦三藏法師鳩摩羅什譯，三十二分）——文字依用戶提供校錄
-  '金刚经': {
-    title: '金剛般若波羅蜜經',
-    sub: '姚秦三藏法師鳩摩羅什譯',
-    end: '金剛般若波羅蜜經　終',
-    pars: [
-      '法會因由分第一',
-      '如是我聞：一時，佛在舍衛國祇樹給孤獨園，與大比丘眾千二百五十人俱。爾時，世尊食時，著衣持缽，入舍衛大城乞食。於其城中次第乞已，還至本處。飯食訖，收衣缽。洗足已，敷座而坐。',
-      '善現啟請分第二',
-      '時長老須菩提在大眾中，即從座起，偏袒右肩，右膝著地，合掌恭敬。而白佛言：「希有！世尊。如來善護念諸菩薩，善付囑諸菩薩。世尊！善男子、善女人，發阿耨多羅三藐三菩提心，應云何住？云何降伏其心？」佛言：「善哉！善哉！須菩提！如汝所說，如來善護念諸菩薩，善付囑諸菩薩。汝今諦聽，當為汝說。善男子、善女人，發阿耨多羅三藐三菩提心，應如是住，如是降伏其心。」「唯然！世尊！願樂欲聞。」',
-      '大乘正宗分第三',
-      '佛告須菩提：「諸菩薩摩訶薩，應如是降伏其心：所有一切眾生之類─若卵生、若胎生、若濕生、若化生；若有色、若無色；若有想、若無想；若非有想非無想，我皆令入無餘涅槃而滅度之。如是滅度無量無數無邊眾生，實無眾生得滅度者。何以故？須菩提！若菩薩有我相、人相、眾生相、壽者相，即非菩薩。」',
-      '妙行無住分第四',
-      '復次：「須菩提！菩薩於法，應無所住，行於布施。所謂不住色布施，不住聲、香、味、觸、法布施。須菩提！菩薩應如是布施，不住於相。何以故？若菩薩不住相布施，其福德不可思量。須菩提！於意云何？東方虛空可思量不？」「不也，世尊！」「須菩提！南、西、北方、四維、上、下虛空，可思量不？」「不也。世尊！」「須菩提！菩薩無住相布施，福德亦復如是，不可思量。須菩提！菩薩但應如所教住！」',
-      '如理實見分第五',
-      '「須菩提！於意云何？可以身相見如來不？」「不也，世尊！不可以身相得見如來。何以故？如來所說身相，即非身相。」佛告須菩提：「凡所有相，皆是虛妄。若見諸相非相，即見如來。」',
-      '正信希有分第六',
-      '須菩提白佛言：「世尊！頗有眾生，得聞如是言說章句，生實信不？」佛告須菩提：「莫作是說！如來滅後，後五百歲，有持戒修福者，於此章句，能生信心，以此為實。當知是人，不於一佛、二佛、三四五佛而種善根，已於無量千萬佛所種諸善根。聞是章句，乃至一念生淨信者；須菩提！如來悉知悉見，是諸眾生得如是無量福德。何以故？是諸眾生，無復我相、人相、眾生相、壽者相、無法相，亦無非法相。何以故？是諸眾生若心取相，即為著我、人、眾生、壽者。若取法相，即著我、人、眾生、壽者。何以故？若取非法相，即著我、人、眾生、壽者。是故不應取法，不應取非法。以是義故，如來常說：汝等比丘！知我說法，如筏喻者；法尚應捨，何況非法？」',
-      '無得無說分第七',
-      '「須菩提！於意云何？如來得阿耨多羅三藐三菩提耶？如來有所說法耶？」須菩提言：「如我解佛所說義，無有定法，名阿耨多羅三藐三菩提；亦無有定法如來可說。何以故？如來所說法，皆不可取、不可說；非法、非非法。所以者何？一切賢聖，皆以無為法，而有差別。」',
-      '依法出生分第八',
-      '「須菩提！於意云何？若人滿三千大千世界七寶，以用布施。是人所得福德，寧為多不？須菩提言：「甚多。世尊！何以故？是福德，即非福德性。是故如來說福德多。」「若復有人，於此經中，受持乃至四句偈等，為他人說，其福勝彼。何以故？須菩提！一切諸佛，及諸佛阿耨多羅三藐三菩提法，皆從此經出。須菩提！所謂佛法者，即非佛法。」',
-      '一相無相分第九',
-      '「須菩提！於意云何？須陀洹能作是念，我得須陀洹果不？」須菩提言：「不也。世尊！何以故？須陀洹名為入流，而無所入；不入色、聲、香、味、觸、法。是名須陀洹。」「須菩提！於意云何？斯陀含能作是念，我得斯陀含果不？」須菩提言：「不也。世尊！何以故？斯陀含名一往來，而實無往來，是名斯陀含。」「須菩提，於意云何？阿那含能作是念，我得阿那含果不？」須菩提言：「不也。世尊！何以故？阿那含名為不來，而實無不來，是故名阿那含。」「須菩提！於意云何？阿羅漢能作是念，我得阿羅漢道不？」須菩提言：「不也。世尊！何以故？實無有法名阿羅漢。世尊！若阿羅漢作是念，我得阿羅漢道，即為著我、人、眾生、壽者。世尊！佛說我得無諍三昧，人中最為第一，是第一離欲阿羅漢。世尊！我不作是念：『我是離欲阿羅漢。』世尊！我若作是念，我得阿羅漢道，世尊則不說須菩提是樂阿蘭那行者，以須菩提實無所行，而名須菩提，是樂阿蘭那行。」',
-      '莊嚴淨土分第十',
-      '佛告須菩提：「於意云何？如來昔在然燈佛所，於法有所得不？」「不也，世尊！如來在然燈佛所，於法實無所得。」「須菩提！於意云何？菩薩莊嚴佛土不？」「不也。世尊！何以故？莊嚴佛土者，即非莊嚴，是名莊嚴。」「是故，須菩提！諸菩薩摩訶薩，應如是生清淨心，不應住色生心，不應住聲、香、味、觸、法生心，應無所住，而生其心。須菩提！譬如有人，身如須彌山王，於意云何？是身為大不？」須菩提言：「甚大。世尊！何以故？佛說非身，是名大身。」',
-      '無為福勝分第十一',
-      '「須菩提！如恆河中所有沙數，如是沙等恆河，於意云何？是諸恆河沙，寧為多不？」須菩提言：「甚多。世尊！但諸恆河，尚多無數，何況其沙？」「須菩提！我今實言告汝，若有善男子、善女人，以七寶滿爾所恆河沙數三千大千世界，以用布施，得福多不？」須菩提言：「甚多。世尊！」佛告須菩提：「若善男子、善女人，於此經中，乃至受持四句偈等，為他人說，而此福德，勝前福德。」',
-      '尊重正教分第十二',
-      '復次：「須菩提！隨說是經，乃至四句偈等，當知此處，一切世間天、人、阿修羅，皆應供養，如佛塔廟。何況有人，盡能受持、讀誦。須菩提！當知是人，成就最上第一希有之法；若是經典所在之處，即為有佛，若尊重弟子。」',
-      '如法受持分第十三',
-      '爾時，須菩提白佛言：「世尊！當何名此經？我等云何奉持？」佛告須菩提：「是經名為金剛般若波羅蜜，以是名字，汝當奉持。所以者何？須菩提！佛說般若波羅蜜，即非般若波羅蜜，是名般若波羅蜜。須菩提！於意云何？如來有所說法不？」須菩提白佛言：「世尊！如來無所說。」「須菩提！於意云何？三千大千世界所有微塵，是為多不？」須菩提言：「甚多。世尊！」「須菩提！諸微塵，如來說非微塵，是名微塵。如來說世界非世界，是名世界。須菩提，於意云何？可以三十二相見如來不？」「不也。世尊！不可以三十二相得見如來。何以故？如來說三十二相，即是非相，是名三十二相。」「須菩提！若有善男子、善女人，以恆河沙等身命布施，若復有人，於此經中，乃至受持四句偈等，為他人說，其福甚多！」',
-      '離相寂滅分第十四',
-      '爾時，須菩提聞說是經，深解義趣，涕淚悲泣，而白佛言：「希有！世尊。佛說如是甚深經典，我從昔來所得慧眼，未曾得聞如是之經。世尊！若復有人得聞是經，信心清淨，即生實相。當知是人成就第一希有功德。世尊！是實相者，則是非相，是故如來說名實相。世尊！我今得聞如是經典，信解受持不足為難，若當來世後五百歲，其有眾生，得聞是經，信解受持，是人則為第一希有。何以故？此人無我相、人相、眾生相、壽者相，所以者何？我相，即是非相；人相、眾生相、壽者相，即是非相。何以故？離一切諸相，則名諸佛。」佛告須菩提：「如是，如是！若復有人，得聞是經，不驚、不怖、不畏，當知是人，甚為希有。何以故？須菩提！如來說第一波羅蜜即非第一波羅蜜，是名第一波羅蜜。須菩提！忍辱波羅蜜，如來說非忍辱波羅蜜。何以故？須菩提！如我昔為歌利王割截身體，我於爾時，無我相、無人相、無眾生相，無壽者相。何以故？我於往昔節節支解時，若有我相、人相、眾生相、壽者相，應生瞋恨。須菩提！又念過去於五百世，作忍辱仙人，於爾所世，無我相、無人相、無眾生相、無壽者相。是故，須菩提！菩薩應離一切相，發阿耨多羅三藐三菩提心，不應住色生心，不應住聲、香、味、觸、法生心，應生無所住心。若心有住，即為非住。是故佛說菩薩心，不應住色布施。須菩提！菩薩為利益一切眾生故，應如是布施。如來說一切諸相，即是非相；又說一切眾生，即非眾生。須菩提！如來是真語者、實語者、如語者、不誑語者、不異語者。須菩提！如來所得法，此法無實無虛。須菩提！若菩薩心住於法，而行布施，如人入闇，則無所見。若菩薩心不住法，而行布施，如人有目日光明照，見種種色。須菩提！當來之世，若有善男子、善女人，能於此經受持、讀誦，則為如來，以佛智慧，悉知是人，悉見是人，皆得成就無量無邊功德。」',
-      '持經功德分第十五',
-      '「須菩提！若有善男子、善女人，初日分以恆河沙等身布施；中日分復以恆河沙等身布施；後日分亦以恆河沙等身布施，如是無量百千萬億劫，以身布施。若復有人，聞此經典，信心不逆，其福勝彼。何況書寫、受持、讀誦、為人解說。須菩提！以要言之，是經有不可思議，不可稱量，無邊功德，如來為發大乘者說，為發最上乘者說，若有人能受持、讀誦、廣為人說，如來悉知是人、悉見是人，皆得成就不可量、不可稱、無有邊、不可思議功德，如是人等，即為荷擔如來阿耨多羅三藐三菩提。何以故？須菩提！若樂小法者，著我見、人見、眾生見、壽者見，則於此經不能聽受、讀誦、為人解說。須菩提！在在處處，若有此經，一切世間，天、人、阿修羅所應供養，當知此處，則為是塔，皆應恭敬，作禮圍遶，以諸華香而散其處。」',
-      '能淨業障分第十六',
-      '復次：「須菩提！善男子、善女人，受持、讀誦此經，若為人輕賤，是人先世罪業，應墮惡道。以今世人輕賤故，先世罪業，則為消滅，當得阿耨多羅三藐三菩提。須菩提！我念過去無量阿僧祇劫，於然燈佛前，得值八百四千萬億那由他諸佛，悉皆供養承事，無空過者。若復有人，於後末世，能受持、讀誦此經，所得功德，於我所供養諸佛功德，百分不及一，千萬億分，乃至算數譬喻所不能及。須菩提！若善男子、善女人，於後末世，有受持、讀誦此經，所得功德，我若具說者，或有人聞，心則狂亂，狐疑不信。須菩提！當知是經義不可思議，果報亦不可思議。」',
-      '究竟無我分第十七',
-      '爾時，須菩提白佛言：「世尊，善男子、善女人，發阿耨多羅三藐三菩提心，云何應住？云何降伏其心？」佛告須菩提：「善男子、善女人，發阿耨多羅三藐三菩提心者，當生如是心：我應滅度一切眾生；滅度一切眾生已，而無有一眾生實滅度者，何以故？須菩提若菩薩有我相、人相、眾生相、壽者相，則非菩薩。所以者何？須菩提！實無有法，發阿耨多羅三藐三菩提心者。須菩提！於意云何？如來於然燈佛所，有法得阿耨多羅三藐三菩提不？」「不也。世尊！如我解佛所說義，佛於然燈佛所，無有法得阿耨多羅三藐三菩提。」佛言：「如是！如是！須菩提！實無有法，如來得阿耨多羅三藐三菩提。須菩提！若有法如來得阿耨多羅三藐三菩提者，然燈佛即不與我授記：『汝於來世當得作佛，號釋迦牟尼。』以實無有法，得阿耨多羅三藐三菩提，是故然燈佛與我授記，作是言：『汝於來世，當得作佛，號釋迦牟尼。』何以故？如來者，即諸法如義。若有人言：如來得阿耨多羅三藐三菩提，須菩提！實無有法，佛得阿耨多羅三藐三菩提。須菩提！如來所得阿耨多羅三藐三菩提，於是中無實無虛。是故如來說一切法，皆是佛法。須菩提！所言一切法者，即非一切法，是故名一切法。須菩提！譬如人身長大。」須菩提言：「世尊！如來說人身長大，則為非大身，是名大身。」「須菩提！菩薩亦如是。若作是言：『我當滅度無量眾生。』則不名菩薩。何以故？須菩提！實無有法，名為菩薩。是故佛說：『一切法，無我、無人、無眾生、無壽者。』須菩提！若菩薩作是言：『我當莊嚴佛土。』是不名菩薩。何以故？如來說莊嚴佛土者，即非莊嚴，是名莊嚴。須菩提！若菩薩通達無我法者，如來說名真是菩薩。」',
-      '一體同觀分第十八',
-      '「須菩提！於意云何？如來有肉眼不？」「如是，世尊！如來有肉眼。」「須菩提！於意云何？如來有天眼不？」「如是，世尊！如來有天眼。」「須菩提！於意云何？如來有慧眼不？」「如是，世尊！如來有慧眼。」「須菩提！於意云何？如來有法眼不？」「如是，世尊！如來有法眼。」「須菩提！於意云何？如來有佛眼不？」「如是，世尊！如來有佛眼。」「須菩提！於意云何？如恆河中所有沙，佛說是沙不？」「如是，世尊！如來說是沙。」「須菩提！於意云何？如一恆河中所有沙，有如是沙等恆河，是諸恆河所有沙數，佛世界如是，寧為多不？」「甚多。世尊！」佛告須菩提：「爾所國土中，所有眾生若干種心，如來悉知。何以故？如來說諸心，皆為非心，是名為心。所以者何？須菩提！過去心不可得，現在心不可得，未來心不可得。」',
-      '法界通化分第十九',
-      '「須菩提！於意云何？若有人滿三千大千世界七寶，以用布施，是人以是因緣，得福多不？」「如是，世尊！此人以是因緣，得福甚多。」「須菩提！若福德有實，如來不說得福德多，以福德無故，如來說得福德多。」',
-      '離色離相分第二十',
-      '「須菩提！於意云何？佛可以具足色身見不？」「不也，世尊！如來不應以具足色身見。何以故？如來說具足色身，即非具足色身，是名具足色身。」「須菩提！於意云何？如來可以具足諸相見不？」「不也，世尊！如來不應以具足諸相見。何以故？如來說諸相具足，即非諸相具足，是名諸相具足。」',
-      '非說所說分第二十一',
-      '「須菩提！汝勿謂如來作是念：我當有所說法。莫作是念！何以故？若人言如來有所說法，即為謗佛，不能解我所說故。須菩提！說法者，無法可說，是名說法。」爾時，慧命須菩提白佛言：「世尊！頗有眾生，於未來世，聞說是法，生信心不？」佛言：「須菩提！彼非眾生，非不眾生。何以故？須菩提！眾生，眾生者，如來說非眾生，是名眾生。」',
-      '無法可得分第二十二',
-      '須菩提白佛言：「世尊！佛得阿耨多羅三藐三菩提，為無所得耶？」佛言：「如是！如是！須菩提！我於阿耨多羅三藐三菩提，乃至無有少法可得，是名阿耨多羅三藐三菩提。」',
-      '淨心行善分第二十三',
-      '復次：「須菩提！是法平等，無有高下，是名阿耨多羅三藐三菩提。以無我、無人、無眾生、無壽者，修一切善法，則得阿耨多羅三藐三菩提。須菩提！所言善法者，如來說即非善法，是名善法。」',
-      '福智無比分第二十四',
-      '「須菩提！若三千大千世界中，所有諸須彌山王，如是等七寶聚，有人持用布施。若人以此般若波羅蜜經，乃至四句偈等，受持、讀誦，為他人說，於前福德，百分不及一，百千萬億分，乃至算數譬喻所不能及。」',
-      '化無所化分第二十五',
-      '「須菩提！於意云何？汝等勿謂如來作是念：『我當度眾生。』須菩提！莫作是念！何以故？實無有眾生如來度者。若有眾生如來度者，如來即有我、人、眾生、壽者。須菩提！如來說有我者，則非有我，而凡夫之人，以為有我。須菩提！凡夫者，如來說則非凡夫，是名凡夫。」',
-      '法身非相分第二十六',
-      '「須菩提！於意云何？可以三十二相觀如來不？」須菩提言：「如是！如是！以三十二相觀如來。」佛言：「須菩提！若以三十二相觀如來者，轉輪聖王即是如來。」須菩提白佛言：「世尊！如我解佛所說義，不應以三十二相觀如來。」爾時，世尊而說偈言：「若以色見我，以音聲求我，是人行邪道，不能見如來。」',
-      '無斷無滅分第二十七',
-      '「須菩提！汝若作是念：『如來不以具足相故，得阿耨多羅三藐三菩提。』須菩提！莫作是念：『如來不以具足相故，得阿耨多羅三藐三菩提。』須菩提！汝若作是念，發阿耨多羅三藐三菩提心者，說諸法斷滅。莫作是念！何以故？發阿耨多羅三藐三菩提心者，於法不說斷滅相。」',
-      '不受不貪分第二十八',
-      '「須菩提！若菩薩以滿恆河沙等世界七寶，持用布施。若復有人，知一切法無我，得成於忍。此菩薩勝前菩薩所得功德。何以故？須菩提！以諸菩薩不受福德故。」須菩提白佛言：「世尊！云何菩薩，不受福德？」「須菩提！菩薩所作福德，不應貪著，是故說：不受福德。」',
-      '威儀寂靜分第二十九',
-      '「須菩提！若有人言：『如來若來、若去；若坐、若臥。』是人不解我所說義。何以故？如來者，無所從來，亦無所去，故名如來。」',
-      '一合理相分第三十',
-      '「須菩提！若善男子、善女人，以三千大千世界碎為微塵；於意云何？是微塵眾，寧為多不？」須菩提言：「甚多。世尊！何以故？若是微塵眾實有者，佛則不說是微塵眾。所以者何？佛說微塵眾，即非微塵眾，是名微塵眾。世尊！如來所說三千大千世界，則非世界，是名世界。何以故？若世界實有者，即是一合相；如來說一合相，則非一合相，是名一合相。」「須菩提！一合相者，則是不可說，但凡夫之人，貪著其事。」',
-      '知見不生分第三十一',
-      '「須菩提！若人言：『佛說我見、人見、眾生見、壽者見。』須菩提！於意云何？是人解我所說義不？」「不也，世尊！是人不解如來所說義。何以故？世尊說我見、人見、眾生見、壽者見，即非我見、人見、眾生見、壽者見，是名我見、人見、眾生見、壽者見。」「須菩提！發阿耨多羅三藐三菩提心者，於一切法，應如是知、如是見、如是信解，不生法相。須菩提！所言法相者，如來說即非法相，是名法相。」',
-      '應化非真分第三十二',
-      '「須菩提！若有人以滿無量阿僧祇世界七寶，持用布施。若有善男子、善女人，發菩提心者，持於此經，乃至四句偈等，受持、讀誦，為人演說，其福勝彼。云何為人演說？不取於相，如如不動。何以故？一切有為法，如夢、幻、泡、影；如露，亦如電，應作如是觀。」佛說是經已，長老須菩提，及諸比丘、比丘尼、優婆塞、優婆夷，一切世間天、人、阿修羅，聞佛所說，皆大歡喜，信受奉行。'
-    ]
-  }
-};
-
-var R = { name: null, title: '', sub: '', end: '', pars: [], idx: 0, size: 22, paged: true, marks: [] };
-var LS_READ = 'zhunti.reader.v3'; // v3：增加书签；v1/v2 的字号、进度仍兼容读取
-var LS_READ_OLD = 'zhunti.reader.v2';
-
-function saveReaderPrefs(){
-  var sv = {};
-  try { sv = JSON.parse(localStorage.getItem(LS_READ) || '{}') || {}; } catch(e){}
-  var pos = sv.pos || {};
-  var marks = sv.marks || {};
-  if(R.name){
-    pos[R.name] = R.idx;
-    marks[R.name] = R.marks || [];
-  }
-  try { localStorage.setItem(LS_READ, JSON.stringify({ size: R.size, mode: R.paged ? 'paged' : 'scroll', pos: pos, marks: marks })); } catch(e){}
-}
-
-function openReader(name, sid){
-  var t = SUTRA_TEXTS[name];
-  // 没有内置全文时，读用户自己贴入的经文
-  if(!t && sid != null && S.texts[String(sid)]){
-    var c = S.texts[String(sid)];
-    var ps = splitSutraBody(c.body);
-    if(ps.length) t = { title: c.title || name, sub: c.sub || '', pars: ps };
-  }
-  if(!t){ toast('暂无「' + name + '」的经文，可在「＋添加经咒」里贴入'); return; }
-  R.name = name;
-  R.title = t.title || name;
-  R.sub = t.sub || '';
-  R.end = t.end || ((t.title || name) + '　終');
-  R.pars = t.pars || [];
-  R.idx = 0; R.size = 22; R.paged = true; R.marks = [];
-  try {
-    var sv = null;
-    try { sv = JSON.parse(localStorage.getItem(LS_READ) || 'null'); } catch(e1){}
-    if(!sv){ try { sv = JSON.parse(localStorage.getItem(LS_READ_OLD) || 'null'); } catch(e2){} }
-    if(sv){
-      if(sv.size) R.size = Math.min(44, Math.max(18, Number(sv.size) || 22));
-      if(sv.mode === 'scroll') R.paged = false;
-      if(sv.pos && typeof sv.pos[name] === 'number'){
-        R.idx = Math.min(Math.max(0, sv.pos[name]), R.pars.length);
-      }
-      if(sv.marks && Object.prototype.toString.call(sv.marks[name]) === '[object Array]'){
-        R.marks = sv.marks[name].filter(function(mk){
-          return mk && typeof mk.idx === 'number' && mk.idx >= 0 && mk.idx < R.pars.length;
-        });
-      }
-    }
-  } catch(e){}
-
-  var root = document.createElement('div');
-  root.id = 'readerRoot';
-  root.className = 'reader' + (R.paged ? ' paged' : '');
-  root.innerHTML =
-    '<div class="reader-head">' +
-      '<div class="ttl">' + esc(R.title) + '</div>' +
-      '<button class="rbtn" id="rdMarks" title="书签列表">🔖 书签</button>' +
-      '<button class="rbtn" id="rdMode" title="切换滚动/翻页">' + (R.paged ? '翻页' : '滚动') + '</button>' +
-      '<button class="rbtn" id="rdFull" title="全屏沉浸阅读">⛶ 沉浸</button>' +
-      '<button class="close" id="rdClose">关闭</button>' +
-    '</div>' +
-    '<div class="reader-tools">' +
-      '<span class="st" id="rdPos"></span>' +
-      '<button class="fbtn wide" id="rdAddMark" title="在当前段加书签">＋ 书签</button>' +
-      '<button class="fbtn" id="rdMinus" title="字号缩小">A−</button>' +
-      '<button class="fbtn" id="rdPlus" title="字号放大">A＋</button>' +
-    '</div>' +
-    '<div class="reader-body" id="rdBody">' +
-      '<div class="reader-title">' + esc(R.title) + '</div>' +
-      '<div class="reader-trans">' + esc(R.sub) + '</div>' +
-      R.pars.map(function(p){ return '<p class="reader-par">' + esc(p) + '</p>'; }).join('') +
-      '<div class="reader-end">' + esc(R.end) + '</div>' +
-      '<div class="pg-hint">轻点屏幕左／右侧翻页，也可用键盘 ← →</div>' +
-    '</div>' +
-    '<div class="reader-foot">' +
-      '<button class="done" id="rdDone">读 毕 记 功（＋1 遍）</button>' +
-    '</div>' +
-    '<div class="rd-imm-bar">' +
-      '<button id="rdImmUI" title="唤出控件">控件</button>' +
-      '<button id="rdImmExit" title="退出沉浸">⛶ 退出</button>' +
-    '</div>' +
-    '<div class="reader-marks-mask hidden" id="rdMarksMask">' +
-      '<div class="reader-marks">' +
-        '<h3>书 签<button id="rdMarksClose">关闭</button></h3>' +
-        '<div id="rdMarksList"></div>' +
-      '</div>' +
-    '</div>';
-  document.body.appendChild(root);
-  document.body.style.overflow = 'hidden';
-
-  $('rdClose').addEventListener('click', closeReader);
-  $('rdFull').addEventListener('click', toggleImmersive);
-  $('rdImmUI').addEventListener('click', function(){ root.classList.add('ui-on'); scheduleImmersiveHide(); });
-  $('rdImmExit').addEventListener('click', exitImmersive);
-  $('rdDone').addEventListener('click', function(){ readerFinish(R.name); });
-  $('rdMarks').addEventListener('click', openReaderMarks);
-  $('rdMarksClose').addEventListener('click', closeReaderMarks);
-  $('rdMarksMask').addEventListener('click', function(e){ if(e.target === this) closeReaderMarks(); });
-  $('rdAddMark').addEventListener('click', addReaderMark);
-  $('rdPlus').addEventListener('click', function(){
-    R.size = Math.min(44, R.size + 2); saveReaderPrefs(); applyReaderFont();
-  });
-  $('rdMinus').addEventListener('click', function(){
-    R.size = Math.max(18, R.size - 2); saveReaderPrefs(); applyReaderFont();
-  });
-  $('rdMode').addEventListener('click', function(){
-    R.paged = !R.paged;
-    root.classList.toggle('paged', R.paged);
-    this.textContent = R.paged ? '翻页' : '滚动';
-    saveReaderPrefs(); renderReader();
-  });
-
-  // 点击左 / 右侧翻页；点段落则定位到该段
-  $('rdBody').addEventListener('click', function(ev){
-    var p = ev.target;
-    if(p && p.classList && p.classList.contains('reader-par') && !R.paged){
-      var all = this.querySelectorAll('.reader-par');
-      for(var i = 0; i < all.length; i++){ if(all[i] === p){ R.idx = i; break; } }
-      saveReaderPrefs(); renderReader();
-      return;
-    }
-    if(p && (p.closest('button'))) return;
-    var x = ev.clientX, w = window.innerWidth;
-    if(x < w * 0.4) readerPrev(); else readerNext();
-  });
-
-  document.addEventListener('keydown', readerKeys);
-  renderReader();
-}
-
-/* ---------- 沉浸全屏 ---------- */
-var immTimer = null;
-function isReaderFullscreen(){
-  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-}
-function enterReaderFullscreen(root){
-  try {
-    var fn = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
-    if(!fn) return false;
-    var p = fn.call(root);
-    if(p && typeof p.catch === 'function') p.catch(function(){});
-    return true;
-  } catch(e){ return false; }
-}
-function exitReaderFullscreen(){
-  try {
-    var fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    if(!fn) return;
-    var p = fn.call(document);
-    if(p && typeof p.catch === 'function') p.catch(function(){});
-  } catch(e){}
-}
-function scheduleImmersiveHide(){
-  clearTimeout(immTimer);
-  immTimer = setTimeout(function(){
-    var root = $('readerRoot');
-    if(root && root.classList.contains('immersive')) root.classList.remove('ui-on');
-  }, 2800);
-}
-function toggleImmersive(){
-  var root = $('readerRoot');
-  if(!root) return;
-  if(root.classList.contains('immersive')){ exitImmersive(); return; }
-  root.classList.add('immersive', 'ui-on');
-  var ok = enterReaderFullscreen(root);
-  var b = $('rdFull');
-  if(b){ b.textContent = '⛶ 退出'; b.classList.add('on'); }
-  toast(ok ? '沉浸阅读 · 控件会自动收起，点右上「控件」唤出'
-           : '沉浸阅读 · 浏览器不支持全屏时已收起控件，可从主屏幕打开获得全屏');
-  scheduleImmersiveHide();
-}
-function exitImmersive(){
-  var root = $('readerRoot');
-  if(!root) return;
-  root.classList.remove('immersive', 'ui-on');
-  clearTimeout(immTimer);
-  if(isReaderFullscreen()) exitReaderFullscreen();
-  var b = $('rdFull');
-  if(b){ b.textContent = '⛶ 沉浸'; b.classList.remove('on'); }
-}
-
-function readerKeys(e){
-  if(!$('readerRoot')) return;
-  if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' '){ e.preventDefault(); readerNext(); }
-  else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); readerPrev(); }
-  else if(e.key === 'Escape'){
-    var root = $('readerRoot');
-    if(root && root.classList.contains('immersive')){ e.preventDefault(); exitImmersive(); }
-    else closeReader();
-  }
-}
-
-function readerNext(){
-  if(R.idx >= R.pars.length) return;
-  R.idx++;
-  saveReaderPrefs(); renderReader();
-}
-function readerPrev(){
-  if(R.idx <= 0) return;
-  R.idx--;
-  saveReaderPrefs(); renderReader();
-}
-
-function applyReaderFont(){
-  var root = $('readerRoot');
-  if(!root) return;
-  root.style.setProperty('--rf', R.size + 'px');
-  var pars = $('rdBody').querySelectorAll('.reader-par');
-  Array.prototype.forEach.call(pars, function(p){ p.style.fontSize = R.size + 'px'; });
-}
-
-function renderReader(){
-  var root = $('readerRoot');
-  if(!root) return;
-  applyReaderFont();
-  var pars = $('rdBody').querySelectorAll('.reader-par');
-  var atEnd = R.idx >= R.pars.length;
-  var markSet = {};
-  (R.marks || []).forEach(function(mk){ markSet[mk.idx] = true; });
-  Array.prototype.forEach.call(pars, function(p, i){
-    // 翻页模式靠 .cur 显示当前段（修复：之前写成 !R.paged && …，导致翻页模式空白）
-    p.classList.toggle('cur', i === R.idx);
-    p.classList.toggle('marked', !!markSet[i]);
-  });
-  $('rdBody').querySelector('.reader-end').classList.toggle('show-end', atEnd && R.paged);
-  var posTxt = atEnd ? '已读毕' : ('第 ' + (R.idx + 1) + ' / ' + R.pars.length + ' 段');
-  $('rdPos').textContent = posTxt;
-  var mb = $('rdMarks');
-  if(mb) mb.innerHTML = '🔖 书签' + ((R.marks && R.marks.length) ? ' · ' + R.marks.length : '');
-  if(!R.paged){
-    var cur = $('rdBody').querySelector('.reader-par.cur');
-    if(cur) cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  } else {
-    $('rdBody').scrollTop = 0;
-    // 长段提示：段比屏幕高时，段内可上下滑动
-    var cp = $('rdBody').querySelector('.reader-par.cur');
-    var hint = $('rdBody').querySelector('.pg-hint');
-    if(cp && hint){
-      var tall = cp.offsetHeight + 80 > $('rdBody').clientHeight;
-      hint.textContent = tall ? '本段较长 · 可上下滑动读完，再轻点右侧翻页' : '轻点屏幕左／右侧翻页，也可用键盘 ← →';
-    }
-  }
-}
-
-function closeReader(){
-  var root = $('readerRoot');
-  clearTimeout(immTimer);
-  if(root && root.classList.contains('immersive') && isReaderFullscreen()) exitReaderFullscreen();
-  if(root) root.parentNode.removeChild(root);
-  document.body.style.overflow = '';
-  document.removeEventListener('keydown', readerKeys);
-  paint();
-}
-
-/* ---------- 书签 ---------- */
-function addReaderMark(){
-  if(!$('readerRoot')) return;
-  if(R.idx >= R.pars.length){ toast('已读毕，翻回正文再加书签吧'); return; }
-  var exists = (R.marks || []).some(function(mk){ return mk.idx === R.idx; });
-  if(exists){ toast('这一段已经有书签了'); return; }
-  R.marks.push({ idx: R.idx, ts: Date.now() });
-  saveReaderPrefs();
-  renderReader();
-  toast('已加书签 · 第 ' + (R.idx + 1) + ' 段');
-}
-
-function openReaderMarks(){
-  var mask = $('rdMarksMask');
-  if(!mask) return;
-  var list = $('rdMarksList');
-  var arr = (R.marks || []).slice().sort(function(a, b){ return a.idx - b.idx; });
-  list.innerHTML = arr.length ? arr.map(function(mk){
-    var txt = String(R.pars[mk.idx] || '').replace(/\s+/g, '');
-    return '<div class="mk-row" data-mkjump="' + mk.idx + '">' +
-      '<div class="mt"><div class="t1">第 ' + (mk.idx + 1) + ' 段' + (mk.idx === R.idx ? '　·　当前' : '') + '</div>' +
-      '<div class="t2">' + esc(txt.slice(0, 18)) + (txt.length > 18 ? '…' : '') + '</div></div>' +
-      '<button class="del" data-mkdel="' + mk.idx + '">删除</button></div>';
-  }).join('') :
-    '<div class="mk-empty">还没有书签。<br>读到想记住的位置时，点上面的「＋ 书签」。</div>';
-  mask.classList.remove('hidden');
-  Array.prototype.forEach.call(list.querySelectorAll('[data-mkjump]'), function(row){
-    row.addEventListener('click', function(ev){
-      if(ev.target && ev.target.hasAttribute && ev.target.hasAttribute('data-mkdel')) return;
-      R.idx = Number(row.getAttribute('data-mkjump'));
-      closeReaderMarks();
-      saveReaderPrefs();
-      renderReader();
-    });
-  });
-  Array.prototype.forEach.call(list.querySelectorAll('[data-mkdel]'), function(btn){
-    btn.addEventListener('click', function(ev){
-      ev.stopPropagation();
-      var idx = Number(btn.getAttribute('data-mkdel'));
-      R.marks = (R.marks || []).filter(function(mk){ return mk.idx !== idx; });
-      saveReaderPrefs();
-      renderReader();
-      openReaderMarks();
-      toast('已删除书签');
-    });
-  });
-}
-
-function closeReaderMarks(){
-  var mask = $('rdMarksMask');
-  if(mask) mask.classList.add('hidden');
-}
-
-function readerFinish(name){
-  var m = currentMember();
-  if(!m){ toast('请先选择成员再记功'); return; }
-  var s = null;
-  S.sutras.forEach(function(x){ if(x.name === name) s = x; });
-  if(s){
-    S.sutraId = String(s.id);
-    try { localStorage.setItem(LS_SUTRA, S.sutraId); } catch(e){}
-    addBatch(m.id, s.id, 1);
-    closeReader();
-    toast('已记「' + name + '」1 遍');
-  } else {
-    // 经咒不在自己的功课里：目录有就复用，没有才新建，然后加进自己的功课再记功
-    var exist = null;
-    S.catalog.forEach(function(c){ if(c.name === name) exist = c; });
-    var step = exist
-      ? Promise.resolve(exist)
-      : db().from('zhunti_sutras').insert({ name: name, is_primary: false, sort_order: 99, is_builtin: false }).select()
-          .then(function(r){ if(r.error) throw r.error; return (r.data || [])[0]; });
-    step.then(function(row){
-      if(!row) throw new Error('no row');
-      return db().from('zhunti_member_sutras').insert({
-        member_id: num(m.id), sutra_id: num(row.id),
-        sort_order: S.sutras.length, is_primary: S.sutras.length === 0, target: 0
-      });
-    }).then(function(){
-      return Promise.all([fetchSutras(), fetchMemberSutras()]);
-    }).then(function(res){
-      S.catalog = res[0] || [];
-      S.memberSutras = res[1] || [];
-      var added = null;
-      S.catalog.forEach(function(x){ if(x.name === name) added = x; });
-      if(added) S.sutraId = String(added.id);
-      applyMemberSutras(S.meId);
-      if(added) addBatch(m.id, added.id, 1);
-      closeReader();
-      render();
-      toast('已加进你的功课并记 1 遍：' + name);
-    }).catch(function(){ toast('记功失败，请重试'); });
-  }
-}
-
-/* ---------- 周报 ---------- */
-function openReport(){
-  S.reportOffset = 0;
-  openSheet(
-    '<div class="sheet-head"><h3>每周周报</h3><button id="closeSheet">关闭</button></div>' +
-    '<div id="reportBody"></div>'
-  );
-  $('closeSheet').addEventListener('click', closeSheet);
-  renderReportBody(true);
-}
-
-function renderReportBody(reset){
-  var m = currentMember();
-  if(!m) return;
-  var ws = shiftDate(weekStart(S.date), S.reportOffset * 7);
-  var we = shiftDate(ws, 6);
-  var agg = weekAgg(m.id, ws);
-  var isCurrent = S.reportOffset === 0;
-  var canNext = S.reportOffset < 0;
-
-  var totalAll = agg.total;
-  var list = agg.list;
-  var maxDay = Math.max(1, Math.max.apply(null, agg.dayTotals));
-  var bestIdx = 0;
-  agg.dayTotals.forEach(function(v, i){ if(v > agg.dayTotals[bestIdx]) bestIdx = i; });
-  var weekNames = ['一','二','三','四','五','六','日'];
-
-  var html = '<div class="wk-nav">' +
-    '<button id="wkPrev">‹</button>' +
-    '<span class="txt">' + ws.slice(0,4) + '.' + mdLabel(ws) + ' – ' + mdLabel(we) + (isCurrent ? '（本周）' : '') + '</span>' +
-    '<button id="wkNext"' + (canNext ? '' : ' disabled') + '>›</button>' +
-  '</div>';
-
-  if(!totalAll){
-    html += '<div class="rp-empty">这一周还没有记录。<br>换一周看看，或从今天开始记。</div>';
-  } else {
-    html += '<div class="rp-hero">' +
-      '<div class="rp-range">' + (isCurrent ? '本 周 功 课' : '当 周 功 课') + '</div>' +
-      '<div class="rp-total">' + fmt(totalAll) + '<small>遍</small></div>' +
-      '<div class="rp-sub">念了 ' + list.length + ' 种经咒 · 出勤 ' + agg.activeDays + ' 天 · 日均 ' + fmt(Math.round(totalAll / 7)) + ' 遍</div>' +
-      '<div class="rp-kpis">' +
-        '<div><div class="k">出 勤</div><div class="v">' + agg.activeDays + '/7</div></div>' +
-        '<div><div class="k">最 多 一 天</div><div class="v">' + fmt(agg.dayTotals[bestIdx]) + '<span style="font-size:9px;color:#b3a68f"> ' + (agg.dayTotals[bestIdx] ? '周' + weekNames[bestIdx] : '') + '</span></div></div>' +
-        '<div><div class="k">主 要 功 课</div><div class="v" style="font-size:13px">' + (list.length ? esc(sutraName(list[0].sid)) : '—') + '</div></div>' +
-      '</div>' +
-    '</div>';
-
-    html += '<div class="rp-sec-ttl">这一周念了什么</div>';
-    html += list.map(function(x){
-      var w = Math.max(3, (x.total / totalAll) * 100);
-      var isP = (primaryOf(m.id) && String(primaryOf(m.id).id) === String(x.sid));
-      return '<div class="sutra-row">' +
-        '<div class="sutra-top"><span class="sutra-name">' + esc(sutraName(x.sid)) +
-          (isP ? '<span class="pm">主项</span>' : '') + '</span>' +
-        '<span class="sutra-cnt"><b>' + fmt(x.total) + '</b> 遍</span></div>' +
-        '<div class="sutra-meta">念了 ' + x.days + ' 天 · 占本周 ' + Math.round((x.total / totalAll) * 100) + '%</div>' +
-        '<div class="sbar"><i style="width:' + w.toFixed(1) + '%"></i></div>' +
-      '</div>';
-    }).join('');
-
-    html += '<div class="rp-sec-ttl" style="margin-top:16px">每日分布</div>';
-    html += '<div class="rp-days">' + agg.dayTotals.map(function(v, i){
-      var h = v > 0 ? Math.max(6, (v / maxDay) * 100) : 0;
-      var isTodayCol = agg.days[i] === S.date;
-      return '<div class="col' + (isTodayCol ? ' today' : '') + '">' +
-        '<div class="stack">' + (v > 0 ? '<div class="fill" style="height:' + h.toFixed(1) + '%"></div>' : '<div class="zero"></div>') + '</div>' +
-        '<div class="lb">' + weekNames[i] + '</div>' +
-      '</div>';
-    }).join('') + '</div>';
-
-    // 共修排行
-    var rows = S.members.map(function(mm){
-      var t = weekTotalOf(mm.id, ws);
-      return { m: mm, t: t };
-    }).sort(function(a,b){ return b.t - a.t; });
-    html += '<div class="rp-sec-ttl" style="margin-top:16px">共修同行</div><div class="rp-members">';
-    html += rows.map(function(x, i){
-      var idx = S.members.indexOf(x.m);
-      return '<div class="rp-mem">' +
-        '<span class="av" style="background:' + accentOf(x.m, idx) + '">' + esc(firstChar(x.m.name)) + '</span>' +
-        '<span><span class="nm">' + esc(x.m.name) + (i === 0 ? ' · 本周最多' : '') + '</span>' +
-        '<span class="dt">合计 ' + fmt(x.t) + ' 遍</span></span>' +
-        '<span class="num">' + fmt(x.t) + '<i> 遍</i></span>' +
-      '</div>';
-    }).join('');
-    html += '</div>';
-
-    // 小结
-    html += '<div class="rp-sec-ttl" style="margin-top:16px">小结</div>';
-    var tip = '';
-    if(agg.activeDays >= 6) tip = '这一周几乎天天不断，' + m.name + '，很稳。';
-    else if(agg.activeDays >= 4) tip = '这一周念了 ' + agg.activeDays + ' 天，中间断了几天，下周试试每天都留一点时间。';
-    else if(agg.activeDays >= 1) tip = '这一周念了 ' + agg.activeDays + ' 天。不用求多，先把每天的一串续起来。';
-    var mainP = primaryOf(m.id);
-    var pc = list.filter(function(x){ return mainP && String(x.sid) === String(mainP.id); })[0];
-    var note = '';
-    if(pc && mainP){
-      var perDay = memberPrimaryTarget(m.id) || 1;
-      var goal = perDay * agg.activeDays;
-      if(pc.total >= goal) note = mainP.name + '共 ' + fmt(pc.total) + ' 遍，按每日 ' + fmt(perDay) + ' 遍的节奏，完全达标。';
-      else note = mainP.name + '共 ' + fmt(pc.total) + ' 遍，距 ' + agg.activeDays + ' 天 × ' + fmt(perDay) + ' 遍还差 ' + fmt(Math.max(0, goal - pc.total)) + ' 遍。';
-    } else if(mainP){
-      note = '这一周' + mainP.name + '还没有记录，其他功课记得不错。';
-    }
-    html += '<div class="rp-note">' + esc(tip) + (note ? '<br>' + esc(note) : '') + '</div>';
-
-    html += '<div style="margin-top:14px;text-align:center">' +
-      '<button class="chip" id="copyReport">复制周报文字</button></div>';
-  }
-
-  $('reportBody').innerHTML = html;
-
-  var prev = $('wkPrev'), next = $('wkNext');
-  if(prev) prev.addEventListener('click', function(){ S.reportOffset -= 1; renderReportBody(); });
-  if(next) next.addEventListener('click', function(){ if(S.reportOffset < 0){ S.reportOffset += 1; renderReportBody(); } });
-  var cp = $('copyReport');
-  if(cp) cp.addEventListener('click', function(){ copyReportText(m, ws, we, agg); });
-}
-
-function copyReportText(m, ws, we, agg){
-  var lines = [];
-  lines.push('【共修工作台 · 周报】' + ws + ' 至 ' + we);
-  lines.push(m.name + '　本周合计 ' + fmt(agg.total) + ' 遍，念了 ' + agg.list.length + ' 种经咒，出勤 ' + agg.activeDays + '/7 天。');
-  agg.list.forEach(function(x){ lines.push('· ' + sutraName(x.sid) + ' ' + fmt(x.total) + ' 遍（' + x.days + ' 天）'); });
-  var rest = S.members.filter(function(x){ return String(x.id) !== String(m.id); });
-  if(rest.length){
-    lines.push('共修同行：' + rest.map(function(x){ return x.name + ' ' + fmt(weekTotalOf(x.id, ws)) + ' 遍'; }).join('，'));
-  }
-  lines.push('愿以此功德　普及于一切');
-  var text = lines.join('\n');
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast('周报已复制，可以直接发给同修'); })
-      .catch(function(){ toast('复制失败，请长按选择文字'); });
-  } else { toast('复制失败，请长按选择文字'); }
-}
-
-/* ================== 设置 ================== */
 function openSettings(){
-  var m = currentMember();
-  if(!m) return;
-  var idx = S.members.indexOf(m);
-  var target = Math.max(1, num(m.target) || 108);
-  var pMy = primarySutra();
-  var pMyName = pMy ? pMy.name : '主项';
-
-  var memberRows = S.members.map(function(x){
-    return '<div class="admin-row"><input type="text" value="' + esc(x.name) + '" data-rename="' + x.id + '" maxlength="12">' +
-      '<button class="del" data-del="' + x.id + '">移除</button></div>';
+  var s = currentSutra();
+  var target = Math.max(1, Number(s.target) || 108);
+  var sutraRows = S.sutras.map(function(x){
+    return '<div class="row"><input type="text" maxlength="20" value="' + esc(x.name) + '" data-rename="' + esc(x.id) + '" aria-label="经咒名称">' +
+      (S.sutras.length > 1 ? '<button class="del" data-delsutra="' + esc(x.id) + '">删除</button>' : '') + '</div>';
   }).join('');
 
-  openSheet(
-    '<div class="sheet-head"><h3>管理与设置</h3><button id="closeSheet">完成</button></div>' +
+  $('sheetRoot').innerHTML =
+    '<div class="mask" id="sheetMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="设置">' +
+      '<div class="sheet-head"><h3>设置</h3><button id="closeSheet">完成</button></div>' +
 
-    '<div class="sec"><div class="ttl">' + esc(pMyName) + ' · 每日目标</div>' +
-      '<div class="inline"><input type="number" id="setTarget" value="' + target + '" min="1" max="99999" inputmode="numeric">' +
-      '<button id="saveTarget">保存</button></div>' +
-      '<div class="chips" id="setChips">' +
-        [21,108,216,1080].map(function(t){
+      '<div class="sec"><div class="ttl">' + esc(s.name) + ' · 每日目标</div>' +
+        '<div class="inline"><input type="number" id="setTarget" value="' + target + '" min="1" max="99999" inputmode="numeric"><button id="saveTarget">保存</button></div>' +
+        '<div class="chips" id="setChips">' + [21,108,216,1080].map(function(t){
           return '<button class="chip' + (t === target ? ' on' : '') + '" data-t="' + t + '">' + t + '</button>';
-        }).join('') +
+        }).join('') + '</div>' +
       '</div>' +
-    '</div>' +
 
-    '<div class="sec"><div class="ttl">我的主项（主要功课）</div>' +
-      '<div class="inline"><select id="setPrimary">' +
-        S.sutras.map(function(s){
-          return '<option value="' + s.id + '"' + (s.is_primary ? ' selected' : '') + '>' + esc(s.name) + '</option>';
-        }).join('') +
-      '</select></div>' +
-      '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-        '主页大圈、顶部进度、今日圆满都按主项算。换主项只改显示，已记的遍数一笔不动，别人的功课也不受影响。</div>' +
-    '</div>' +
-
-    '<div class="sec"><div class="ttl">今日记录（分笔，可删）</div>' +
-      '<div class="inline"><select id="setSutra">' +
-        S.sutras.map(function(s){
-          return '<option value="' + s.id + '"' + (String(s.id) === String(S.sutraId) ? ' selected' : '') + '>' + esc(s.name) + '</option>';
-        }).join('') +
-      '</select><span id="setTodayTotal" style="font-size:13px;color:#8d7d66;padding:0 4px">今日 0 遍</span></div>' +
-      '<div class="batches" id="setBatchList" style="justify-content:flex-start;padding-top:12px"></div>' +
-      '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-        '计数是累加的，一笔一笔往上记。点某一笔右侧的 × 可以只删掉那一笔。</div>' +
-    '</div>' +
-
-    '<div class="sec"><div class="ttl">回向提醒</div>' +
-      '<div class="rem-row"><div><div class="rl">念完提醒回向</div><div class="rh">今天有记录但还没回向时，主页显示回向条</div></div>' +
-        '<button class="switch' + (dzRemindOn() ? ' on' : '') + '" id="dzSw" aria-label="回向提醒开关"></button>' +
+      '<div class="sec"><div class="ttl">经咒管理</div>' +
+        '<div id="sutraRows">' + sutraRows + '</div>' +
+        '<div class="inline" style="margin-top:12px"><input type="text" id="newSutraName" maxlength="20" placeholder="添加新的经咒名称" autocomplete="off"><button id="addSutra">添加</button></div>' +
+        '<div class="note" style="margin-top:10px">改名只改显示名称。删除经咒会同时删掉该经咒在本机的全部记录，删前建议先导出备份。</div>' +
       '</div>' +
-      '<div style="margin-top:12px"><button class="chip" id="dzNowBtn">现在回向一次</button></div>' +
-    '</div>' +
 
-    '<div class="sec"><div class="ttl">木鱼音效</div>' +
-      '<div class="rem-row"><div><div class="rl">轻点时出声</div><div class="rh">每记一下敲一声木鱼，安静场合可关掉</div></div>' +
-        '<button class="switch' + (WOOD.on ? ' on' : '') + '" id="woodSw" aria-label="木鱼音效开关"></button>' +
+      '<div class="sec"><div class="ttl">数据与备份</div>' +
+        '<div class="btn-row"><button class="primary" id="sExportJSON">导出 JSON 备份</button>' +
+        '<button id="sExportCSV">导出 CSV 表格</button><button id="sImport">导入备份</button></div>' +
+        '<div class="note" style="margin-top:10px">所有记录只保存在这台设备的浏览器里，不会上传云端。换设备、清除浏览器数据或恢复出厂设置前，请先导出备份文件；导入备份会覆盖当前本机数据。</div>' +
       '</div>' +
-      '<div style="margin-top:12px"><button class="chip" id="testWood">试听一声</button></div>' +
-    '</div>' +
 
-    '<div class="sec"><div class="ttl">每日提醒（本机）</div>' +
-      '<div class="rem-row"><div><div class="rl">早上提醒</div><div class="rh">提醒今天的目标</div></div>' +
-        '<div style="display:flex;align-items:center;gap:10px">' +
-          '<input type="time" class="time-input" id="remAm" value="' + esc(REM.am) + '">' +
-          '<button class="switch' + (REM.amOn ? ' on' : '') + '" id="remAmSw" aria-label="早上提醒开关"></button>' +
-        '</div></div>' +
-      '<div class="rem-row"><div><div class="rl">晚上提醒</div><div class="rh">提醒今天还差多少遍</div></div>' +
-        '<div style="display:flex;align-items:center;gap:10px">' +
-          '<input type="time" class="time-input" id="remPm" value="' + esc(REM.pm) + '">' +
-          '<button class="switch' + (REM.pmOn ? ' on' : '') + '" id="remPmSw" aria-label="晚上提醒开关"></button>' +
-        '</div></div>' +
-      '<div class="perm-note' + (notifyState() === 'denied' ? ' warn' : '') + '" id="permNote">' +
-        (notifyState() === 'denied'
-          ? '浏览器通知已被拒绝。可在浏览器设置里允许本页通知；即使拒绝，页面内横幅仍会提醒你。'
-          : '提醒需要本页在后台保持打开；手机建议把工作台「添加到主屏幕」，锁屏时也能收到。') +
+      '<div class="sec"><div class="ttl">安装与关于</div>' +
+        '<div class="btn-row"><button id="sInstall" class="' + (isStandalone() ? 'hidden' : '') + '">安装到主屏幕</button></div>' +
+        '<div class="note" style="margin-top:10px">当前版本 <b>' + esc(APP_VER) + '</b>。用 Safari 请点「分享 → 添加到主屏幕」，用 Chrome 可点菜单里的「安装应用」。安装后可以离线使用，记录仍只在本机。</div>' +
       '</div>' +
-      '<div style="margin-top:12px"><button class="chip" id="testRemind">发送一条测试提醒</button></div>' +
-    '</div>' +
-
-    '<div class="sec"><div class="ttl">蓝牙翻页器计数</div>' +
-      '<div class="rem-row"><div><div class="rl">音量键也计数</div><div class="rh">电脑上按音量键可计数，但会弹系统音量条；默认关闭，用翻页键即可</div></div>' +
-        '<button class="switch' + (localStorage.getItem('zhunti.vkcount') === '1' ? ' on' : '') + '" id="vkSw" aria-label="音量键计数开关"></button>' +
-      '</div>' +
-      '<div style="font-size:11.5px;color:#8d7f6b;line-height:2">' +
-        '翻页器切到<b>「按键 / 按钮模式」</b>后（多数是长按某个键切换，指示灯会变），' +
-        '以下按键都能让计数 ＋1：<b>空格 / 回车 / → / ↓ / PageDown / F / J / 播放键</b>；' +
-        '← / ↑ / PageUp / K 是 −1。建议用翻页器的<b>翻页键（→ / PageDown）</b>计数，不会弹出音量条。<br>' +
-        '若按一下变成<b>调音量</b>，说明翻页器在「媒体模式」——音量键会被手机系统拦截，网页收不到，' +
-        '请先把它切回按键模式。读经阅读器打开时，按键用于翻页，不会误计数。</div>' +
-    '</div>' +
-
-    '<div class="sec"><div class="ttl">共修成员</div>' + memberRows +
-      '<div class="inline" style="margin-top:12px">' +
-        '<input type="text" id="newName" placeholder="新增成员名字" maxlength="12" autocomplete="off">' +
-        '<button id="addMember">添加</button>' +
-      '</div>' +
-      '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-        '「移除」会一并删除该成员的历史记录，无法恢复；只想改名直接改上方输入框即可。</div>' +
-    '</div>' +
-
-    '<div class="sec" style="margin-bottom:4px"><div class="ttl">其他</div>' +
-      '<button class="chip" id="copyLink" style="margin-right:8px">复制工作台链接</button>' +
-      '<button class="chip" id="switchMe" style="margin-right:8px">切换身份</button>' +
-      '<button class="chip" id="reloadApp">刷新页面</button>' +
-      '<div style="font-size:11px;color:#b0a390;line-height:1.9;margin-top:10px">' +
-        '当前版本 <b id="appVer">' + esc(APP_VER) + '</b>。若界面显示不对劲（刚更新过还是旧样子），点「刷新页面」即可载入最新版；' +
-        '工作台也会自动检查新版本并提示。</div>' +
-    '</div>'
-  );
+    '</div></div>';
 
   $('closeSheet').addEventListener('click', closeSheet);
+  $('sheetMask').addEventListener('click', function(e){ if(e.target === $('sheetMask')) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
 
   Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(c){
     c.addEventListener('click', function(){
@@ -2897,392 +599,141 @@ function openSettings(){
       c.classList.add('on');
     });
   });
-
-  function renderSetBatches(){
-    var sid = $('setSutra').value;
-    var list = batchesOf(m.id, sid);
-    var total = 0;
-    list.forEach(function(b){ total += num(b.count); });
-    $('setTodayTotal').textContent = '今日共 ' + fmt(total) + ' 遍';
-    $('setBatchList').innerHTML = list.length
-      ? list.map(function(b){
-          return '<span class="batch' + (b.pending ? ' un' : '') + '"><b>' + fmt(b.count) + '</b> 遍' +
-            '<button class="x" data-sheetdel="' + esc(b.id) + '">×</button></span>';
-        }).join('')
-      : '<span style="font-size:12px;color:#c0b4a0">今天这个经咒还没有记录</span>';
-    Array.prototype.forEach.call($('setBatchList').querySelectorAll('[data-sheetdel]'), function(btn){
-      btn.addEventListener('click', function(){
-        delBatch(btn.getAttribute('data-sheetdel'));
-        renderSetBatches();
-      });
-    });
-  }
-
-  $('setSutra').addEventListener('change', function(){ renderSetBatches(); });
-  renderSetBatches();
-
-  if($('setPrimary')) $('setPrimary').addEventListener('change', function(){
-    setPrimarySutra(m.id, this.value);
-  });
-
   $('saveTarget').addEventListener('click', function(){
-    var t = Math.max(1, num($('setTarget').value) || 108);
-    db().from('zhunti_members').update({ target: t }).eq('id', m.id).select().then(function(r){
-      if(r.error || !r.data || !r.data.length){ toast('保存失败，请重试'); return; }
-      S.members[idx].target = t;
-      closeSheet(); render(); toast('目标已更新为 ' + t + ' 遍');
-    }).catch(function(){ toast('保存失败，请检查网络'); });
-  });
-
-  $('addMember').addEventListener('click', function(){
-    var name = ($('newName').value || '').trim();
-    if(!name){ toast('请输入名字'); return; }
-    db().from('zhunti_members').insert({
-      name: name, target: target, accent: ACCENTS[S.members.length % ACCENTS.length], sort_order: S.members.length
-    }).select().then(function(r){
-      if(r.error) throw r.error;
-      return fetchMembers();
-    }).then(function(list){
-      S.members = list; closeSheet(); render(); toast('已添加 ' + name);
-    }).catch(function(err){
-      toast((err && err.code === '23505') ? '这个名字已经存在了' : '添加失败，请重试');
-    });
+    var t = Math.floor(Number($('setTarget').value));
+    if(!Number.isSafeInteger(t) || t < 1){ toast('目标需要是大于 0 的整数'); return; }
+    S.sutras = S.sutras.map(function(x){ return x.id === s.id ? Object.assign({}, x, { target: t }) : x; });
+    saveState(); render(); closeSheet(); toast('目标已更新为 ' + t + ' 遍');
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-rename]'), function(inp){
     inp.addEventListener('change', function(){
       var id = inp.getAttribute('data-rename');
       var name = (inp.value || '').trim();
-      if(!name){ toast('名字不能为空'); return; }
-      db().from('zhunti_members').update({ name: name }).eq('id', id).select().then(function(r){
-        if(r.error) throw r.error;
-        S.members.forEach(function(x){ if(String(x.id) === String(id)) x.name = name; });
-        render(); toast('已改名');
-      }).catch(function(){ toast('改名失败，可能重名'); });
+      if(!name){ toast('经咒名称不能为空'); inp.value = ''; return; }
+      if(S.sutras.some(function(x){ return x.id !== id && x.name === name; })){ toast('已经有同名经咒'); inp.value = ''; return; }
+      S.sutras = S.sutras.map(function(x){ return x.id === id ? Object.assign({}, x, { name: name }) : x; });
+      saveState(); render(); toast('已改名');
     });
   });
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function(btn){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-delsutra]'), function(btn){
     btn.addEventListener('click', function(){
-      var id = btn.getAttribute('data-del');
-      if(S.members.length <= 1){ toast('至少保留一位共修成员'); return; }
-      var who = (S.members.filter(function(x){ return String(x.id) === String(id); })[0] || {}).name || '';
-      if(!confirm('移除「' + who + '」？TA 的历史记录会一并删除，无法恢复。')) return;
-      db().from('zhunti_members').delete().eq('id', id).select().then(function(r){
-        if(r.error) throw r.error;
-        return fetchMembers();
-      }).then(function(list){
-        S.members = list;
-        if(String(S.meId) === String(id)) S.meId = list.length ? list[0].id : null;
-        if(S.meId){ try { localStorage.setItem(LS_ME, String(S.meId)); } catch(e){} }
-        closeSheet(); render(); toast('已移除');
-      }).catch(function(){ toast('移除失败，请重试'); });
-    });
-  });
-
-  $('switchMe').addEventListener('click', function(){ closeSheet(); renderPicker(); });
-
-  $('copyLink').addEventListener('click', function(){
-    var url = location.origin + location.pathname + '?sharecode=Q3FMLLL4GL';
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(function(){ toast('链接已复制，发给同修即可'); }).catch(function(){ toast(url); });
-    } else { toast(url); }
-  });
-
-  function toggle(id, key){
-    $(id).addEventListener('click', function(){
-      REM[key] = !REM[key];
-      $(id).classList.toggle('on', REM[key]);
-      saveRem(); renderRemindStrip();
-      if(REM[key]) askNotify();
-    });
-  }
-  toggle('remAmSw', 'amOn');
-  toggle('remPmSw', 'pmOn');
-
-  $('remAm').addEventListener('change', function(){
-    var v = $('remAm').value;
-    if(/^\d{2}:\d{2}$/.test(v)){ REM.am = v; saveRem(); renderRemindStrip(); }
-  });
-  $('remPm').addEventListener('change', function(){
-    var v = $('remPm').value;
-    if(/^\d{2}:\d{2}$/.test(v)){ REM.pm = v; saveRem(); renderRemindStrip(); }
-  });
-
-  $('testRemind').addEventListener('click', function(){
-    if(notifyState() === 'default') askNotify();
-    var p = reminderPayload('pm');
-    if(p) fireReminder('测试提醒 · ' + p.title, p.body, true);
-    toast('测试提醒已发送');
-  });
-
-  $('dzSw').addEventListener('click', function(){
-    var on = dzRemindOn();
-    try { localStorage.setItem(LS_DZ_ON, on ? '0' : '1'); } catch(e){}
-    $('dzSw').classList.toggle('on', !on);
-    renderDz();
-    toast(!on ? '已关闭回向提醒' : '已开启：念完会提醒回向');
-  });
-  $('dzNowBtn').addEventListener('click', function(){ openDedication(); });
-
-  $('woodSw').addEventListener('click', function(){
-    setSoundPref(!WOOD.on);
-    $('woodSw').classList.toggle('on', WOOD.on);
-    toast(WOOD.on ? '已开启：轻点出木鱼声' : '已关闭音效');
-  });
-  $('testWood').addEventListener('click', function(){ knockWood(true); });
-
-  $('vkSw').addEventListener('click', function(){
-    var on = localStorage.getItem('zhunti.vkcount') === '1';
-    try { localStorage.setItem('zhunti.vkcount', on ? '0' : '1'); } catch(e){}
-    $('vkSw').classList.toggle('on', !on);
-    toast(!on ? '已开启：音量键也会计数' : '已关闭：音量键只调音量');
-  });
-
-  $('reloadApp').addEventListener('click', function(){ hardReload(); });
-}
-
-/* ================== 提醒 ================== */
-var LS_REM = 'zhunti.remind.v1';
-var REM = { am: '07:00', pm: '21:00', amOn: true, pmOn: true, lastAm: '', lastPm: '' };
-
-function loadRem(){
-  try {
-    var o = JSON.parse(localStorage.getItem(LS_REM) || 'null');
-    if(o && typeof o === 'object'){
-      if(/^\d{2}:\d{2}$/.test(o.am)) REM.am = o.am;
-      if(/^\d{2}:\d{2}$/.test(o.pm)) REM.pm = o.pm;
-      REM.amOn = o.amOn !== false;
-      REM.pmOn = o.pmOn !== false;
-      REM.lastAm = o.lastAm || '';
-      REM.lastPm = o.lastPm || '';
-    }
-  } catch(e){}
-}
-function saveRem(){ try { localStorage.setItem(LS_REM, JSON.stringify(REM)); } catch(e){} }
-function notifyState(){
-  if(!('Notification' in window)) return 'unsupported';
-  return Notification.permission;
-}
-function askNotify(){
-  if(!('Notification' in window)) return;
-  if(Notification.permission === 'default'){
-    Notification.requestPermission().then(function(){
-      var note = document.getElementById('permNote');
-      if(note && Notification.permission === 'denied'){
-        note.className = 'perm-note warn';
-        note.textContent = '浏览器通知已被拒绝。可在浏览器设置里允许本页通知；即使拒绝，页面内横幅仍会提醒你。';
+      var id = btn.getAttribute('data-delsutra');
+      if(S.sutras.length <= 1){ toast('至少保留一个经咒'); return; }
+      var x = S.sutras.filter(function(v){ return v.id === id; })[0];
+      if(!x) return;
+      var cnt = entriesOf(id).length;
+      if(!confirm('删除经咒「' + x.name + '」？它的 ' + cnt + ' 笔记录也会一并删除，无法恢复（除非已有导出备份）。')) return;
+      S.sutras = S.sutras.filter(function(v){ return v.id !== id; });
+      S.entries = S.entries.filter(function(e){ return e.sutraId !== id; });
+      var sel = null;
+      try { sel = localStorage.getItem(LS_SEL); } catch(e){}
+      if(!S.sutras.some(function(v){ return v.id === sel; })){
+        try { localStorage.setItem(LS_SEL, S.sutras[0].id); } catch(e){}
       }
-    }).catch(function(){});
+      saveState(); render(); openSettings(); toast('已删除经咒');
+    });
+  });
+  $('addSutra').addEventListener('click', function(){
+    var name = ($('newSutraName').value || '').trim();
+    if(!name){ toast('请输入经咒名称'); return; }
+    if(S.sutras.some(function(x){ return x.name === name; })){ toast('已经有同名经咒'); return; }
+    var id = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    S.sutras = S.sutras.concat([{ id: id, name: name, target: 108, isPrimary: false }]);
+    saveState();
+    try { localStorage.setItem(LS_SEL, id); } catch(e){}
+    render(); openSettings(); toast('已添加「' + name + '」');
+  });
+
+  $('sExportJSON').addEventListener('click', exportJSON);
+  $('sExportCSV').addEventListener('click', exportCSV);
+  $('sImport').addEventListener('click', pickImport);
+  $('sInstall').addEventListener('click', startInstall);
+}
+
+/* ---------- install ---------- */
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function startInstall(){
+  if(isStandalone()){ toast('已经在主屏幕运行'); return; }
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; updateInstallUI(); });
+    return;
   }
+  if(isIOS()){ alert('请用 Safari 打开本页，点底部「分享」按钮，再选「添加到主屏幕」。'); return; }
+  alert('在浏览器菜单里选择「安装应用」或「添加到主屏幕」即可。');
+}
+function updateInstallUI(){
+  $('installBtn').classList.toggle('hidden', isStandalone() || (!deferredPrompt && !isIOS()));
 }
 
-function fireReminder(title, body, force){
-  toast(body);
-  var opts = { body: body, tag: force ? 'zhunti-test' : 'zhunti-daily', silent: false };
-  if('serviceWorker' in navigator && navigator.serviceWorker.ready){
-    navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification(title, opts); })
-      .catch(function(){ nativeNotify(title, opts); });
-  } else { nativeNotify(title, opts); }
-}
-function nativeNotify(title, opts){
-  if(notifyState() !== 'granted') return;
-  try {
-    var n = new Notification(title, opts);
-    n.onclick = function(){ try { window.focus(); } catch(e){} n.close(); };
-    setTimeout(function(){ try { n.close(); } catch(e){} }, 20000);
-  } catch(e){}
-}
-
-function reminderPayload(kind){
-  var m = currentMember(), p = primarySutra();
-  if(!m || !p) return null;
-  var done = memberSutraDay(m.id, p.id, S.date);
-  var target = sutraTarget(p.id);           // 按每个人自己主项的目标
-  var left = Math.max(0, target - done);
-  var other = S.sutras.filter(function(s){ return !s.is_primary && memberSutraDay(m.id, s.id, S.date) > 0; }).length;
-  if(kind === 'am'){
-    return { title: '共修 · 早安', body: m.name + '，' + (target > 0 ? ('今日' + p.name + '目标 ' + fmt(target) + ' 遍。' + (done > 0 ? '已念 ' + fmt(done) + ' 遍。' : '起第一串吧。')) : ('今天也一起念' + p.name + '吧。')) };
-  }
-  return {
-    title: '共修 · 今日将尽',
-    body: target > 0
-      ? (left > 0
-          ? (m.name + '，' + p.name + '还差 ' + fmt(left) + ' 遍（已念 ' + fmt(done) + '/' + fmt(target) + '）。' + (other ? '另有 ' + other + ' 种功课已记。' : ''))
-          : (m.name + '，今日' + p.name + ' ' + fmt(done) + ' 遍已圆满，随喜。'))
-      : (m.name + '，今日已念 ' + fmt(done) + ' 遍。')
-  };
-}
-
-function checkReminders(){
-  var now = new Date();
-  var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
-  var today = todayStr(now);
-  var fired = false;
-  if(REM.amOn && hm === REM.am && REM.lastAm !== today){
-    REM.lastAm = today; fired = true;
-    var pa = reminderPayload('am'); if(pa) fireReminder(pa.title, pa.body);
-  }
-  if(REM.pmOn && hm === REM.pm && REM.lastPm !== today){
-    REM.lastPm = today; fired = true;
-    var pp = reminderPayload('pm'); if(pp) fireReminder(pp.title, pp.body);
-  }
-  if(fired) saveRem();
-}
-
-function renderRemindStrip(){
-  var strip = $('remindStrip');
-  if(!strip) return;
-  var parts = [];
-  if(REM.amOn) parts.push('早 ' + REM.am);
-  if(REM.pmOn) parts.push('晚 ' + REM.pm);
-  strip.classList.add('show');
-  $('remindDot').className = 'dot' + (parts.length ? '' : ' off');
-  $('remindStripText').textContent = parts.length
-    ? '本机提醒 · 每日 ' + parts.join(' / ') + (notifyState() === 'granted' ? '' : ' · 通知未授权')
-    : '本机提醒已关闭';
-}
-
-function bootReminders(){
-  loadRem(); renderRemindStrip();
-  setInterval(checkReminders, 20000);
-  setInterval(function(){ if(todayStr() !== S.date) location.reload(); }, 60000);
-  if(notifyState() === 'default'){
-    var once = function(){ askNotify(); document.removeEventListener('click', once); };
-    document.addEventListener('click', once);
-  }
-}
-
-/* ================== 事件 ================== */
-$('counterBtn').addEventListener('click', function(ev){ bump(1, ev); });
-$('undoBtn').addEventListener('click', function(){ undoLast(); });
-Array.prototype.forEach.call(document.querySelectorAll('.quick-row [data-add]'), function(b){
-  b.addEventListener('click', function(ev){ bump(Number(b.getAttribute('data-add')), ev); });
+/* ---------- events & boot ---------- */
+$('counterBtn').addEventListener('click', function(){ addBatch(1); });
+$('undoBtn').addEventListener('click', undoLast);
+Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function(b){
+  b.addEventListener('click', function(){ addBatch(Number(b.getAttribute('data-add'))); });
 });
-$('meChip').addEventListener('click', function(){ renderPicker(); });
-$('manageBtn').addEventListener('click', openSettings);
-$('remindStripBtn').addEventListener('click', openSettings);
-$('openReport').addEventListener('click', openReport);
-$('dzBtn').addEventListener('click', openDedication);
-// 用 mousedown 承接：blur 会先把输入框清空，必须赶在它之前把值取走
 $('manualSave').addEventListener('mousedown', function(e){ e.preventDefault(); });
 $('manualSave').addEventListener('click', commitManual);
-// 聚焦时全选，新输入不会拼接到上一次的数字后面
-$('manualInput').addEventListener('focus', function(){ try{ $('manualInput').select(); }catch(e){} });
+$('manualInput').addEventListener('focus', function(){ try { $('manualInput').select(); } catch(e){} });
 $('manualInput').addEventListener('keydown', function(e){
   if(e.key === 'Enter'){ e.preventDefault(); commitManual(); }
 });
-$('manualInput').addEventListener('blur', function(){
-  // 累加模式：提交后由 commitManual 自己清空；
-  // 这里只在失焦后延时清掉「没提交的残留」，且不打断正要发生的点击
-  setTimeout(function(){
-    var el = $('manualInput');
-    if(!el || el === document.activeElement) return;
-    if(el.value === '') return;
-    el.value = '';
-  }, 220);
+function commitManual(){
+  var el = $('manualInput');
+  var n = Math.floor(Number(el.value));
+  if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return; }
+  el.value = '';
+  addBatch(n);
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('footSettings').addEventListener('click', openSettings);
+$('footExport').addEventListener('click', exportJSON);
+$('footImport').addEventListener('click', pickImport);
+$('importFile').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){ importFromText(String(reader.result || '')); };
+  reader.onerror = function(){ toast('读取文件失败'); };
+  reader.readAsText(f);
+});
+$('installBtn').addEventListener('click', startInstall);
+
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallUI();
+});
+window.addEventListener('appinstalled', function(){
+  deferredPrompt = null;
+  updateInstallUI();
+  toast('已安装到主屏幕');
 });
 
-Array.prototype.forEach.call(document.querySelectorAll('#targetChips .chip'), function(c){
-  c.addEventListener('click', function(){
-    $('targetInput').value = c.getAttribute('data-t');
-    Array.prototype.forEach.call(document.querySelectorAll('#targetChips .chip'), function(x){ x.classList.remove('on'); });
-    c.classList.add('on');
-  });
-});
-$('createBtn').addEventListener('click', createMembers);
-
-// 蓝牙翻页器 / 键盘计数：主键 +1，副键 -1
-// 支持：空格 / Enter / → / ↓ / PageDown / F / 播放暂停 / 下一曲
-// 音量键计数默认关闭（会在桌面端弹出系统音量条，太吵），可在「管理与设置」里打开
-// 阅读器打开时按键归阅读器（翻页），不重复计数
-document.addEventListener('keydown', function(e){
-  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  if(document.querySelector('.mask')) return;
-  if($('readerRoot')) return;
-  var inMain = !$('main').classList.contains('hidden');
-  var vkOn = false;
-  try { vkOn = localStorage.getItem('zhunti.vkcount') === '1'; } catch(err){}
-  var plus = e.code === 'Space' || e.key === 'Enter' ||
-    e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' ||
-    e.key === 'MediaPlayPause' || e.key === 'MediaTrackNext' ||
-    e.code === 'KeyF' || e.code === 'KeyJ' ||
-    (vkOn && e.key === 'AudioVolumeUp'); // 桌面端：音量键仍会改音量，也能顺手计数（默认关闭）
-  var minus = e.key === 'Backspace' ||
-    e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' ||
-    e.key === 'MediaTrackPrevious' || e.code === 'KeyK' ||
-    (vkOn && e.key === 'AudioVolumeDown');
-  if(plus && inMain){ e.preventDefault(); bump(1, null); }
-  else if(minus && inMain){ e.preventDefault(); bump(-1, null); }
-});
-
-/* ================== 版本与刷新 ================== */
-var APP_VER = '20261127a';
-
-// 强制绕过缓存重新载入最新版（保留 sharecode 等参数）
-function hardReload(){
-  try {
-    var p = new URLSearchParams(location.search);
-    p.set('v', Date.now());
-    location.replace(location.pathname + '?' + p.toString());
-  } catch(e){ location.reload(true); }
-}
-
-// 向服务器取最新页面的 APP_VER 与本地比对；auto=true 为后台静默检查
-function checkUpdate(auto){
-  try { if(window.__zhuntiSW && window.__zhuntiSW.update) window.__zhuntiSW.update(); } catch(e){}
-  var url = location.pathname;
-  try {
-    var p = new URLSearchParams(location.search);
-    p.set('vc', Date.now());
-    url = url + '?' + p.toString();
-  } catch(e){ url = url + '?vc=' + Date.now(); }
-  fetch(url, { cache: 'no-store' })
-    .then(function(r){ return r.text(); })
-    .then(function(txt){
-      var m = txt.match(/APP_VER\s*=\s*'([^']+)'/);
-      if(!m || m[1] === APP_VER){
-        if(!auto) toast('已是最新版本（' + APP_VER + '）');
-        return;
-      }
-      try { if(sessionStorage.getItem('zhunti.update') === m[1]) return; } catch(e){}
-      showUpdateBanner(m[1]);
-      if(!auto) toast('发现新版本 ' + m[1]);
-    })
-    .catch(function(){ if(!auto) toast('检查更新失败，请稍后再试'); });
-}
-
-function showUpdateBanner(ver){
-  try { sessionStorage.setItem('zhunti.update', ver); } catch(e){}
-  var b = document.createElement('div');
-  b.id = 'updateBar';
-  b.innerHTML = '<span>发现新版本 ' + esc(ver) + '</span><button id="updGo">立即更新</button>';
-  document.body.appendChild(b);
-  $('updGo').addEventListener('click', function(){
-    try { sessionStorage.removeItem('zhunti.update'); } catch(e){}
-    hardReload();
-  });
-}
-
-boot();
-
-// 打开后静默检查一次新版本，之后每 30 分钟查一次
-setTimeout(function(){ checkUpdate(true); }, 4000);
-setInterval(function(){ checkUpdate(true); }, 30 * 60 * 1000);
-})();
-</script>
-<script>
-/* PWA：manifest 与图标为静态文件（Chrome 手机端不支持 data: URI manifest，blob 也不能注册 SW）。
-   注意：托管代理要求所有请求都带 sharecode，否则 403，所以每个资源 URL 都带上。 */
-(function(){
-  var SC = '?sharecode=Q3FMLLL4GL';
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
+function registerSW(){
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
     try {
-      navigator.serviceWorker.register('./sw.js' + SC, { scope: './' })
-        .then(function(reg){ window.__zhuntiSW = reg; })
-        .catch(function(){ /* 不支持时退回原生 Notification */ });
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
     } catch(e){}
   }
+}
+
+S = loadState();
+render();
+updateInstallUI();
+registerSW();
+
+// keep date fresh if app stays open across midnight
+setInterval(function(){
+  if($('dateText').textContent !== (new Date().getMonth() + 1) + '月' + new Date().getDate() + '日 ' + ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date().getDay()]) render();
+}, 60000);
+
+// expose for verification only
+window.__cundhi = { get state(){ return S; }, render: render };
 })();
 </script>
 </body>

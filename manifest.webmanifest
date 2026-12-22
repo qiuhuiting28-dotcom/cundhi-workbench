@@ -1,44 +1,21 @@
 {
-  "name": "共修工作台",
-  "short_name": "共修工作台",
-  "description": "每日统计准提咒与各类经咒念诵遍数，读经计数一目了然",
-  "start_url": "./?sharecode=Q3FMLLL4GL",
+  "name": "念诵记录",
+  "short_name": "念诵记录",
+  "description": "个人念诵记录，数据只保存在本机，可随时导出备份",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#f7f2e8",
   "theme_color": "#f7f2e8",
   "orientation": "portrait",
   "lang": "zh-CN",
   "icons": [
-    {
-      "src": "./icon-192.png?sharecode=Q3FMLLL4GL",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png?sharecode=Q3FMLLL4GL",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-maskable-192.png?sharecode=Q3FMLLL4GL",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-maskable-512.png?sharecode=Q3FMLLL4GL",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg?sharecode=Q3FMLLL4GL",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
