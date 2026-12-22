@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>念诵记录</title>
-<meta name="theme-color" content="#f7f2e8">
+<meta name="theme-color" content="#f3ede1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="念诵记录">
@@ -13,119 +13,137 @@
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <style>
   :root{
-    --paper:#f7f2e8;
-    --card:#fffdf7;
-    --ink:#2b2219;
-    --ink-2:#4a3f33;
-    --muted:#95897a;
-    --line:#e8dfcd;
-    --accent:#b0522c;
-    --accent-2:#a84a26;
-    --accent-soft:#f0d9c8;
-    --gold:#c19341;
-    --green:#5b7c62;
-    --shadow-sm:0 1px 2px rgba(58,45,30,.05);
-    --shadow:0 1px 2px rgba(58,45,30,.04), 0 12px 30px -18px rgba(58,45,30,.28);
-    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+    --paper:#f3ede1;
+    --card:#fffdf8;
+    --ink:#2a2118;
+    --ink-2:#4b3f31;
+    --muted:#948876;
+    --line:#e7dcc8;
+    --line-2:#f0e7d7;
+    --accent:#a94a28;
+    --accent-2:#8d3a1c;
+    --accent-soft:#f4e3d6;
+    --gold:#b98e47;
+    --gold-soft:#efe1c4;
+    --green:#5c7a5e;
+    --shadow-sm:0 1px 2px rgba(60,45,25,.05);
+    --shadow:0 2px 4px rgba(60,45,25,.04), 0 20px 40px -26px rgba(60,45,25,.45);
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
     --sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    --r:22px;
+    --r:20px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{background:#f3ede1}
   body{
     font-family:var(--sans);color:var(--ink);
     background:
-      radial-gradient(1100px 520px at 12% -8%, #fdf8ee 0%, rgba(253,248,238,0) 60%),
-      radial-gradient(900px 480px at 92% 4%, #f5e9d6 0%, rgba(245,233,214,0) 55%),
-      var(--paper);
+      radial-gradient(760px 460px at 88% -8%, rgba(191,146,74,.18), rgba(191,146,74,0) 62%),
+      radial-gradient(680px 440px at 4% -4%, rgba(255,253,247,.95), rgba(255,253,247,0) 60%),
+      linear-gradient(180deg,#f6f0e5 0%,#f2ebde 55%,#efe7d8 100%);
+    background-attachment:fixed;
     min-height:100vh;-webkit-font-smoothing:antialiased;
-    padding:0 18px calc(40px + env(safe-area-inset-bottom));
+    padding:0 16px calc(44px + env(safe-area-inset-bottom));
   }
-  main{max-width:640px;margin:0 auto}
+  main{max-width:600px;margin:0 auto}
   .hidden{display:none !important}
   button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
   input,textarea,select{font-family:inherit}
+  ::selection{background:rgba(169,74,40,.18)}
 
   /* top */
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 2px 0}
-  .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:19px;letter-spacing:.14em;color:var(--ink)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 2px 0}
+  .brand{display:flex;align-items:center;gap:10px}
   .brand .seal{
-    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
-    background:linear-gradient(160deg,#c96a3e,#9d431f);color:#fff8ec;font-size:13px;letter-spacing:0;
-    box-shadow:0 4px 10px -4px rgba(157,67,31,.6);
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+    font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:0;
+    background:linear-gradient(155deg,#c2643a 0%,#9c3f1d 70%,#8a3417 100%);color:#fff8ec;
+    box-shadow:0 6px 14px -6px rgba(140,55,24,.6), inset 0 1px 0 rgba(255,255,255,.25);
   }
+  .brand-txt{display:flex;flex-direction:column;gap:2px;line-height:1.15}
+  .brand-txt b{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.14em;color:var(--ink)}
+  .brand-txt small{font-size:10px;letter-spacing:.14em;color:#a3937e}
   .top-actions{display:flex;align-items:center;gap:8px}
   .pill-btn{
-    display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
-    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);
-    font-size:13px;color:var(--ink-2);transition:transform .15s ease;
+    display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+    background:rgba(255,253,248,.85);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    font-size:12.5px;color:var(--ink-2);letter-spacing:.04em;transition:transform .15s ease, background .2s ease;
   }
   .pill-btn:active{transform:scale(.97)}
-  .pill-btn.primary{background:linear-gradient(160deg,#c96a3e,#a84a26);border-color:#a84a26;color:#fff8ec}
+  .pill-btn.primary{background:linear-gradient(160deg,#c2643a,#9c3f1d);border-color:#9c3f1d;color:#fff8ec}
 
-  .dateline{display:flex;align-items:baseline;gap:10px;padding:16px 2px 4px;color:var(--muted);font-size:12.5px;letter-spacing:.06em}
-  .dateline b{color:var(--ink-2);font-weight:600;font-size:13px;letter-spacing:.1em}
-  .dateline .r{margin-left:auto;color:#a99372}
+  .dateline{display:flex;align-items:baseline;gap:10px;padding:18px 3px 2px;color:var(--muted);font-size:12px;letter-spacing:.08em}
+  .dateline b{color:var(--ink-2);font-weight:500;font-size:12.5px;letter-spacing:.12em}
+  .dateline .r{margin-left:auto;color:#a08c6c;font-variant-numeric:tabular-nums}
 
   /* sutra chips */
-  .sutra-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
+  .sutra-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
   .sutra-bar::-webkit-scrollbar{display:none}
   .s-chip{
     display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;white-space:nowrap;
-    background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--ink-2);
-    box-shadow:var(--shadow-sm);transition:all .16s ease;flex:0 0 auto;
+    background:rgba(255,253,248,.86);border:1px solid var(--line);font-size:13px;color:var(--ink-2);
+    box-shadow:var(--shadow-sm);transition:all .18s ease;flex:0 0 auto;letter-spacing:.03em;
   }
   .s-chip:active{transform:scale(.96)}
-  .s-chip .n{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--muted)}
-  .s-chip.on{background:linear-gradient(160deg,#c96a3e,#a84a26);border-color:#a84a26;color:#fff8ec;box-shadow:0 8px 18px -12px rgba(157,67,31,.9)}
-  .s-chip.on .n{color:#f6ddcb}
+  .s-chip .n{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);padding-left:2px}
+  .s-chip.on{background:linear-gradient(155deg,#b55430 0%,#9c3f1d 75%,#8a3417 100%);border-color:#8f3818;color:#fff8ec;
+    box-shadow:0 10px 20px -14px rgba(140,55,24,.95), inset 0 1px 0 rgba(255,255,255,.22)}
+  .s-chip.on .n{color:#f4d9c6}
   .s-chip.add{color:var(--muted);border-style:dashed;box-shadow:none;background:transparent}
+  .s-chip .chip-read{
+    display:inline-flex;align-items:center;margin-left:3px;padding:2px 8px;border-radius:99px;
+    font-size:10.5px;letter-spacing:.1em;line-height:1.55;
+    background:rgba(185,142,71,.14);border:1px solid rgba(185,142,71,.32);color:#8f6a2a;
+  }
+  .s-chip.on .chip-read{background:rgba(255,248,236,.16);border-color:rgba(255,248,236,.42);color:#ffeedd}
 
   /* counter */
-  .counter-wrap{display:grid;place-items:center;padding:14px 0 4px}
+  .counter-wrap{display:grid;place-items:center;padding:20px 0 6px}
   .counter{
-    position:relative;width:min(72vw,286px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;
-    background:radial-gradient(circle at 50% 32%, #fffdf6 0%, #fbf4e6 62%, #f4ead8 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 3px rgba(90,70,45,.05),0 26px 50px -28px rgba(90,70,45,.45);
+    position:relative;width:min(70vw,280px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(circle at 50% 28%, #fffef9 0%, #fbf5e8 58%, #f2e7d2 100%);
+    box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(90,70,45,.06), 0 34px 60px -36px rgba(90,65,36,.6);
     transition:transform .12s cubic-bezier(.3,1.4,.5,1);
   }
+  .counter::before{content:'';position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(185,142,71,.32);pointer-events:none;z-index:2}
+  .counter::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 120%, rgba(169,74,40,.09), transparent 55%);pointer-events:none}
   .counter:active{transform:scale(.975)}
   .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-  .ring-track{fill:none;stroke:#ece2cf;stroke-width:9}
-  .ring-progress{fill:none;stroke:url(#grad);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
-  .counter-inner{position:relative;display:grid;place-items:center;text-align:center;padding-bottom:4px}
-  .count-num{font-variant-numeric:tabular-nums;font-size:clamp(50px,14vw,64px);line-height:1;font-weight:600;letter-spacing:-.02em}
+  .ring-track{fill:none;stroke:#ece1cb;stroke-width:7}
+  .ring-progress{fill:none;stroke:url(#grad);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
+  .counter-inner{position:relative;z-index:3;display:grid;place-items:center;text-align:center;padding-bottom:4px}
+  .count-num{font-family:var(--serif);font-variant-numeric:tabular-nums;font-size:clamp(52px,14vw,66px);line-height:1;font-weight:700;letter-spacing:.01em;color:#2c2319}
   .count-num.pop{animation:pop .28s ease}
   @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
-  .count-unit{margin-top:7px;font-size:11.5px;letter-spacing:.2em;color:var(--muted);max-width:180px}
-  .target-line{margin-top:10px;font-size:12px;color:#9c8f7d;letter-spacing:.04em}
+  .count-unit{margin-top:8px;font-size:11px;letter-spacing:.22em;color:var(--muted);max-width:190px}
+  .target-line{margin-top:11px;font-size:11.5px;color:#9b8d79;letter-spacing:.06em}
   .target-line b{color:var(--accent);font-weight:600}
-  .tap-hint{margin-top:12px;font-size:10.5px;letter-spacing:.18em;color:#b9ab96}
+  .tap-hint{margin-top:12px;font-size:10px;letter-spacing:.2em;color:#bbad97}
   .counter.done .tap-hint{color:var(--green)}
 
   /* input */
   .input-card{
-    display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px;border-radius:18px;
-    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;gap:8px;margin-top:18px;padding:8px 8px 8px 14px;border-radius:18px;
+    background:rgba(255,253,248,.9);border:1px solid var(--line);box-shadow:var(--shadow-sm);
   }
-  .input-card .lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;padding-left:8px;white-space:nowrap}
+  .input-card .lbl{font-size:11px;color:var(--muted);letter-spacing:.1em;white-space:nowrap}
   .input-card input{
     flex:1;min-width:0;border:none;background:transparent;outline:none;text-align:right;
-    font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:6px 4px;
+    font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);padding:6px 4px;
   }
-  .input-card input::placeholder{font-weight:400;color:#c9bda9;font-size:14px}
-  .input-card .unit{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .input-card input::placeholder{font-weight:400;color:#cabda8;font-size:13px}
+  .input-card .unit{font-size:11.5px;color:var(--muted);letter-spacing:.06em}
   .input-card .ok{
-    padding:9px 16px;border-radius:12px;background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;
-    font-size:13px;letter-spacing:.08em;white-space:nowrap;box-shadow:0 8px 16px -12px rgba(160,74,37,.9);
+    padding:10px 18px;border-radius:12px;background:linear-gradient(155deg,#c2643a,#9c3f1d);color:#fff9f0;
+    font-size:13px;letter-spacing:.1em;white-space:nowrap;box-shadow:0 8px 16px -12px rgba(140,55,24,.9);
   }
   .input-card .ok:active{transform:scale(.97)}
 
   .quick-row{display:flex;gap:8px;justify-content:center;padding:12px 0 2px;flex-wrap:wrap}
   .quick-row button{
-    min-width:58px;padding:9px 14px;border-radius:13px;font-size:13.5px;font-weight:500;
-    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);color:var(--ink-2);
-    transition:transform .12s ease;
+    min-width:58px;padding:9px 14px;border-radius:13px;font-size:13px;font-weight:500;
+    background:rgba(255,253,248,.72);border:1px solid var(--line);box-shadow:var(--shadow-sm);color:var(--ink-2);
+    letter-spacing:.02em;transition:transform .12s ease, background .2s ease;
   }
   .quick-row button:active{transform:scale(.95)}
   .quick-row button.minus{color:var(--muted);min-width:50px}
@@ -136,188 +154,201 @@
   .batches:empty{display:none}
   .batch{
     display:flex;align-items:center;gap:5px;padding:4px 6px 4px 10px;border-radius:11px;
-    background:#fdf7ec;border:1px solid #f0e5d2;font-size:12px;color:#8d7d66;
+    background:#fcf7ec;border:1px solid #f0e5d2;font-size:12px;color:#8d7d66;
     font-variant-numeric:tabular-nums;letter-spacing:.02em;
   }
   .batch b{font-weight:600;color:var(--ink-2)}
   .batch .x{color:#c4b49c;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px}
   .batch .x:hover{color:#b9584a;background:#f6ece0}
   .batch.more{background:transparent;border-style:dashed;border-color:#e6dac4;color:#a4937a;padding:4px 10px;font-size:11.5px}
-  .tap-sum{font-size:11.5px;color:#a4937a;letter-spacing:.02em;padding:4px 8px;font-variant-numeric:tabular-nums}
+  .tap-sum{font-size:11.5px;color:#a4937a;letter-spacing:.04em;padding:4px 8px;font-variant-numeric:tabular-nums}
   .tap-sum b{font-weight:600;color:#8d7d66}
 
+  /* dz card */
+  .dz-card{
+    display:flex;align-items:center;gap:11px;margin-top:16px;padding:11px 12px 11px 13px;
+    border-radius:18px;border:1px solid #ecdcbf;background:linear-gradient(135deg,#fffbf3,#fbf4e6);
+    box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .dz-card.pending{background:linear-gradient(135deg,#fdf6e5,#faeacf);border-color:#e5c68f;box-shadow:0 16px 28px -24px rgba(150,102,38,.85)}
+  .dz-card.done{border-color:#e3d5bb;background:linear-gradient(135deg,#fffaf2,#f8f1e4)}
+  .dz-card.idle{border-color:#ebe0cc;background:rgba(255,252,246,.7)}
+  .dz-seal{
+    flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:14px;color:#8a6222;background:linear-gradient(160deg,#f7e8c8,#eed6a9);border:1px solid #e2c48f;
+  }
+  .dz-card.idle .dz-seal{background:#f2ece0;border-color:#e3d9c5;color:#a3927a}
+  .dz-txt{flex:1;min-width:0;font-size:12.5px;color:#88775e;line-height:1.65}
+  .dz-txt b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .dz-txt .sub{display:block;font-size:11px;color:#b0a08a;margin-top:2px}
+  .dz-btn{
+    flex:0 0 auto;padding:8px 16px;border-radius:999px;font-size:12px;letter-spacing:.1em;
+    color:#7d5a1e;background:#f7ebd3;border:1px solid #e6d2ac;transition:transform .12s ease;
+  }
+  .dz-btn:active{transform:scale(.96)}
+  .dz-card.pending .dz-btn{color:#fff9f0;background:linear-gradient(155deg,#c39a52,#a37b2c);border-color:#a37b2c}
+  .dz-card.idle .dz-btn{color:#a08f78;background:#f6f0e4;border-color:#eadfcb}
+
   /* stats */
-  .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 0 2px}
-  .stat{padding:14px 14px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
-  .stat .k{font-size:11.5px;color:#a3947f;letter-spacing:.1em}
-  .stat .v{margin-top:6px;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1;display:flex;align-items:baseline;gap:4px}
-  .stat .v .u{font-size:11px;color:var(--muted);font-weight:400}
-  .all-note{text-align:center;font-size:11px;color:#a3947f;letter-spacing:.04em;padding-top:10px;line-height:1.8}
+  .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:18px 0 2px}
+  .stat{position:relative;padding:15px 15px 13px;border-radius:18px;background:rgba(255,253,248,.9);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden}
+  .stat::before{content:'';position:absolute;left:15px;top:0;width:22px;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,#c79a52,#e0c187)}
+  .stat .k{font-size:11px;color:#a3947f;letter-spacing:.14em}
+  .stat .v{margin-top:7px;font-family:var(--serif);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1;display:flex;align-items:baseline;gap:5px}
+  .stat .v .u{font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:400}
+  .all-note{text-align:center;font-size:11px;color:#a3947f;letter-spacing:.05em;padding-top:12px;line-height:1.8}
   .all-note b{color:#7d6c56;font-weight:600;font-variant-numeric:tabular-nums}
   .all-note:empty{display:none}
 
   /* history */
-  .history-card{margin-top:18px;padding:16px 16px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
-  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
-  .sec-head h2{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--ink)}
-  .sec-head span{font-size:11px;color:#b3a68f;letter-spacing:.04em}
-  .h-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed #eee5d4;font-size:13px;color:var(--ink-2)}
+  .history-card{margin-top:20px;padding:17px 16px 8px;border-radius:20px;background:rgba(255,253,248,.9);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .sec-head h2{margin:0;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
+  .sec-head span{font-size:11px;color:#b3a68f;letter-spacing:.05em}
+  .h-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed #eee5d4;font-size:13px;color:var(--ink-2)}
   .h-row:last-child{border-bottom:none}
-  .h-row .d{color:var(--muted);letter-spacing:.04em}
+  .h-row .d{color:var(--muted);letter-spacing:.05em}
   .h-row .w{font-size:11px;color:#b3a68f}
   .h-row .v{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
   .h-empty{padding:14px 2px 16px;text-align:center;font-size:12.5px;color:#b3a68f;line-height:1.9}
 
   footer{padding:26px 2px 0;text-align:center}
-  .privacy{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:#fbf3e4;border:1px solid #efe2cb;font-size:11.5px;color:#9a8b74;letter-spacing:.03em}
-  .privacy .lock{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;background:#f0dcb4;color:#7d5a1e;font-size:10px}
+  .privacy{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:rgba(251,243,228,.8);border:1px solid #efe2cb;font-size:11px;color:#9a8b74;letter-spacing:.05em}
+  .privacy .lock{width:17px;height:17px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(160deg,#f4e3c0,#e8d0a3);color:#7d5a1e;font-size:10px}
   .foot-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-  .foot-actions button{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--ink-2)}
+  .foot-actions button{padding:9px 15px;border-radius:12px;background:rgba(255,253,248,.72);border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--ink-2)}
   .foot-actions button:active{transform:scale(.97)}
 
   /* sheet */
-  .mask{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,34,25,.36);backdrop-filter:blur(3px);animation:fade .2s ease}
+  .mask{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(38,29,20,.42);backdrop-filter:blur(4px);animation:fade .2s ease}
+  .mask.above{z-index:90}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .sheet{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px -12px rgba(43,34,25,.4);animation:up .26s cubic-bezier(.2,.9,.25,1)}
-  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#fbf7ee,#f5efe3);border-radius:26px 26px 0 0;padding:18px 20px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -16px 50px -18px rgba(38,29,20,.55);animation:up .28s cubic-bezier(.2,.9,.25,1)}
+  @keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-  .sheet-head h3{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.14em;font-weight:600}
-  .sheet-head button{font-size:13px;color:var(--accent);padding:6px 4px}
-  .sec{padding:16px 0;border-bottom:1px dashed var(--line)}
+  .sheet-head h3{margin:0;font-family:var(--serif);font-size:17px;letter-spacing:.16em;font-weight:600;color:var(--ink)}
+  .sheet-head button{font-size:13px;color:var(--accent);padding:6px 4px;letter-spacing:.06em}
+  .sec{padding:16px 0;border-bottom:1px dashed #e4d8c2}
   .sec:last-child{border-bottom:none}
-  .sec .ttl{font-size:12px;letter-spacing:.12em;color:#9a8b74;margin-bottom:10px}
+  .sec .ttl{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.16em;color:#9a8b74;margin-bottom:11px}
+  .sec .ttl::before{content:'';width:14px;height:1px;background:#c9a462}
   .inline{display:flex;align-items:center;gap:8px}
   .inline input[type=text],.inline input[type=number],.inline select{
-    flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;font-size:14px;color:var(--ink);outline:none;
+    flex:1;min-width:0;padding:11px 13px;border-radius:13px;border:1px solid #e3d6c0;background:#fffdf8;font-size:14px;color:var(--ink);outline:none;
   }
-  .inline input:focus{border-color:#d8b48f;box-shadow:0 0 0 3px rgba(176,82,44,.08)}
-  .inline button{padding:10px 16px;border-radius:12px;font-size:13px;white-space:nowrap}
-  .inline button:not(.ghost){background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0}
+  .inline input:focus,.inline select:focus{border-color:#d3ab84;box-shadow:0 0 0 3px rgba(169,74,40,.08)}
+  .inline button{padding:11px 17px;border-radius:13px;font-size:13px;white-space:nowrap}
+  .inline button:not(.ghost){background:linear-gradient(155deg,#c2643a,#9c3f1d);color:#fff9f0;letter-spacing:.06em}
   .inline button.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
   .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-  .chip{padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
-  .chip.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent);font-weight:600}
+  .chip{padding:8px 13px;border-radius:999px;background:#fffdf8;border:1px solid #e6dac6;font-size:12.5px;color:var(--ink-2);transition:all .15s ease}
+  .chip:active{transform:scale(.97)}
+  .chip.on{background:#fbf0e7;border-color:#e4c1a5;color:var(--accent);font-weight:600}
+  .chip[disabled]{opacity:.75}
   .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;font-size:14px;color:var(--ink);outline:none}
-  .row .del{padding:8px 10px;border-radius:10px;font-size:12px;color:#b9584a;background:#fbf1ec;border:1px solid #f0dcd2;white-space:nowrap}
-  .note{font-size:11.5px;color:#a3947f;line-height:1.95;letter-spacing:.02em}
+  .row input{flex:1;min-width:0;padding:11px 13px;border-radius:13px;border:1px solid #e3d6c0;background:#fffdf8;font-size:14px;color:var(--ink);outline:none}
+  .row .del{padding:9px 11px;border-radius:11px;font-size:12px;color:#b9584a;background:#fbf1ec;border:1px solid #f0dcd2;white-space:nowrap}
+  .note{font-size:11.5px;color:#a0917b;line-height:1.95;letter-spacing:.02em}
   .note b{color:#7d6c56;font-weight:600}
   .btn-row{display:flex;gap:8px;flex-wrap:wrap}
-  .btn-row button{padding:10px 14px;border-radius:12px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
-  .btn-row button.primary{background:linear-gradient(160deg,#c96a3e,#a04a25);border:none;color:#fff9f0}
+  .btn-row button{padding:11px 15px;border-radius:13px;font-size:13px;background:#fffdf8;border:1px solid var(--line);color:var(--ink-2)}
+  .btn-row button.primary{background:linear-gradient(155deg,#c2643a,#9c3f1d);border:none;color:#fff9f0;letter-spacing:.06em}
 
-  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,14px);background:rgba(43,34,25,.92);color:#fdf8ee;
-    font-size:12.5px;letter-spacing:.05em;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;
-    transition:all .3s ease;z-index:120;max-width:86vw;text-align:center}
-  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .field{display:block;margin-bottom:14px}
+  .field .lb{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+  .field input[type=text],.field textarea,.field select{
+    width:100%;padding:12px 13px;border-radius:13px;border:1px solid #e3d6c0;background:#fffdf8;
+    font-size:14px;color:var(--ink);outline:none;line-height:1.9;
+  }
+  .field textarea{min-height:130px;resize:vertical}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:#d3ab84;box-shadow:0 0 0 3px rgba(169,74,40,.08)}
+  .btn-primary{width:100%;padding:14px;border-radius:15px;background:linear-gradient(155deg,#c2643a,#9c3f1d);color:#fff9f0;font-size:14px;letter-spacing:.1em;margin-top:6px;box-shadow:0 14px 24px -16px rgba(140,55,24,.85)}
+  .btn-primary:active{transform:scale(.985)}
+  .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+  .rem-row .rl{font-size:13px;color:var(--ink-2)}
+  .rem-row .rh{font-size:11px;color:#b0a08a;margin-top:3px;line-height:1.7}
+  .switch{position:relative;width:44px;height:26px;border-radius:99px;background:#e5dac7;flex:0 0 auto;transition:background .22s ease}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fffdf8;box-shadow:0 1px 3px rgba(58,45,30,.3);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+  .switch.on{background:linear-gradient(155deg,#c2643a,#9c3f1d)}
+  .switch.on::after{transform:translateX(18px)}
+  .tpl-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #e7dcc9}
+  .tpl-row .tn{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tpl-row button{padding:6px 11px;border-radius:10px;font-size:12px;flex:0 0 auto;background:#fffdf8;border:1px solid var(--line);color:var(--ink-2)}
+  .tpl-row button.rm{color:#b9584a;background:#fbf1ec;border-color:#f0dcd2}
 
-  /* ---------- chip 读经 ---------- */
-  .s-chip .chip-read{
-    display:inline-flex;align-items:center;margin-left:2px;padding:2px 8px;border-radius:99px;
-    font-size:11px;letter-spacing:.08em;line-height:1.5;
-    background:#f6ecd9;border:1px solid #ecdcc4;color:#9a7a48;
-  }
-  .s-chip.on .chip-read{background:rgba(255,248,236,.18);border-color:rgba(255,248,236,.4);color:#fff3df}
-
-  /* ---------- 回向 ---------- */
-  .dz-card{
-    display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 12px 11px 13px;
-    border-radius:16px;border:1px solid var(--line);background:var(--card);
-    box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease;
-  }
-  .dz-card.pending{border-color:#e3c08a;background:linear-gradient(160deg,#fdf6e8,#fbf0dd);box-shadow:0 8px 20px -16px rgba(163,109,44,.85)}
-  .dz-card.done{border-color:#dfd3bd;background:#fbf8f1}
-  .dz-card.idle{border-color:#e8dfcd;background:#fbf8f1}
-  .dz-card.idle .dz-seal{background:#f1ece1;border-color:#e0d7c4;color:#a4937a}
-  .dz-seal{
-    flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-    font-size:13px;color:#8a6a2f;background:#f4e6c8;border:1px solid #e8d3aa;
-  }
-  .dz-card.pending .dz-seal{background:#f0dcb4;border-color:#ddc294;color:#7d5a1e}
-  .dz-txt{flex:1;min-width:0;font-size:12.5px;color:#8d7d66;line-height:1.6}
-  .dz-txt b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
-  .dz-txt .sub{display:block;font-size:11px;color:#b0a390;margin-top:2px}
-  .dz-btn{
-    flex:0 0 auto;padding:7px 15px;border-radius:11px;font-size:12.5px;letter-spacing:.06em;
-    color:#7d5a1e;background:#f7ebd3;border:1px solid #e6d2ac;transition:transform .12s ease;
-  }
-  .dz-btn:active{transform:scale(.96)}
-  .dz-card.pending .dz-btn{color:#fff9f0;background:linear-gradient(160deg,#c9a35e,#a9832f);border-color:#a9832f}
+  /* dz modal */
   .dz-verse{
-    font-size:13.5px;line-height:2.1;color:#6b5c46;text-align:center;
-    padding:14px 12px;border-radius:14px;background:#fbf6ea;border:1px solid #f0e5cf;
-    letter-spacing:.04em;margin-bottom:14px;
+    font-size:13.5px;line-height:2.15;color:#65563f;text-align:center;font-family:var(--serif);
+    padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,#fbf5e8,#f7eedd);border:1px solid #eddfc4;
+    letter-spacing:.06em;margin-bottom:14px;
   }
-  .dz-verse .v-first{color:#8a6a2f;font-size:12px;letter-spacing:.16em;display:block;margin-bottom:6px}
+  .dz-verse .v-first{color:#96702f;font-size:11px;letter-spacing:.24em;display:block;margin-bottom:7px}
   .dz-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
   .dz-chips button{padding:6px 12px;border-radius:999px;font-size:12px;color:#8d7d66;background:#fbf6ea;border:1px solid #eee0c8}
   .dz-list{margin-top:16px}
-  .dz-item{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#8d7d66;padding:8px 2px;border-bottom:1px dashed #f0e8d8}
+  .dz-item{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#8d7d66;padding:9px 2px;border-bottom:1px dashed #e8dcc8}
   .dz-item:last-child{border-bottom:none}
-  .dz-item .t{font-variant-numeric:tabular-nums;color:#b0a390;flex:0 0 auto;font-size:11.5px}
+  .dz-item .t{font-variant-numeric:tabular-nums;color:#b0a08a;flex:0 0 auto;font-size:11.5px}
   .dz-item .n{color:var(--ink-2);min-width:0}
-  .dz-item .dtxt{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.85;color:#8d7d66;margin-top:3px;font-family:var(--serif)}
+  .dz-item .dtxt{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.9;color:#83725a;margin-top:3px;font-family:var(--serif)}
 
-  /* fields & switches */
-  .field{display:block;margin-bottom:14px}
-  .field .lb{display:block;font-size:11.5px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}
-  .field input[type=text],.field textarea{
-    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;
-    font-size:14px;color:var(--ink);outline:none;line-height:1.85;
-  }
-  .field textarea{min-height:120px;resize:vertical}
-  .field input:focus,.field textarea:focus{border-color:#d8b48f;box-shadow:0 0 0 3px rgba(176,82,44,.08)}
-  .btn-primary{width:100%;padding:13px;border-radius:14px;background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;font-size:14px;letter-spacing:.08em;margin-top:6px}
-  .btn-primary:active{transform:scale(.98)}
-  .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
-  .rem-row .rl{font-size:13px;color:var(--ink-2)}
-  .rem-row .rh{font-size:11px;color:#b0a390;margin-top:3px;line-height:1.7}
-  .switch{position:relative;width:44px;height:26px;border-radius:99px;background:#e5dac7;flex:0 0 auto;transition:background .22s ease}
-  .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fffdf7;box-shadow:0 1px 3px rgba(58,45,30,.3);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
-  .switch.on{background:linear-gradient(160deg,#c96a3e,#a84a26)}
-  .switch.on::after{transform:translateX(18px)}
-  .tpl-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #eee5d4}
-  .tpl-row .tn{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tpl-row button{padding:6px 10px;border-radius:9px;font-size:12px;flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
-  .tpl-row button.rm{color:#b9584a;background:#fbf1ec;border-color:#f0dcd2}
-  .mask.above{z-index:90}
+  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,14px);background:rgba(40,31,22,.92);color:#fdf8ee;
+    font-size:12.5px;letter-spacing:.06em;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:all .3s ease;z-index:120;max-width:86vw;text-align:center;box-shadow:0 12px 30px -14px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- 读经 ---------- */
+  /* ---------- reader ---------- */
   .reader{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
-    background:radial-gradient(1100px 520px at 12% -8%, #fdf8ee 0%, rgba(253,248,238,0) 60%), var(--paper);animation:fade .2s ease}
-  .reader-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:rgba(255,253,247,.9);backdrop-filter:blur(6px)}
-  .reader-head .ttl{font-family:var(--serif);font-size:16px;letter-spacing:.16em;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .reader-head .close{font-size:13px;color:var(--muted);padding:7px 4px 7px 10px;flex:0 0 auto}
-  .reader-tools{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px dashed var(--line);background:rgba(255,253,247,.6)}
-  .reader-tools .st{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-right:auto}
-  .reader-tools .fbtn{padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink-2);white-space:nowrap}
-  .reader-tools .fbtn.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent)}
-  .reader-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px 30px}
-  .reader-par{font-family:var(--serif);font-weight:500;color:var(--ink);line-height:2.05;letter-spacing:.08em;margin:0 0 1.3em;cursor:pointer;transition:background .18s ease;border-radius:10px;padding:2px 8px;margin-left:-8px;margin-right:-8px;position:relative}
-  .reader-par:hover{background:rgba(193,147,65,.07)}
-  .reader-par.marked::after{content:'';position:absolute;top:-3px;right:6px;width:11px;height:15px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
-  .reader-title{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.24em;text-align:center;color:var(--ink);margin:6px 0 4px}
-  .reader-trans{text-align:center;font-size:12px;color:var(--muted);letter-spacing:.16em;margin:0 0 24px}
-  .reader-end{font-family:var(--serif);text-align:center;color:#a97f3d;letter-spacing:.2em;font-size:17px;margin:30px 0 8px}
-  .reader-foot{flex:0 0 auto;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,253,247,.92)}
-  .reader-foot button{padding:11px 12px;border-radius:13px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-  .reader-foot .done{flex:1;background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;border:none;letter-spacing:.08em}
-  .reader.paged .reader-body{display:flex;flex-direction:column;overflow-y:auto;padding:18px 24px 24px}
-  .reader.paged .reader-par{display:none;font-size:calc(var(--rf, 24px) * 1.06);line-height:2.25;margin:0;letter-spacing:.06em;padding:0}
-  .reader.paged .reader-par.cur{display:block;margin:auto 0}
-  .reader.paged .reader-title,.reader.paged .reader-trans{display:none}
-  .reader.paged .reader-end{display:none}
-  .reader.paged .reader-end.show-end{display:block;margin:auto 0}
-  .reader:not(.paged) .reserved-next{display:none}
-  .reader.paged.hide-prev #rdPrev,.reader:not(.paged) #rdPrev,.reader:not(.paged) #rdNext{display:none}
+    background:
+      radial-gradient(900px 500px at 82% -10%, rgba(191,146,74,.16), rgba(191,146,74,0) 60%),
+      linear-gradient(180deg,#f8f3e9 0%,#f3ecdf 55%,#efe6d6 100%);
+    animation:fade .22s ease}
+  .rd-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:6;pointer-events:none;background:rgba(185,142,71,.12)}
+  .rd-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c79a52,#a94a28);transition:width .1s linear}
+  .reader-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom:1px solid rgba(224,210,188,.65);background:rgba(252,248,240,.82);backdrop-filter:blur(10px);position:relative;z-index:3}
+  .reader-head .ttl{font-family:var(--serif);font-size:15px;letter-spacing:.14em;color:var(--ink-2);flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .reader-head .close,.reader-head .fsbtn{font-size:12.5px;color:var(--ink-2);padding:8px 11px;border-radius:11px;background:rgba(255,253,248,.75);border:1px solid var(--line);flex:0 0 auto;min-width:54px;letter-spacing:.04em;white-space:nowrap}
+  .reader-head .fsbtn{color:var(--accent);border-color:#e7cdb8;background:#fdf4ec}
+  .reader-tools{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 14px;overflow-x:auto;scrollbar-width:none;
+    border-bottom:1px dashed rgba(224,210,188,.7);background:rgba(252,248,240,.5)}
+  .reader-tools::-webkit-scrollbar{display:none}
+  .reader-tools .st{font-size:11px;color:#a3937e;letter-spacing:.05em;margin-right:auto;white-space:nowrap;padding-right:8px}
+  .reader-tools .fbtn{padding:6px 11px;border-radius:10px;background:rgba(255,253,248,.85);border:1px solid var(--line);font-size:12px;color:var(--ink-2);white-space:nowrap;flex:0 0 auto}
+  .reader-tools .fbtn.on{background:#fbf0e6;border-color:#e6c6ac;color:var(--accent);font-weight:600}
+  .reader-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:30px 24px 70px;font-size:24px;scroll-behavior:auto}
+  .reader-inner{max-width:640px;margin:0 auto}
+  .reader-title{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.2em;text-align:center;color:#2c2319;margin:6px 0 6px;line-height:1.5}
+  .reader-trans{text-align:center;font-size:12px;color:#9a8b75;letter-spacing:.16em;margin:0;line-height:1.9}
+  .reader-divider{width:72px;height:1px;margin:20px auto 30px;background:linear-gradient(90deg,rgba(185,142,71,0),#c9a462,rgba(185,142,71,0));position:relative}
+  .reader-divider::after{content:'';position:absolute;left:50%;top:-2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#c9a462}
+  .reader-par{font-family:var(--serif);font-weight:500;font-size:1em;line-height:2.15;letter-spacing:.045em;color:#30271d;margin:0 0 .9em;text-align:justify;text-indent:2em;position:relative;word-break:break-word}
+  .reader-par.marked::after{content:'';position:absolute;top:.35em;right:-.4em;width:9px;height:13px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);opacity:.85}
+  .reader-end{font-family:var(--serif);text-align:center;color:#a67c3a;letter-spacing:.22em;font-size:17px;margin:34px 0 10px}
+  .reader-foot{flex:0 0 auto;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid rgba(224,210,188,.7);background:rgba(252,248,240,.9);backdrop-filter:blur(8px)}
+  .reader-foot .done{flex:1;max-width:420px;padding:13px 14px;border-radius:15px;background:linear-gradient(155deg,#c2643a,#9c3f1d);color:#fff9f0;border:none;font-size:13.5px;letter-spacing:.12em;box-shadow:0 14px 26px -18px rgba(140,55,24,.9)}
+  .reader-foot .done:active{transform:scale(.985)}
+  .rd-exit{display:none;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:88;
+    padding:9px 15px;border-radius:999px;background:rgba(40,31,22,.72);color:#fdf8ee;font-size:12px;letter-spacing:.08em;
+    backdrop-filter:blur(8px);box-shadow:0 10px 24px -14px rgba(0,0,0,.55)}
+  .reader.immersive{background:#f5efe2}
+  .reader.immersive .reader-head,.reader.immersive .reader-tools,.reader.immersive .reader-foot{display:none}
+  .reader.immersive .reader-body{padding:max(34px, calc(env(safe-area-inset-top) + 20px)) 24px 90px}
+  .reader.immersive .rd-exit{display:block}
+  .reader.immersive .rd-progress{background:rgba(185,142,71,.16)}
 
+  @media (min-width:700px){
+    .reader-body{padding:44px 36px 80px}
+    .reader-title{font-size:30px}
+  }
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <main id="app">
   <header class="topbar">
-    <div class="brand"><span class="seal">念</span>念诵记录</div>
+    <div class="brand"><span class="seal">念</span><span class="brand-txt"><b>念诵记录</b><small>个人念诵 · 本机保存</small></span></div>
     <div class="top-actions">
       <button class="pill-btn primary hidden" id="installBtn">安装到主屏幕</button>
       <button class="pill-btn" id="settingsBtn">设置</button>
@@ -399,6 +430,7 @@
 <div id="readerRoot"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script src="./vendor/fflate.js"></script>
 <script src="./sutra-texts.js"></script>
 <script src="./personal-data.js"></script>
 <script>
@@ -406,7 +438,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261222c';
+var APP_VER = '20261222d';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -417,6 +449,7 @@ var LS_READER = 'cundhi.reader.v1';
 var DZ_QUICK = ['法界一切众生', '母亲', '父亲', '家人', '冤亲债主', '历代宗亲'];
 var DZ_VERSE = ['愿以此功德，庄严佛净土。', '上报四重恩，下济三途苦。', '若有见闻者，悉发菩提心。', '尽此一报身，同生极乐国。'];
 var SUTRA_TEXTS = window.SUTRA_TEXTS || {};
+var SUTRA_CATALOG = window.SUTRA_CATALOG || [];
 var RING_LEN = 2 * Math.PI * 45;
 var S = null;
 var deferredPrompt = null;
@@ -889,6 +922,125 @@ function openDedication(){
   });
 }
 
+/* ---------- 上传经书（Word .docx / TXT） ---------- */
+function readFileBuffer(file){
+  return new Promise(function(resolve, reject){
+    var fr = new FileReader();
+    fr.onload = function(){ resolve(fr.result); };
+    fr.onerror = function(){ reject(new Error('读取文件失败')); };
+    fr.readAsArrayBuffer(file);
+  });
+}
+function readTextSmart(buf){
+  var bytes = new Uint8Array(buf);
+  try {
+    if(bytes.length > 1 && bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+    if(bytes.length > 1 && bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+    if(bytes.length > 2 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  } catch(e){}
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch(e){
+    try { return new TextDecoder('gb18030').decode(bytes); }
+    catch(e2){ return new TextDecoder('utf-8').decode(bytes); }
+  }
+}
+function normalizeSutraBody(text){
+  return String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/[\u200B\u0000]/g, '')
+    .split('\n').map(function(l){ return l.replace(/[ \t]+$/g, ''); }).join('\n')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+function docxToText(buf){
+  if(!window.fflate) throw new Error('文档读取组件没有加载，请刷新页面再试');
+  var files = window.fflate.unzipSync(new Uint8Array(buf));
+  var xmlBytes = files['word/document.xml'];
+  if(!xmlBytes) throw new Error('这个文件里找不到 Word 正文（可能不是 .docx）');
+  var xml = new TextDecoder('utf-8').decode(xmlBytes);
+  var doc = new DOMParser().parseFromString(xml, 'application/xml');
+  var ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  var ps = doc.getElementsByTagNameNS(ns, 'p');
+  var out = [];
+  for(var i = 0; i < ps.length; i++){
+    var p = ps[i];
+    var nodes = p.getElementsByTagNameNS(ns, 't');
+    var text = '';
+    for(var j = 0; j < nodes.length; j++) text += nodes[j].textContent;
+    text = text.replace(/\u00a0/g, ' ').trim();
+    if(text) out.push(text);
+  }
+  return out.join('\n\n');
+}
+function parseSutraFile(file){
+  var name = file.name || '未命名';
+  var base = name.replace(/\.[^.]+$/, '');
+  var ext = (name.split('.').pop() || '').toLowerCase();
+  if(ext === 'doc') return Promise.reject(new Error('旧版 .doc 暂不支持，请在 Word / WPS 里另存为 .docx 或 .txt 再上传'));
+  return readFileBuffer(file).then(function(buf){
+    var text;
+    if(ext === 'docx'){ text = docxToText(buf); }
+    else if(ext === 'txt' || ext === 'text' || ext === 'md'){ text = readTextSmart(buf); }
+    else { throw new Error('只支持 .docx 或 .txt 文件'); }
+    text = normalizeSutraBody(text);
+    if(!text) throw new Error('文件里没有读到文字');
+    return { title: base, sub: '', body: text };
+  });
+}
+function openUploadSheet(parsed, fileName){
+  var hasNew = '__new';
+  var opts = S.sutras.map(function(s){
+    return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+  }).join('') + '<option value="__new">＋ 新建经咒</option>';
+  var guess = null;
+  for(var i = 0; i < S.sutras.length; i++){
+    if(parsed.title.indexOf(S.sutras[i].name) >= 0 || S.sutras[i].name.indexOf(parsed.title.replace(/经$/, '')) >= 0){ guess = S.sutras[i].id; break; }
+  }
+  var defaultName = parsed.title.slice(0, 20);
+  var chars = parsed.body.replace(/\s/g, '').length;
+  $('sheetRoot').innerHTML = '<div class="mask" id="uploadMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="上传经书">' +
+    '<div class="sheet-head"><h3>上传经书</h3><button id="closeUpload">关闭</button></div>' +
+    '<div class="note" style="margin-bottom:14px">已从「' + esc(fileName || parsed.title) + '」读入 <b>' + fmt(chars) + '</b> 字。可先改名字、校对正文，再保存到本机。如果文件很长，请在下面直接分段，段落之间空一行。</div>' +
+    '<label class="field"><span class="lb">归到哪个经咒</span><select id="upTarget">' + opts + '</select></label>' +
+    '<label class="field' + (guess ? ' hidden' : '') + '" id="upNewNameBox"><span class="lb">新经咒名称</span><input type="text" id="upNewName" maxlength="20" value="' + esc(defaultName) + '" placeholder="例如：地藏经、金刚经"></label>' +
+    '<label class="field"><span class="lb">经文标题（读经时显示）</span><input type="text" id="upTitle" value="' + esc(parsed.title) + '" placeholder="例如：地藏菩薩本願經"></label>' +
+    '<label class="field"><span class="lb">译者 / 副题（可留空）</span><input type="text" id="upSub" value="' + esc(parsed.sub || '') + '" placeholder="例如：唐三藏法師玄奘譯"></label>' +
+    '<label class="field"><span class="lb">正文（可修改）</span><textarea id="upBody" rows="12">' + esc(parsed.body) + '</textarea></label>' +
+    '<button class="btn-primary" id="upSave">保存经书</button>' +
+  '</div></div>';
+  var mask = $('uploadMask');
+  $('closeUpload').addEventListener('click', closeSheet);
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
+  if(guess){ $('upTarget').value = guess; }
+  else { $('upTarget').value = hasNew; }
+  $('upTarget').addEventListener('change', function(){
+    $('upNewNameBox').classList.toggle('hidden', $('upTarget').value !== '__new');
+  });
+  $('upSave').addEventListener('click', function(){
+    var body = normalizeSutraBody($('upBody').value);
+    if(!body){ toast('经文正文不能为空'); return; }
+    if(body.length > 600000){ toast('经文太长了（超过 60 万字），请分卷上传'); return; }
+    var sel = $('upTarget').value;
+    var sid, sname;
+    if(sel === '__new'){
+      sname = ($('upNewName').value || '').trim();
+      if(!sname){ toast('请填写新经咒名称'); return; }
+      if(S.sutras.some(function(x){ return x.name === sname; })){ toast('已经有同名经咒「' + sname + '」'); return; }
+      sid = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      S.sutras = S.sutras.concat([{ id: sid, name: sname, target: (body.replace(/\s/g, '').length > 300 ? 1 : 108), isPrimary: false }]);
+      lsSet(LS_SEL, sid);
+    } else {
+      sid = sel;
+      sname = (S.sutras.filter(function(x){ return x.id === sid; })[0] || {}).name || '';
+    }
+    var title = ($('upTitle').value || '').trim() || sname;
+    var sub = ($('upSub').value || '').trim();
+    var nextTexts = Object.assign({}, S.texts);
+    nextTexts[String(sid)] = { title: title, sub: sub, body: body, updatedAt: new Date().toISOString() };
+    S = Object.assign({}, S, { texts: nextTexts });
+    saveState(); render(); closeSheet();
+    toast('已保存《' + title + '》· ' + fmt(body.replace(/\s/g, '').length) + ' 字');
+  });
+}
+
 /* ---------- 经文贴入 ---------- */
 function openTextEditor(id){
   var s = S.sutras.filter(function(x){ return x.id === id; })[0];
@@ -901,8 +1053,9 @@ function openTextEditor(id){
   $('sheetRoot').innerHTML = '<div class="mask" id="txtMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="经文">' +
     '<div class="sheet-head"><h3>经文 · ' + esc(s.name) + '</h3><button id="closeTxt">关闭</button></div>' +
     (builtin
-      ? '<div class="note" style="margin-bottom:12px">「' + esc(s.name) + '」已内置旧版全文。这里留空就用内置全文；贴入自己的版本并保存，会优先显示你贴的版本。</div>'
-      : '<div class="note" style="margin-bottom:12px">把经文正文贴到下面，保存后经咒上会出现「读经」按钮。段落之间空一行，或每行一段；字数不限，只存在这台设备。</div>') +
+      ? '<div class="note" style="margin-bottom:12px">「' + esc(s.name) + '」已内置全文。这里留空就用内置全文；贴入或上传自己的版本并保存，会优先显示你的版本。</div>'
+      : '<div class="note" style="margin-bottom:12px">把经文正文贴到下面，保存后经咒上会出现「读经」按钮。也可以直接从 Word (.docx) 或 TXT 文件读入，字数不限，只存在这台设备。</div>') +
+    '<div class="btn-row" style="margin-bottom:14px"><button type="button" id="txtImportBtn">从 Word / TXT 文件读入</button><input type="file" id="txtImportFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden"></div>' +
     '<label class="field"><span class="lb">标题</span><input type="text" id="txtTitle" value="' + esc(titleVal) + '" placeholder="例如：金刚般若波罗蜜经"></label>' +
     '<label class="field"><span class="lb">译者 / 副题（可留空）</span><input type="text" id="txtSub" value="' + esc(subVal) + '" placeholder="例如：姚秦三藏法师鸠摩罗什译"></label>' +
     '<label class="field"><span class="lb">经文正文</span><textarea id="txtBody" rows="10" placeholder="在此贴入经文全文……">' + esc(bodyVal) + '</textarea></label>' +
@@ -912,6 +1065,21 @@ function openTextEditor(id){
   $('closeTxt').addEventListener('click', closeSheet);
   mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
   document.addEventListener('keydown', onEsc);
+  $('txtImportBtn').addEventListener('click', function(){ $('txtImportFile').click(); });
+  $('txtImportFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    if(!f) return;
+    toast('正在读取文件…');
+    parseSutraFile(f).then(function(parsed){
+      $('txtTitle').value = parsed.title;
+      $('txtBody').value = parsed.body;
+      $('txtSub').value = parsed.sub || '';
+      toast('已读入《' + parsed.title + '》· ' + fmt(parsed.body.replace(/\s/g, '').length) + ' 字，请校对后保存');
+    }).catch(function(err){
+      toast((err && err.message) ? err.message : '读取文件失败');
+    });
+  });
   $('txtSave').addEventListener('click', function(){
     var body = ($('txtBody').value || '').split(String.fromCharCode(13)).join('').trim();
     if(!body){ toast('请先贴入经文正文'); return; }
@@ -946,35 +1114,32 @@ function readerPrefs(){
 function saveReaderPrefs(){
   if(!R) return;
   var p = readerPrefs();
-  p.size = R.size; p.paged = R.paged;
-  p.pos = p.pos || {}; p.pos[R.sutraId] = R.idx;
-  p.marks = p.marks || {}; p.marks[R.sutraId] = R.marks;
+  p.size = R.size;
+  p.marks = p.marks || {};
+  p.marks[R.sutraId] = R.marks;
   lsSet(LS_READER, JSON.stringify(p));
 }
 function openReader(sutra){
   var t = getSutraText(sutra);
-  if(!t || !t.pars || !t.pars.length){ toast('这个经咒还没有经文，请先在设置里贴入'); return; }
+  if(!t || !t.pars || !t.pars.length){ toast('这个经咒还没有经文，请先在设置里贴入或上传'); return; }
   var p = readerPrefs();
   var marks = (p.marks && Array.isArray(p.marks[sutra.id])) ? p.marks[sutra.id].filter(function(i){ return Number.isInteger(i) && i >= 0 && i < t.pars.length; }) : [];
   R = {
     sutraId: sutra.id, name: sutra.name,
     title: t.title || sutra.name, sub: t.sub || '',
     pars: t.pars, end: t.end || ((t.title || sutra.name) + '　終'),
-    idx: 0, size: Number(p.size) || 24, paged: p.paged !== false, marks: marks.slice().sort(function(a, b){ return a - b; })
+    size: Number(p.size) || 24, marks: marks.slice().sort(function(a, b){ return a - b; }), immersive: false
   };
-  if(R.paged){
-    var saved = (p.pos && p.pos[sutra.id] !== undefined) ? Number(p.pos[sutra.id]) : 0;
-    R.idx = Math.max(0, Math.min(R.pars.length, Number.isFinite(saved) ? Math.floor(saved) : 0));
-  }
-  $('readerRoot').innerHTML = '<div class="reader paged" id="reader">' +
-    '<div class="reader-head"><div class="ttl" id="rdTitle">' + esc(R.title) + '</div><button class="close" id="rdClose">关闭</button></div>' +
+  $('readerRoot').innerHTML = '<div class="reader" id="reader">' +
+    '<div class="rd-progress"><i id="rdProgress"></i></div>' +
+    '<div class="reader-head"><button class="close" id="rdClose">关闭</button><div class="ttl" id="rdTitle"></div><button class="fsbtn" id="rdFull">全屏</button></div>' +
     '<div class="reader-tools"><span class="st" id="rdStatus"></span>' +
-      '<button class="fbtn" id="rdMode">分页</button>' +
       '<button class="fbtn" id="rdSmall">A−</button><button class="fbtn" id="rdBig">A＋</button>' +
       '<button class="fbtn" id="rdMarkBtn">书签</button><button class="fbtn" id="rdMarks">书签 <span id="rdMarkCount">0</span></button>' +
     '</div>' +
-    '<div class="reader-body" id="rdBody"></div>' +
-    '<div class="reader-foot"><button id="rdPrev">上一段</button><button id="rdNext">下一段</button><button class="done" id="rdDone">读毕 · 记 1 遍</button></div>' +
+    '<div class="reader-body" id="rdBody"><div class="reader-inner" id="rdInner"></div></div>' +
+    '<div class="reader-foot"><button class="done" id="rdDone">读毕 · 记 1 遍</button></div>' +
+    '<button class="rd-exit" id="rdExit">退出全屏</button>' +
   '</div>';
   document.body.style.overflow = 'hidden';
   closeSheet();
@@ -984,93 +1149,142 @@ function openReader(sutra){
 }
 function bindReaderEvents(){
   $('rdClose').addEventListener('click', closeReader);
-  $('rdPrev').addEventListener('click', function(){ readerGo(-1); });
-  $('rdNext').addEventListener('click', function(){ readerGo(1); });
-  $('rdMode').addEventListener('click', function(){
-    R.paged = !R.paged;
-    if(!R.paged) R.idx = Math.max(0, Math.min(R.idx, R.pars.length - 1));
-    saveReaderPrefs(); renderReader();
-  });
+  $('rdFull').addEventListener('click', function(){ setImmersive(true); });
+  $('rdExit').addEventListener('click', function(){ setImmersive(false); });
   $('rdSmall').addEventListener('click', function(){
-    R.size = Math.max(16, R.size - 2); saveReaderPrefs(); renderReader();
+    R.size = Math.max(16, R.size - 2); saveReaderPrefs(); applyReaderSize();
   });
   $('rdBig').addEventListener('click', function(){
-    R.size = Math.min(36, R.size + 2); saveReaderPrefs(); renderReader();
+    R.size = Math.min(40, R.size + 2); saveReaderPrefs(); applyReaderSize();
   });
-  $('rdMarkBtn').addEventListener('click', function(){ toggleMark(R.idx); });
+  $('rdMarkBtn').addEventListener('click', function(){
+    var i = currentReaderParagraph();
+    if(i >= 0) toggleMark(i);
+  });
   $('rdMarks').addEventListener('click', openMarks);
   $('rdDone').addEventListener('click', function(){
     if(!R) return;
     if(addBatch(1, R.sutraId, { remind: 'cross' })){
-      saveReaderPrefs();
       toast('已记 1 遍' + (dzRemindOn() && !todaysDedications().length ? '，念完记得回向' : ''));
     }
   });
+  $('rdBody').addEventListener('scroll', function(){ updateReaderProgress(); syncReaderMarkBtn(); }, { passive: true });
   document.addEventListener('keydown', onReaderKey);
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  window.addEventListener('resize', updateReaderProgress);
+}
+function applyReaderSize(){
+  if(!R) return;
+  var body = $('rdBody'); if(body) body.style.fontSize = R.size + 'px';
+  syncReaderMarkBtn();
+}
+function setImmersive(on){
+  if(!R) return;
+  R.immersive = !!on;
+  var rd = $('reader');
+  if(rd) rd.classList.toggle('immersive', R.immersive);
+  if(R.immersive){
+    try {
+      if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+        var pr = document.documentElement.requestFullscreen();
+        if(pr && pr.catch) pr.catch(function(){});
+      }
+    } catch(e){}
+  } else {
+    try {
+      if(document.fullscreenElement && document.exitFullscreen){
+        var pr2 = document.exitFullscreen();
+        if(pr2 && pr2.catch) pr2.catch(function(){});
+      }
+    } catch(e){}
+  }
+  syncReaderMarkBtn();
+}
+function onFullscreenChange(){
+  if(!R) return;
+  if(!document.fullscreenElement && R.immersive && !document.webkitFullscreenElement){
+    R.immersive = false;
+    var rd = $('reader'); if(rd) rd.classList.remove('immersive');
+    syncReaderMarkBtn();
+  }
 }
 function onReaderKey(e){
   if(!R) return;
   if($('sheetRoot').innerHTML) return;
-  if(e.key === 'Escape'){ closeReader(); return; }
-  if(e.key === 'ArrowLeft'){ readerGo(-1); }
-  else if(e.key === 'ArrowRight'){ readerGo(1); }
-  else if((e.key === ' ' || e.key === 'PageDown') && R.paged){ e.preventDefault(); readerGo(1); }
+  if(e.key === 'Escape'){
+    if(R.immersive){ setImmersive(false); } else { closeReader(); }
+    return;
+  }
+  var body = $('rdBody'); if(!body) return;
+  if(e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' '){
+    e.preventDefault();
+    body.scrollBy({ top: Math.round(body.clientHeight * 0.82), behavior: 'smooth' });
+  } else if(e.key === 'ArrowUp' || e.key === 'PageUp'){
+    e.preventDefault();
+    body.scrollBy({ top: -Math.round(body.clientHeight * 0.82), behavior: 'smooth' });
+  }
 }
-function readerGo(d){
-  if(!R || !R.paged) return;
-  var next = R.idx + d;
-  if(next < 0) next = 0;
-  if(next > R.pars.length) next = R.pars.length;
-  if(next === R.idx) return;
-  R.idx = next;
-  saveReaderPrefs();
-  renderReader();
+function updateReaderProgress(){
+  var body = $('rdBody'); if(!body) return;
+  var max = body.scrollHeight - body.clientHeight;
+  var pct = max > 4 ? Math.max(0, Math.min(1, body.scrollTop / max)) : 1;
+  var el = $('rdProgress');
+  if(el) el.style.width = (pct * 100).toFixed(1) + '%';
+}
+function currentReaderParagraph(){
+  if(!R) return -1;
+  var body = $('rdBody'); if(!body) return -1;
+  var els = body.querySelectorAll('.reader-par');
+  if(!els.length) return -1;
+  var box = body.getBoundingClientRect();
+  var target = box.top + Math.max(60, body.clientHeight * 0.3);
+  var best = 0, bestDist = Infinity;
+  for(var i = 0; i < els.length; i++){
+    var r = els[i].getBoundingClientRect();
+    if(r.bottom < box.top || r.top > box.bottom) continue;
+    var d = Math.abs(r.top - target);
+    if(d < bestDist){ bestDist = d; best = i; }
+  }
+  return best;
+}
+function syncReaderMarkBtn(){
+  if(!R) return;
+  var btn = $('rdMarkBtn'); if(!btn) return;
+  var i = currentReaderParagraph();
+  btn.classList.toggle('on', i >= 0 && R.marks.indexOf(i) >= 0);
 }
 function renderReader(){
   if(!R) return;
   var rd = $('reader'); if(!rd) return;
-  rd.classList.toggle('paged', R.paged);
-  rd.classList.toggle('hide-prev', R.paged && R.idx === 0);
-  rd.style.setProperty('--rf', R.size + 'px');
-  $('rdMode').textContent = R.paged ? '分页' : '滚动';
-  $('rdMode').classList.toggle('on', R.paged);
+  rd.classList.toggle('immersive', !!R.immersive);
+  $('rdTitle').textContent = R.title;
   $('rdMarkCount').textContent = R.marks.length;
   var mk = {};
   R.marks.forEach(function(i){ mk[i] = true; });
-  var html = '';
-  if(!R.paged){
-    html += '<div class="reader-title">' + esc(R.title) + '</div>' + (R.sub ? '<div class="reader-trans">' + esc(R.sub) + '</div>' : '');
-  }
+  var html = '<div class="reader-title">' + esc(R.title) + '</div>' +
+    (R.sub ? '<div class="reader-trans">' + esc(R.sub) + '</div>' : '') +
+    '<div class="reader-divider"></div>';
   html += R.pars.map(function(p, i){
-    var cls = 'reader-par' + (mk[i] ? ' marked' : '') + ((R.paged && i === R.idx) ? ' cur' : '');
-    return '<div class="' + cls + '" data-par="' + i + '" style="font-size:' + R.size + 'px">' + esc(p) + '</div>';
+    return '<div class="reader-par' + (mk[i] ? ' marked' : '') + '" data-par="' + i + '">' + esc(p) + '</div>';
   }).join('');
-  html += '<div class="reader-end' + ((R.paged && R.idx >= R.pars.length) ? ' show-end' : '') + '" id="rdEnd">' + esc(R.end) + '</div>';
-  var body = $('rdBody');
-  body.innerHTML = html;
-  Array.prototype.forEach.call(body.querySelectorAll('[data-par]'), function(el){
-    el.addEventListener('click', function(){ toggleMark(Number(el.getAttribute('data-par'))); });
-  });
-  $('rdStatus').textContent = R.paged
-    ? (R.idx >= R.pars.length ? '圆满 · 共 ' + R.pars.length + ' 段' : '第 ' + (R.idx + 1) + ' / ' + R.pars.length + ' 段')
-    : '共 ' + R.pars.length + ' 段 · 点段落可加书签';
-  $('rdMarkBtn').classList.toggle('on', R.idx < R.pars.length && !!mk[R.idx]);
-  $('rdNext').style.visibility = (R.paged && R.idx >= R.pars.length) ? 'hidden' : '';
-  if(R.paged){
-    var cur = body.querySelector('.reader-par.cur');
-    if(cur && cur.scrollIntoView){ try { cur.scrollIntoView({ block: 'center' }); } catch(e){} }
-  }
+  html += '<div class="reader-end" id="rdEnd">' + esc(R.end) + '</div>';
+  $('rdInner').innerHTML = html;
+  $('rdBody').style.fontSize = R.size + 'px';
+  $('rdBody').scrollTop = 0;
+  $('rdStatus').textContent = '共 ' + R.pars.length + ' 段 · 从上往下滑着读';
+  updateReaderProgress();
+  syncReaderMarkBtn();
 }
 function toggleMark(i){
   if(!R || i < 0 || i >= R.pars.length) return;
   var at = R.marks.indexOf(i);
-  if(at >= 0) R.marks.splice(at, 1); else R.marks.push(i);
-  R.marks.sort(function(a, b){ return a - b; });
+  if(at >= 0){ R.marks.splice(at, 1); toast('已取消这一段的书签'); }
+  else { R.marks.push(i); R.marks.sort(function(a, b){ return a - b; }); toast('已加书签 · 第 ' + (i + 1) + ' 段'); }
   saveReaderPrefs();
   var el = $('rdBody').querySelector('[data-par="' + i + '"]');
   if(el) el.classList.toggle('marked', R.marks.indexOf(i) >= 0);
   $('rdMarkCount').textContent = R.marks.length;
-  $('rdMarkBtn').classList.toggle('on', R.idx < R.pars.length && R.marks.indexOf(R.idx) >= 0);
+  syncReaderMarkBtn();
 }
 function openMarks(){
   if(!R) return;
@@ -1078,7 +1292,7 @@ function openMarks(){
   var html = '<div class="mask above" id="marksMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="书签">' +
     '<div class="sheet-head"><h3>书签</h3><button id="closeMarks">关闭</button></div>';
   if(!marks.length){
-    html += '<div class="note">还没有书签。读到某一段时点上方「书签」，或直接点那段文字，就能存下位置。</div>';
+    html += '<div class="note">还没有书签。读到某一段时点上方「书签」，就能存下位置。</div>';
   } else {
     html += '<div>' + marks.map(function(i){
       var txt = (R.pars[i] || '').slice(0, 24);
@@ -1095,19 +1309,22 @@ function openMarks(){
   Array.prototype.forEach.call($('marksMask').querySelectorAll('[data-jump]'), function(b){
     b.addEventListener('click', function(){
       var i = Number(b.getAttribute('data-jump'));
-      if(R.paged){ R.idx = i; saveReaderPrefs(); closeSheet(); renderReader(); }
-      else {
-        closeSheet();
-        var el = $('rdBody').querySelector('[data-par="' + i + '"]');
-        if(el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
-      }
+      closeSheet();
+      var el = $('rdBody').querySelector('[data-par="' + i + '"]');
+      if(el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+      setTimeout(function(){ if(el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, 60);
     });
   });
   Array.prototype.forEach.call($('marksMask').querySelectorAll('[data-rmmark]'), function(b){
     b.addEventListener('click', function(){
       var i = Number(b.getAttribute('data-rmmark'));
       R.marks = R.marks.filter(function(v){ return v !== i; });
-      saveReaderPrefs(); renderReader(); openMarks();
+      saveReaderPrefs();
+      var el = $('rdBody').querySelector('[data-par="' + i + '"]');
+      if(el) el.classList.remove('marked');
+      $('rdMarkCount').textContent = R.marks.length;
+      syncReaderMarkBtn();
+      openMarks();
     });
   });
 }
@@ -1116,6 +1333,9 @@ function closeReader(){
   saveReaderPrefs();
   R = null;
   document.removeEventListener('keydown', onReaderKey);
+  document.removeEventListener('fullscreenchange', onFullscreenChange);
+  window.removeEventListener('resize', updateReaderProgress);
+  try { if(document.fullscreenElement && document.exitFullscreen){ var pr = document.exitFullscreen(); if(pr && pr.catch) pr.catch(function(){}); } } catch(e){}
   $('readerRoot').innerHTML = '';
   document.body.style.overflow = '';
   if($('sheetRoot').innerHTML) closeSheet();
@@ -1153,6 +1373,16 @@ function openSettings(){
         '<div id="sutraRows">' + sutraRows + '</div>' +
         '<div class="inline" style="margin-top:12px"><input type="text" id="newSutraName" maxlength="20" placeholder="添加新的经咒名称" autocomplete="off"><button id="addSutra">添加</button></div>' +
         '<div class="note" style="margin-top:10px">改名只改显示名称。删除经咒会同时删掉该经咒在本机的全部记录，删前建议先导出备份。点「经文」可贴入该经咒的经文全文，读经时使用（字数不限，只存本机）。</div>' +
+      '</div>' +
+
+      '<div class="sec"><div class="ttl">内置经书与上传</div>' +
+        '<div class="chips" id="builtinChips">' + SUTRA_CATALOG.map(function(c){
+          var has = S.sutras.some(function(x){ return x.name === c.name; });
+          return '<button class="chip' + (has ? ' on' : '') + '" data-builtin="' + esc(c.name) + '"' + (has ? ' disabled' : '') + '>' + esc(c.name) + (has ? ' ✓' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="note" style="margin-top:10px">上面这些经书已内置全文，点一下就能添加到经咒，直接点「读经」阅读。想读自己的经书，用下面按钮上传 Word (.docx) 或 TXT，字数不限，只保存在本机。</div>' +
+        '<div class="btn-row" style="margin-top:12px"><button id="uploadSutraBtn" class="primary">上传经书文件（Word / TXT）</button></div>' +
+        '<input type="file" id="sutraFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">' +
       '</div>' +
 
       '<div class="sec"><div class="ttl">木鱼与回向提醒</div>' +
@@ -1218,6 +1448,29 @@ function openSettings(){
   bindSwitch($('woodSw'), woodOn, function(v){ lsSet(LS_WOOD, v ? '1' : '0'); wood.on = v; });
   bindSwitch($('dzRemindSw'), dzRemindOn, function(v){ lsSet(LS_DZ_ON, v ? '1' : '0'); });
   $('testWood').addEventListener('click', function(){ wood.on = woodOn(); knockWood(true); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-builtin]'), function(b){
+    b.addEventListener('click', function(){
+      var name = b.getAttribute('data-builtin');
+      if(S.sutras.some(function(x){ return x.name === name; })){ toast('已经有「' + name + '」了'); return; }
+      var meta = SUTRA_CATALOG.filter(function(c){ return c.name === name; })[0] || { name: name, target: 1 };
+      var id = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      S.sutras = S.sutras.concat([{ id: id, name: name, target: Number(meta.target) || 1, isPrimary: false }]);
+      saveState(); lsSet(LS_SEL, id); render(); openSettings();
+      toast('已添加《' + name + '》，点「读经」就能读');
+    });
+  });
+  $('uploadSutraBtn').addEventListener('click', function(){ $('sutraFile').click(); });
+  $('sutraFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    if(!f) return;
+    toast('正在读取经书文件…');
+    parseSutraFile(f).then(function(parsed){
+      openUploadSheet(parsed, f.name);
+    }).catch(function(err){
+      toast((err && err.message) ? err.message : '读取文件失败');
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-delsutra]'), function(btn){
     btn.addEventListener('click', function(){
       var id = btn.getAttribute('data-delsutra');
