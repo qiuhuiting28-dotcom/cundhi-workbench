@@ -49,3 +49,26 @@ test('CSV export quotes fields and contains every entry', () => {
   assert.match(csv, /date,sutra,count,created_at/);
   assert.match(csv, /"普门品,观音",3/);
 });
+
+test('old backups without dedication fields still import with empty defaults', () => {
+  const legacy = { schema: 'cundhi-personal', version: 1, state: { version: 1, sutras: [{ id: 'sutra-1', name: '准提咒', target: 108, isPrimary: true }], entries: [] } };
+  const s = store.importJSON(JSON.stringify(legacy));
+  assert.deepEqual(s.texts, {});
+  assert.deepEqual(s.dedications, []);
+  assert.deepEqual(s.dedicationTemplates, []);
+});
+
+test('long dedication text and custom templates survive export and import', () => {
+  const s = store.createEmptyState();
+  const text = '愿以此功德，回向给母亲。\n'.repeat(120);
+  const state = {
+    ...s,
+    dedications: [{ id: 'd1', date: '2026-12-22', createdAt: '2026-12-22T12:00:00.000Z', target: '母亲', text }],
+    dedicationTemplates: [{ id: 't1', name: '给母亲的长文', text }],
+    texts: { 'sutra-1': { title: '经文', sub: '副题', body: '第一段\n\n第二段', updatedAt: '2026-12-22T12:00:00.000Z' } }
+  };
+  const round = store.importJSON(store.exportJSON(state));
+  assert.equal(round.dedications[0].text, text);
+  assert.equal(round.dedicationTemplates[0].text, text);
+  assert.equal(round.texts['sutra-1'].body, '第一段\n\n第二段');
+});

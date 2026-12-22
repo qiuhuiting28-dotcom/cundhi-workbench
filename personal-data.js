@@ -6,7 +6,7 @@ const VERSION = 1;
 const DEFAULT_SUTRA_ID = 'sutra-1';
 
 function createEmptyState(){
-  return { version: VERSION, sutras: [{ id: DEFAULT_SUTRA_ID, name: '准提咒', target: 108, isPrimary: true }], entries: [] };
+  return { version: VERSION, sutras: [{ id: DEFAULT_SUTRA_ID, name: '准提咒', target: 108, isPrimary: true }], entries: [], texts: {}, dedications: [], dedicationTemplates: [] };
 }
 
 function validDate(value){
@@ -36,7 +36,44 @@ function validateState(value){
   for(const e of value.entries){
     if(!e || typeof e.id !== 'string' || !e.id || !validDate(e.date) || !sutraIds.has(String(e.sutraId)) || !Number.isSafeInteger(e.count) || e.count <= 0 || typeof e.createdAt !== 'string' || Number.isNaN(Date.parse(e.createdAt))) throw new Error('backup format has invalid entry data');
   }
-  return { version: VERSION, sutras: value.sutras.map(s => ({ id: s.id, name: s.name.trim(), target: s.target, isPrimary: s.isPrimary })), entries: value.entries.map(e => ({ id: e.id, date: e.date, sutraId: String(e.sutraId), count: e.count, createdAt: e.createdAt })) };
+  return { version: VERSION, sutras: value.sutras.map(s => ({ id: s.id, name: s.name.trim(), target: s.target, isPrimary: s.isPrimary })), entries: value.entries.map(e => ({ id: e.id, date: e.date, sutraId: String(e.sutraId), count: e.count, createdAt: e.createdAt })), texts: normalizeTexts(value.texts), dedications: normalizeDedications(value.dedications), dedicationTemplates: normalizeTemplates(value.dedicationTemplates) };
+}
+
+function isPlainObject(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+function normalizeTexts(value){
+  const out = {};
+  if(value === undefined || value === null) return out;
+  if(!isPlainObject(value)) throw new Error('backup format has invalid texts');
+  for(const key of Object.keys(value)){
+    const t = value[key];
+    if(!isPlainObject(t) || typeof t.body !== 'string' || !t.body.trim()) throw new Error('backup format has invalid text data');
+    out[String(key)] = {
+      title: typeof t.title === 'string' ? t.title : '',
+      sub: typeof t.sub === 'string' ? t.sub : '',
+      body: t.body,
+      updatedAt: typeof t.updatedAt === 'string' ? t.updatedAt : ''
+    };
+  }
+  return out;
+}
+
+function normalizeDedications(value){
+  if(value === undefined || value === null) return [];
+  if(!Array.isArray(value)) throw new Error('backup format has invalid dedications');
+  return value.map(d => {
+    if(!isPlainObject(d) || typeof d.id !== 'string' || !d.id || !validDate(d.date) || typeof d.createdAt !== 'string' || Number.isNaN(Date.parse(d.createdAt)) || typeof d.target !== 'string' || typeof d.text !== 'string') throw new Error('backup format has invalid dedication data');
+    return { id: d.id, date: d.date, createdAt: d.createdAt, target: d.target, text: d.text };
+  });
+}
+
+function normalizeTemplates(value){
+  if(value === undefined || value === null) return [];
+  if(!Array.isArray(value)) throw new Error('backup format has invalid dedication templates');
+  return value.map(t => {
+    if(!isPlainObject(t) || typeof t.id !== 'string' || !t.id || typeof t.name !== 'string' || !t.name.trim() || typeof t.text !== 'string') throw new Error('backup format has invalid dedication template data');
+    return { id: t.id, name: t.name, text: t.text, target: typeof t.target === 'string' ? t.target : '' };
+  });
 }
 
 function exportJSON(state, exportedAt){

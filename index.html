@@ -142,6 +142,7 @@
   .batch b{font-weight:600;color:var(--ink-2)}
   .batch .x{color:#c4b49c;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px}
   .batch .x:hover{color:#b9584a;background:#f6ece0}
+  .batch.more{background:transparent;border-style:dashed;border-color:#e6dac4;color:#a4937a;padding:4px 10px;font-size:11.5px}
 
   /* stats */
   .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 0 2px}
@@ -208,6 +209,106 @@
     transition:all .3s ease;z-index:120;max-width:86vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- chip 读经 ---------- */
+  .s-chip .chip-read{
+    display:inline-flex;align-items:center;margin-left:2px;padding:2px 8px;border-radius:99px;
+    font-size:11px;letter-spacing:.08em;line-height:1.5;
+    background:#f6ecd9;border:1px solid #ecdcc4;color:#9a7a48;
+  }
+  .s-chip.on .chip-read{background:rgba(255,248,236,.18);border-color:rgba(255,248,236,.4);color:#fff3df}
+
+  /* ---------- 回向 ---------- */
+  .dz-card{
+    display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 12px 11px 13px;
+    border-radius:16px;border:1px solid var(--line);background:var(--card);
+    box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .dz-card.pending{border-color:#e3c08a;background:linear-gradient(160deg,#fdf6e8,#fbf0dd);box-shadow:0 8px 20px -16px rgba(163,109,44,.85)}
+  .dz-card.done{border-color:#dfd3bd;background:#fbf8f1}
+  .dz-card.idle{border-color:#e8dfcd;background:#fbf8f1}
+  .dz-card.idle .dz-seal{background:#f1ece1;border-color:#e0d7c4;color:#a4937a}
+  .dz-seal{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#8a6a2f;background:#f4e6c8;border:1px solid #e8d3aa;
+  }
+  .dz-card.pending .dz-seal{background:#f0dcb4;border-color:#ddc294;color:#7d5a1e}
+  .dz-txt{flex:1;min-width:0;font-size:12.5px;color:#8d7d66;line-height:1.6}
+  .dz-txt b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .dz-txt .sub{display:block;font-size:11px;color:#b0a390;margin-top:2px}
+  .dz-btn{
+    flex:0 0 auto;padding:7px 15px;border-radius:11px;font-size:12.5px;letter-spacing:.06em;
+    color:#7d5a1e;background:#f7ebd3;border:1px solid #e6d2ac;transition:transform .12s ease;
+  }
+  .dz-btn:active{transform:scale(.96)}
+  .dz-card.pending .dz-btn{color:#fff9f0;background:linear-gradient(160deg,#c9a35e,#a9832f);border-color:#a9832f}
+  .dz-verse{
+    font-size:13.5px;line-height:2.1;color:#6b5c46;text-align:center;
+    padding:14px 12px;border-radius:14px;background:#fbf6ea;border:1px solid #f0e5cf;
+    letter-spacing:.04em;margin-bottom:14px;
+  }
+  .dz-verse .v-first{color:#8a6a2f;font-size:12px;letter-spacing:.16em;display:block;margin-bottom:6px}
+  .dz-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+  .dz-chips button{padding:6px 12px;border-radius:999px;font-size:12px;color:#8d7d66;background:#fbf6ea;border:1px solid #eee0c8}
+  .dz-list{margin-top:16px}
+  .dz-item{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#8d7d66;padding:8px 2px;border-bottom:1px dashed #f0e8d8}
+  .dz-item:last-child{border-bottom:none}
+  .dz-item .t{font-variant-numeric:tabular-nums;color:#b0a390;flex:0 0 auto;font-size:11.5px}
+  .dz-item .n{color:var(--ink-2);min-width:0}
+  .dz-item .dtxt{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.85;color:#8d7d66;margin-top:3px;font-family:var(--serif)}
+
+  /* fields & switches */
+  .field{display:block;margin-bottom:14px}
+  .field .lb{display:block;font-size:11.5px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}
+  .field input[type=text],.field textarea{
+    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fffdf7;
+    font-size:14px;color:var(--ink);outline:none;line-height:1.85;
+  }
+  .field textarea{min-height:120px;resize:vertical}
+  .field input:focus,.field textarea:focus{border-color:#d8b48f;box-shadow:0 0 0 3px rgba(176,82,44,.08)}
+  .btn-primary{width:100%;padding:13px;border-radius:14px;background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;font-size:14px;letter-spacing:.08em;margin-top:6px}
+  .btn-primary:active{transform:scale(.98)}
+  .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+  .rem-row .rl{font-size:13px;color:var(--ink-2)}
+  .rem-row .rh{font-size:11px;color:#b0a390;margin-top:3px;line-height:1.7}
+  .switch{position:relative;width:44px;height:26px;border-radius:99px;background:#e5dac7;flex:0 0 auto;transition:background .22s ease}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fffdf7;box-shadow:0 1px 3px rgba(58,45,30,.3);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+  .switch.on{background:linear-gradient(160deg,#c96a3e,#a84a26)}
+  .switch.on::after{transform:translateX(18px)}
+  .tpl-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #eee5d4}
+  .tpl-row .tn{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tpl-row button{padding:6px 10px;border-radius:9px;font-size:12px;flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+  .tpl-row button.rm{color:#b9584a;background:#fbf1ec;border-color:#f0dcd2}
+  .mask.above{z-index:90}
+
+  /* ---------- 读经 ---------- */
+  .reader{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
+    background:radial-gradient(1100px 520px at 12% -8%, #fdf8ee 0%, rgba(253,248,238,0) 60%), var(--paper);animation:fade .2s ease}
+  .reader-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:rgba(255,253,247,.9);backdrop-filter:blur(6px)}
+  .reader-head .ttl{font-family:var(--serif);font-size:16px;letter-spacing:.16em;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .reader-head .close{font-size:13px;color:var(--muted);padding:7px 4px 7px 10px;flex:0 0 auto}
+  .reader-tools{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px dashed var(--line);background:rgba(255,253,247,.6)}
+  .reader-tools .st{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-right:auto}
+  .reader-tools .fbtn{padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .reader-tools .fbtn.on{background:#fdf1e8;border-color:#e5c4a9;color:var(--accent)}
+  .reader-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px 30px}
+  .reader-par{font-family:var(--serif);font-weight:500;color:var(--ink);line-height:2.05;letter-spacing:.08em;margin:0 0 1.3em;cursor:pointer;transition:background .18s ease;border-radius:10px;padding:2px 8px;margin-left:-8px;margin-right:-8px;position:relative}
+  .reader-par:hover{background:rgba(193,147,65,.07)}
+  .reader-par.marked::after{content:'';position:absolute;top:-3px;right:6px;width:11px;height:15px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+  .reader-title{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.24em;text-align:center;color:var(--ink);margin:6px 0 4px}
+  .reader-trans{text-align:center;font-size:12px;color:var(--muted);letter-spacing:.16em;margin:0 0 24px}
+  .reader-end{font-family:var(--serif);text-align:center;color:#a97f3d;letter-spacing:.2em;font-size:17px;margin:30px 0 8px}
+  .reader-foot{flex:0 0 auto;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,253,247,.92)}
+  .reader-foot button{padding:11px 12px;border-radius:13px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+  .reader-foot .done{flex:1;background:linear-gradient(160deg,#c96a3e,#a04a25);color:#fff9f0;border:none;letter-spacing:.08em}
+  .reader.paged .reader-body{display:flex;flex-direction:column;overflow-y:auto;padding:18px 24px 24px}
+  .reader.paged .reader-par{display:none;font-size:calc(var(--rf, 24px) * 1.06);line-height:2.25;margin:0;letter-spacing:.06em;padding:0}
+  .reader.paged .reader-par.cur{display:block;margin:auto 0}
+  .reader.paged .reader-title,.reader.paged .reader-trans{display:none}
+  .reader.paged .reader-end{display:none}
+  .reader.paged .reader-end.show-end{display:block;margin:auto 0}
+  .reader:not(.paged) .reserved-next{display:none}
+  .reader.paged.hide-prev #rdPrev,.reader:not(.paged) #rdPrev,.reader:not(.paged) #rdNext{display:none}
+
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -263,6 +364,12 @@
   </div>
   <div class="batches" id="batchList"></div>
 
+  <section class="dz-card" id="dzCard">
+    <span class="dz-seal">向</span>
+    <div class="dz-txt" id="dzText">今天还没有念诵记录</div>
+    <button class="dz-btn" id="dzBtn">回向</button>
+  </section>
+
   <section class="stats-row" aria-label="统计">
     <div class="stat"><div class="k">今日</div><div class="v"><span id="stToday">0</span><span class="u">遍</span></div></div>
     <div class="stat"><div class="k">累计</div><div class="v"><span id="stTotal">0</span><span class="u">遍</span></div></div>
@@ -287,17 +394,27 @@
 </main>
 
 <div id="sheetRoot"></div>
+<div id="readerRoot"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script src="./sutra-texts.js"></script>
 <script src="./personal-data.js"></script>
 <script>
 (function(){
 'use strict';
 
 var PD = window.PersonalData;
+var APP_VER = '20261222b';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
-var APP_VER = '20261222a';
+var LS_WOOD = 'cundhi.wood.v1';
+var LS_DZ_ON = 'cundhi.dzRemindOn.v1';
+var LS_DZ_TARGET = 'cundhi.dzTarget.v1';
+var LS_DZ_TEXT = 'cundhi.dzText.v1';
+var LS_READER = 'cundhi.reader.v1';
+var DZ_QUICK = ['法界一切众生', '母亲', '父亲', '家人', '冤亲债主', '历代宗亲'];
+var DZ_VERSE = ['愿以此功德，庄严佛净土。', '上报四重恩，下济三途苦。', '若有见闻者，悉发菩提心。', '尽此一报身，同生极乐国。'];
+var SUTRA_TEXTS = window.SUTRA_TEXTS || {};
 var RING_LEN = 2 * Math.PI * 45;
 var S = null;
 var deferredPrompt = null;
@@ -320,6 +437,85 @@ function shiftDate(dateStr, delta){
   d.setDate(d.getDate() + delta);
   return todayStr(d);
 }
+function lsGet(k, def){ try { var v = localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
+function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+function woodOn(){ return lsGet(LS_WOOD, '1') !== '0'; }
+function dzRemindOn(){ return lsGet(LS_DZ_ON, '1') !== '0'; }
+function todayAllTotal(){
+  var t = todayStr();
+  return sumOf(S.entries.filter(function(e){ return e.date === t; }));
+}
+function todaysDedications(){
+  var t = todayStr();
+  return S.dedications.filter(function(d){ return d.date === t; })
+    .sort(function(a, b){ return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0; });
+}
+function hasTextFor(s){ return !!(s && (S.texts[String(s.id)] || SUTRA_TEXTS[s.name])); }
+function splitSutraBody(body){
+  var s = String(body || '').split(String.fromCharCode(13)).join('').trim();
+  if(!s) return [];
+  if(/\n\s*\n/.test(s)){
+    return s.split(/\n\s*\n/).map(function(p){
+      return p.split('\n').map(function(x){ return x.trim(); }).join('');
+    }).filter(function(p){ return p.length; });
+  }
+  return s.split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x.length; });
+}
+function getSutraText(s){
+  if(!s) return null;
+  var custom = S.texts[String(s.id)];
+  if(custom){
+    var title = custom.title || s.name;
+    return { title: title, sub: custom.sub || '', pars: splitSutraBody(custom.body), end: title + '　終' };
+  }
+  var t = SUTRA_TEXTS[s.name];
+  if(t) return t;
+  return null;
+}
+
+/* ---------- 木鱼音效 ---------- */
+var wood = { on: true, ctx: null, noise: null, last: 0 };
+function knockWood(test){
+  if(!test && !wood.on) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  try {
+    if(!wood.ctx) wood.ctx = new AC();
+    if(wood.ctx.state === 'suspended') wood.ctx.resume();
+    var now = wood.ctx.currentTime;
+    if(!test && now - wood.last < 0.045) return;
+    wood.last = now;
+    if(!wood.noise){
+      var len = Math.floor(wood.ctx.sampleRate * 0.14);
+      var buf = wood.ctx.createBuffer(1, len, wood.ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for(var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      wood.noise = buf;
+    }
+    var o = wood.ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(460, now);
+    o.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+    var cg = wood.ctx.createGain();
+    cg.gain.setValueAtTime(0.0001, now);
+    cg.gain.exponentialRampToValueAtTime(0.55, now + 0.006);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    var f = wood.ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 900;
+    o.connect(cg); cg.connect(f); f.connect(wood.ctx.destination);
+    o.start(now); o.stop(now + 0.16);
+    var src = wood.ctx.createBufferSource();
+    src.buffer = wood.noise;
+    var ng = wood.ctx.createGain();
+    ng.gain.setValueAtTime(0.32, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    var nf = wood.ctx.createBiquadFilter();
+    nf.type = 'bandpass'; nf.frequency.value = 780; nf.Q.value = 1.1;
+    src.connect(nf); nf.connect(ng); ng.connect(wood.ctx.destination);
+    src.start(now);
+  } catch(e){}
+}
+function haptic(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch(e){} }
 
 /* ---------- data ---------- */
 function loadState(){
@@ -376,18 +572,26 @@ function weekTotalOf(sutraId){
   var ws = weekStart(), t = todayStr();
   return sumOf(S.entries.filter(function(e){ return e.sutraId === sutraId && e.date >= ws && e.date <= t; }));
 }
-function addBatch(n){
-  if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return; }
+function addBatch(n, sutraId, opts){
+  if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return false; }
   var sutra = currentSutra();
+  if(sutraId){
+    sutra = S.sutras.filter(function(x){ return x.id === sutraId; })[0] || sutra;
+  }
+  var prevToday = todayOf(sutra.id);
   try {
     S = PD.addEntry(S, { date: todayStr(), sutraId: sutra.id, count: n, createdAt: new Date().toISOString() });
-  } catch(e){ toast('请稍后再试'); return; }
+  } catch(e){ toast('请稍后再试'); return false; }
   saveState();
   render();
   var el = $('countNum');
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
+  if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  var target = Math.max(0, Number(sutra.target) || 0);
+  var nowToday = todayOf(sutra.id);
+  if(opts && opts.remind === 'cross' && target > 0 && prevToday < target && nowToday >= target && dzRemindOn() && !todaysDedications().length){
+    toast('今日目标已圆满，记得回向');
+  }
+  return true;
 }
 function undoLast(){
   var sutra = currentSutra(), t = todayStr();
@@ -407,15 +611,24 @@ function deleteEntry(id, silent){
 
 /* ---------- render ---------- */
 function renderSutras(){
+  var curId = currentSutra().id;
   var html = S.sutras.map(function(s){
     var today = todayOf(s.id);
-    return '<button class="s-chip' + (s.id === currentSutra().id ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
-      esc(s.name) + '<span class="n">' + fmt(today) + '</span></button>';
+    var isOn = s.id === curId;
+    return '<button class="s-chip' + (isOn ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
+      esc(s.name) + '<span class="n">' + fmt(today) + '</span>' +
+      (isOn && hasTextFor(s) ? '<span class="chip-read" data-read="1">读经</span>' : '') + '</button>';
   }).join('');
   html += '<button class="s-chip add" id="addSutraChip">＋ 添加经咒</button>';
   $('sutraBar').innerHTML = html;
   Array.prototype.forEach.call($('sutraBar').querySelectorAll('[data-sutra]'), function(b){
-    b.addEventListener('click', function(){ selectSutra(b.getAttribute('data-sutra')); });
+    b.addEventListener('click', function(ev){
+      if(ev.target && ev.target.getAttribute && ev.target.getAttribute('data-read')){
+        openReader(currentSutra());
+        return;
+      }
+      selectSutra(b.getAttribute('data-sutra'));
+    });
   });
   $('addSutraChip').addEventListener('click', openSettings);
   // keep selected chip visible
@@ -446,9 +659,15 @@ function renderBatches(){
   var s = currentSutra(), t = todayStr();
   var list = S.entries.filter(function(e){ return e.sutraId === s.id && e.date === t; })
     .sort(function(a,b){ return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0; });
-  $('batchList').innerHTML = list.map(function(e){
+  var shown = list.slice(-12);
+  var html = shown.map(function(e){
     return '<span class="batch"><b>' + fmt(e.count) + '</b> 遍<button class="x" data-del="' + esc(e.id) + '" aria-label="删除这一笔">×</button></span>';
   }).join('');
+  if(list.length > shown.length){
+    var rest = list.slice(0, list.length - shown.length);
+    html = '<span class="batch more">今天更早 ' + fmt(rest.length) + ' 笔 · 共 ' + fmt(sumOf(rest)) + ' 遍（撤销上一笔可逐笔回退）</span>' + html;
+  }
+  $('batchList').innerHTML = html;
   Array.prototype.forEach.call($('batchList').querySelectorAll('[data-del]'), function(b){
     b.addEventListener('click', function(){ deleteEntry(b.getAttribute('data-del')); });
   });
@@ -493,11 +712,30 @@ function renderDate(){
   $('dateText').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + wd[now.getDay()];
 }
 
+function renderDz(){
+  var card = $('dzCard'), txt = $('dzText');
+  if(!card) return;
+  var list = todaysDedications(), total = todayAllTotal();
+  card.classList.remove('pending', 'done', 'idle');
+  if(list.length){
+    card.classList.add('done');
+    var last = list[list.length - 1];
+    txt.innerHTML = '今日已回向 <b>' + list.length + '</b> 次' + (last.target ? ' · 最近：' + esc(last.target) : '');
+  } else if(total > 0){
+    card.classList.add('pending');
+    txt.innerHTML = '今日已念 <b>' + fmt(total) + '</b> 遍，尚未回向<span class="sub">念完记得把功德回向出去</span>';
+  } else {
+    card.classList.add('idle');
+    txt.textContent = '今天还没有念诵记录';
+  }
+}
+
 function render(){
   renderDate();
   renderSutras();
   renderCounter();
   renderBatches();
+  renderDz();
   renderStats();
   renderHistory();
 }
@@ -544,6 +782,338 @@ function pickImport(){
   f.click();
 }
 
+/* ---------- 回向 ---------- */
+function renderTplRows(){
+  if(!S.dedicationTemplates.length) return '<div class="note">还没有常用回向。写好回向文后点「把这段存为常用」，以后可一键填入，字数不限。</div>';
+  return S.dedicationTemplates.map(function(t){
+    return '<div class="tpl-row"><span class="tn">' + esc(t.name) + '</span>' +
+      '<button type="button" data-apply="' + esc(t.id) + '">填入</button>' +
+      '<button type="button" class="rm" data-rmtpl="' + esc(t.id) + '">删除</button></div>';
+  }).join('');
+}
+function openDedication(){
+  var list = todaysDedications().slice().reverse();
+  var savedTarget = lsGet(LS_DZ_TARGET, '');
+  var savedText = lsGet(LS_DZ_TEXT, '');
+  var html = '<div class="mask" id="dzMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="回向">' +
+    '<div class="sheet-head"><h3>回向</h3><button id="closeDz">关闭</button></div>' +
+    '<div class="dz-verse"><span class="v-first">回　向　偈</span>' + DZ_VERSE.map(esc).join('<br>') + '</div>' +
+    '<div class="field"><label class="lb" for="dzTarget">回向给谁（可留空，默认为法界一切众生）</label>' +
+      '<input type="text" id="dzTarget" maxlength="120" value="' + esc(savedTarget) + '" placeholder="例如：母亲、法界一切众生" autocomplete="off">' +
+      '<div class="dz-chips" id="dzQuick">' + DZ_QUICK.map(function(q){ return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div class="field"><label class="lb" for="dzTextarea">回向文（可以写很多字，写多长都行，可分段）</label>' +
+      '<textarea id="dzTextarea" rows="7" placeholder="愿以此功德，回向给……&#10;可以写很多字，也可以写好几段。">' + esc(savedText) + '</textarea>' +
+      '<button type="button" id="dzSaveTpl" style="width:100%;margin-top:10px;padding:10px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink-2)">把这段存为常用（自定義添加）</button>' +
+    '</div>' +
+    '<div class="field"><div class="lb">常用回向</div><div id="dzTplList">' + renderTplRows() + '</div></div>' +
+    '<button class="btn-primary" id="dzSave">回向圆满</button>' +
+    (list.length ? '<div class="sec" style="margin-top:20px"><div class="ttl">今日已回向 ' + list.length + ' 次</div><div class="dz-list">' + list.map(function(d){
+      var dt = new Date(d.createdAt);
+      var hh = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+      return '<div class="dz-item"><span class="t">' + hh + '</span><div><span class="n">' + esc(d.target || '法界一切众生') + '</span>' + (d.text ? '<div class="dtxt">' + esc(d.text) + '</div>' : '') + '</div></div>';
+    }).join('') + '</div></div>' : '') +
+    '<div class="note" style="margin-top:14px">回向记录和常用回向只保存在这台设备，会随导出备份一起保存。</div>' +
+  '</div></div>';
+  $('sheetRoot').innerHTML = html;
+
+  var mask = $('dzMask');
+  function closeDz(){ closeSheet(); }
+  function refreshTpl(){
+    $('dzTplList').innerHTML = renderTplRows();
+    bindTpl();
+  }
+  function bindTpl(){
+    Array.prototype.forEach.call(mask.querySelectorAll('[data-apply]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-apply');
+        var t = S.dedicationTemplates.filter(function(x){ return x.id === id; })[0];
+        if(!t) return;
+        if(t.target) $('dzTarget').value = t.target;
+        $('dzTextarea').value = t.text || '';
+        toast('已填入「' + t.name + '」');
+      });
+    });
+    Array.prototype.forEach.call(mask.querySelectorAll('[data-rmtpl]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-rmtpl');
+        var t = S.dedicationTemplates.filter(function(x){ return x.id === id; })[0];
+        if(!t) return;
+        if(!confirm('删除常用回向「' + t.name + '」？')) return;
+        S = Object.assign({}, S, { dedicationTemplates: S.dedicationTemplates.filter(function(x){ return x.id !== id; }) });
+        saveState(); refreshTpl(); toast('已删除常用回向');
+      });
+    });
+  }
+  $('closeDz').addEventListener('click', closeDz);
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
+  Array.prototype.forEach.call(mask.querySelectorAll('#dzQuick [data-q]'), function(b){
+    b.addEventListener('click', function(){ $('dzTarget').value = b.getAttribute('data-q'); });
+  });
+  bindTpl();
+
+  $('dzSaveTpl').addEventListener('click', function(){
+    var text = ($('dzTextarea').value || '').trim();
+    var target = ($('dzTarget').value || '').trim();
+    if(!text && !target){ toast('请先写回向文或回向对象'); return; }
+    var defName = target || text.replace(/\s+/g, '').slice(0, 10);
+    var name = window.prompt('给这段回向起个名字（以后可一键填入）', defName);
+    if(name === null) return;
+    name = String(name).trim() || defName;
+    S = Object.assign({}, S, { dedicationTemplates: S.dedicationTemplates.concat([{
+      id: 'tpl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name: name, text: text, target: target
+    }]) });
+    saveState(); refreshTpl(); toast('已存为常用「' + name + '」');
+  });
+
+  $('dzSave').addEventListener('click', function(){
+    var target = ($('dzTarget').value || '').trim();
+    var text = ($('dzTextarea').value || '').trim();
+    var rec = { id: 'dz-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: todayStr(), createdAt: new Date().toISOString(), target: target, text: text };
+    S = Object.assign({}, S, { dedications: S.dedications.concat([rec]) });
+    saveState();
+    lsSet(LS_DZ_TARGET, target);
+    lsSet(LS_DZ_TEXT, text);
+    closeSheet(); render();
+    toast(target ? '已回向给 ' + target : '已回向，愿功德普及一切');
+  });
+}
+
+/* ---------- 经文贴入 ---------- */
+function openTextEditor(id){
+  var s = S.sutras.filter(function(x){ return x.id === id; })[0];
+  if(!s) return;
+  var custom = S.texts[String(id)] || null;
+  var builtin = SUTRA_TEXTS[s.name] || null;
+  var titleVal = custom ? custom.title : (builtin ? (builtin.title || s.name) : s.name);
+  var subVal = custom ? custom.sub : (builtin ? (builtin.sub || '') : '');
+  var bodyVal = custom ? custom.body : '';
+  $('sheetRoot').innerHTML = '<div class="mask" id="txtMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="经文">' +
+    '<div class="sheet-head"><h3>经文 · ' + esc(s.name) + '</h3><button id="closeTxt">关闭</button></div>' +
+    (builtin
+      ? '<div class="note" style="margin-bottom:12px">「' + esc(s.name) + '」已内置旧版全文。这里留空就用内置全文；贴入自己的版本并保存，会优先显示你贴的版本。</div>'
+      : '<div class="note" style="margin-bottom:12px">把经文正文贴到下面，保存后经咒上会出现「读经」按钮。段落之间空一行，或每行一段；字数不限，只存在这台设备。</div>') +
+    '<label class="field"><span class="lb">标题</span><input type="text" id="txtTitle" value="' + esc(titleVal) + '" placeholder="例如：金刚般若波罗蜜经"></label>' +
+    '<label class="field"><span class="lb">译者 / 副题（可留空）</span><input type="text" id="txtSub" value="' + esc(subVal) + '" placeholder="例如：姚秦三藏法师鸠摩罗什译"></label>' +
+    '<label class="field"><span class="lb">经文正文</span><textarea id="txtBody" rows="10" placeholder="在此贴入经文全文……">' + esc(bodyVal) + '</textarea></label>' +
+    '<div class="btn-row"><button class="primary" id="txtSave">保存经文</button>' + (custom ? '<button id="txtClear">清除贴入</button>' : '') + '</div>' +
+  '</div></div>';
+  var mask = $('txtMask');
+  $('closeTxt').addEventListener('click', closeSheet);
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
+  $('txtSave').addEventListener('click', function(){
+    var body = ($('txtBody').value || '').split(String.fromCharCode(13)).join('').trim();
+    if(!body){ toast('请先贴入经文正文'); return; }
+    var nextTexts = Object.assign({}, S.texts);
+    nextTexts[String(id)] = {
+      title: ($('txtTitle').value || '').trim() || s.name,
+      sub: ($('txtSub').value || '').trim(),
+      body: body,
+      updatedAt: new Date().toISOString()
+    };
+    S = Object.assign({}, S, { texts: nextTexts });
+    saveState(); render(); closeSheet();
+    toast('经文已保存，点经咒上的「读经」开始阅读');
+  });
+  if($('txtClear')){
+    $('txtClear').addEventListener('click', function(){
+      if(!confirm('清除「' + s.name + '」自己贴入的经文？' + (builtin ? '清除后将使用内置全文。' : '清除后「读经」按钮会消失。'))) return;
+      var nextTexts = Object.assign({}, S.texts);
+      delete nextTexts[String(id)];
+      S = Object.assign({}, S, { texts: nextTexts });
+      saveState(); render(); closeSheet();
+      toast('已清除贴入的经文');
+    });
+  }
+}
+
+/* ---------- 读经阅读器 ---------- */
+var R = null;
+function readerPrefs(){
+  try { return JSON.parse(lsGet(LS_READER, '{}')) || {}; } catch(e){ return {}; }
+}
+function saveReaderPrefs(){
+  if(!R) return;
+  var p = readerPrefs();
+  p.size = R.size; p.paged = R.paged;
+  p.pos = p.pos || {}; p.pos[R.sutraId] = R.idx;
+  p.marks = p.marks || {}; p.marks[R.sutraId] = R.marks;
+  lsSet(LS_READER, JSON.stringify(p));
+}
+function openReader(sutra){
+  var t = getSutraText(sutra);
+  if(!t || !t.pars || !t.pars.length){ toast('这个经咒还没有经文，请先在设置里贴入'); return; }
+  var p = readerPrefs();
+  var marks = (p.marks && Array.isArray(p.marks[sutra.id])) ? p.marks[sutra.id].filter(function(i){ return Number.isInteger(i) && i >= 0 && i < t.pars.length; }) : [];
+  R = {
+    sutraId: sutra.id, name: sutra.name,
+    title: t.title || sutra.name, sub: t.sub || '',
+    pars: t.pars, end: t.end || ((t.title || sutra.name) + '　終'),
+    idx: 0, size: Number(p.size) || 24, paged: p.paged !== false, marks: marks.slice().sort(function(a, b){ return a - b; })
+  };
+  if(R.paged){
+    var saved = (p.pos && p.pos[sutra.id] !== undefined) ? Number(p.pos[sutra.id]) : 0;
+    R.idx = Math.max(0, Math.min(R.pars.length, Number.isFinite(saved) ? Math.floor(saved) : 0));
+  }
+  $('readerRoot').innerHTML = '<div class="reader paged" id="reader">' +
+    '<div class="reader-head"><div class="ttl" id="rdTitle">' + esc(R.title) + '</div><button class="close" id="rdClose">关闭</button></div>' +
+    '<div class="reader-tools"><span class="st" id="rdStatus"></span>' +
+      '<button class="fbtn" id="rdMode">分页</button>' +
+      '<button class="fbtn" id="rdSmall">A−</button><button class="fbtn" id="rdBig">A＋</button>' +
+      '<button class="fbtn" id="rdMarkBtn">书签</button><button class="fbtn" id="rdMarks">书签 <span id="rdMarkCount">0</span></button>' +
+    '</div>' +
+    '<div class="reader-body" id="rdBody"></div>' +
+    '<div class="reader-foot"><button id="rdPrev">上一段</button><button id="rdNext">下一段</button><button class="done" id="rdDone">读毕 · 记 1 遍</button></div>' +
+  '</div>';
+  document.body.style.overflow = 'hidden';
+  closeSheet();
+  bindReaderEvents();
+  renderReader();
+  saveReaderPrefs();
+}
+function bindReaderEvents(){
+  $('rdClose').addEventListener('click', closeReader);
+  $('rdPrev').addEventListener('click', function(){ readerGo(-1); });
+  $('rdNext').addEventListener('click', function(){ readerGo(1); });
+  $('rdMode').addEventListener('click', function(){
+    R.paged = !R.paged;
+    if(!R.paged) R.idx = Math.max(0, Math.min(R.idx, R.pars.length - 1));
+    saveReaderPrefs(); renderReader();
+  });
+  $('rdSmall').addEventListener('click', function(){
+    R.size = Math.max(16, R.size - 2); saveReaderPrefs(); renderReader();
+  });
+  $('rdBig').addEventListener('click', function(){
+    R.size = Math.min(36, R.size + 2); saveReaderPrefs(); renderReader();
+  });
+  $('rdMarkBtn').addEventListener('click', function(){ toggleMark(R.idx); });
+  $('rdMarks').addEventListener('click', openMarks);
+  $('rdDone').addEventListener('click', function(){
+    if(!R) return;
+    if(addBatch(1, R.sutraId, { remind: 'cross' })){
+      saveReaderPrefs();
+      toast('已记 1 遍' + (dzRemindOn() && !todaysDedications().length ? '，念完记得回向' : ''));
+    }
+  });
+  document.addEventListener('keydown', onReaderKey);
+}
+function onReaderKey(e){
+  if(!R) return;
+  if($('sheetRoot').innerHTML) return;
+  if(e.key === 'Escape'){ closeReader(); return; }
+  if(e.key === 'ArrowLeft'){ readerGo(-1); }
+  else if(e.key === 'ArrowRight'){ readerGo(1); }
+  else if((e.key === ' ' || e.key === 'PageDown') && R.paged){ e.preventDefault(); readerGo(1); }
+}
+function readerGo(d){
+  if(!R || !R.paged) return;
+  var next = R.idx + d;
+  if(next < 0) next = 0;
+  if(next > R.pars.length) next = R.pars.length;
+  if(next === R.idx) return;
+  R.idx = next;
+  saveReaderPrefs();
+  renderReader();
+}
+function renderReader(){
+  if(!R) return;
+  var rd = $('reader'); if(!rd) return;
+  rd.classList.toggle('paged', R.paged);
+  rd.classList.toggle('hide-prev', R.paged && R.idx === 0);
+  rd.style.setProperty('--rf', R.size + 'px');
+  $('rdMode').textContent = R.paged ? '分页' : '滚动';
+  $('rdMode').classList.toggle('on', R.paged);
+  $('rdMarkCount').textContent = R.marks.length;
+  var mk = {};
+  R.marks.forEach(function(i){ mk[i] = true; });
+  var html = '';
+  if(!R.paged){
+    html += '<div class="reader-title">' + esc(R.title) + '</div>' + (R.sub ? '<div class="reader-trans">' + esc(R.sub) + '</div>' : '');
+  }
+  html += R.pars.map(function(p, i){
+    var cls = 'reader-par' + (mk[i] ? ' marked' : '') + ((R.paged && i === R.idx) ? ' cur' : '');
+    return '<div class="' + cls + '" data-par="' + i + '" style="font-size:' + R.size + 'px">' + esc(p) + '</div>';
+  }).join('');
+  html += '<div class="reader-end' + ((R.paged && R.idx >= R.pars.length) ? ' show-end' : '') + '" id="rdEnd">' + esc(R.end) + '</div>';
+  var body = $('rdBody');
+  body.innerHTML = html;
+  Array.prototype.forEach.call(body.querySelectorAll('[data-par]'), function(el){
+    el.addEventListener('click', function(){ toggleMark(Number(el.getAttribute('data-par'))); });
+  });
+  $('rdStatus').textContent = R.paged
+    ? (R.idx >= R.pars.length ? '圆满 · 共 ' + R.pars.length + ' 段' : '第 ' + (R.idx + 1) + ' / ' + R.pars.length + ' 段')
+    : '共 ' + R.pars.length + ' 段 · 点段落可加书签';
+  $('rdMarkBtn').classList.toggle('on', R.idx < R.pars.length && !!mk[R.idx]);
+  $('rdNext').style.visibility = (R.paged && R.idx >= R.pars.length) ? 'hidden' : '';
+  if(R.paged){
+    var cur = body.querySelector('.reader-par.cur');
+    if(cur && cur.scrollIntoView){ try { cur.scrollIntoView({ block: 'center' }); } catch(e){} }
+  }
+}
+function toggleMark(i){
+  if(!R || i < 0 || i >= R.pars.length) return;
+  var at = R.marks.indexOf(i);
+  if(at >= 0) R.marks.splice(at, 1); else R.marks.push(i);
+  R.marks.sort(function(a, b){ return a - b; });
+  saveReaderPrefs();
+  var el = $('rdBody').querySelector('[data-par="' + i + '"]');
+  if(el) el.classList.toggle('marked', R.marks.indexOf(i) >= 0);
+  $('rdMarkCount').textContent = R.marks.length;
+  $('rdMarkBtn').classList.toggle('on', R.idx < R.pars.length && R.marks.indexOf(R.idx) >= 0);
+}
+function openMarks(){
+  if(!R) return;
+  var marks = R.marks.slice().sort(function(a, b){ return a - b; });
+  var html = '<div class="mask above" id="marksMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="书签">' +
+    '<div class="sheet-head"><h3>书签</h3><button id="closeMarks">关闭</button></div>';
+  if(!marks.length){
+    html += '<div class="note">还没有书签。读到某一段时点上方「书签」，或直接点那段文字，就能存下位置。</div>';
+  } else {
+    html += '<div>' + marks.map(function(i){
+      var txt = (R.pars[i] || '').slice(0, 24);
+      return '<div class="tpl-row"><span class="tn">第 ' + (i + 1) + ' 段 · ' + esc(txt) + '…</span>' +
+        '<button type="button" data-jump="' + i + '">跳转</button>' +
+        '<button type="button" class="rm" data-rmmark="' + i + '">删除</button></div>';
+    }).join('') + '</div>';
+  }
+  html += '</div></div>';
+  $('sheetRoot').innerHTML = html;
+  document.addEventListener('keydown', onEsc);
+  $('closeMarks').addEventListener('click', closeSheet);
+  $('marksMask').addEventListener('click', function(e){ if(e.target === $('marksMask')) closeSheet(); });
+  Array.prototype.forEach.call($('marksMask').querySelectorAll('[data-jump]'), function(b){
+    b.addEventListener('click', function(){
+      var i = Number(b.getAttribute('data-jump'));
+      if(R.paged){ R.idx = i; saveReaderPrefs(); closeSheet(); renderReader(); }
+      else {
+        closeSheet();
+        var el = $('rdBody').querySelector('[data-par="' + i + '"]');
+        if(el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+      }
+    });
+  });
+  Array.prototype.forEach.call($('marksMask').querySelectorAll('[data-rmmark]'), function(b){
+    b.addEventListener('click', function(){
+      var i = Number(b.getAttribute('data-rmmark'));
+      R.marks = R.marks.filter(function(v){ return v !== i; });
+      saveReaderPrefs(); renderReader(); openMarks();
+    });
+  });
+}
+function closeReader(){
+  if(!R) return;
+  saveReaderPrefs();
+  R = null;
+  document.removeEventListener('keydown', onReaderKey);
+  $('readerRoot').innerHTML = '';
+  document.body.style.overflow = '';
+  if($('sheetRoot').innerHTML) closeSheet();
+  render();
+}
+
 /* ---------- settings sheet ---------- */
 function closeSheet(){
   $('sheetRoot').innerHTML = '';
@@ -556,6 +1126,7 @@ function openSettings(){
   var target = Math.max(1, Number(s.target) || 108);
   var sutraRows = S.sutras.map(function(x){
     return '<div class="row"><input type="text" maxlength="20" value="' + esc(x.name) + '" data-rename="' + esc(x.id) + '" aria-label="经咒名称">' +
+      '<button class="del" data-text="' + esc(x.id) + '" style="color:#7d5a1e;background:#faf2e2;border-color:#ecdcc4" title="贴入或查看经文">经文' + (hasTextFor(x) ? '✓' : '') + '</button>' +
       (S.sutras.length > 1 ? '<button class="del" data-delsutra="' + esc(x.id) + '">删除</button>' : '') + '</div>';
   }).join('');
 
@@ -573,7 +1144,13 @@ function openSettings(){
       '<div class="sec"><div class="ttl">经咒管理</div>' +
         '<div id="sutraRows">' + sutraRows + '</div>' +
         '<div class="inline" style="margin-top:12px"><input type="text" id="newSutraName" maxlength="20" placeholder="添加新的经咒名称" autocomplete="off"><button id="addSutra">添加</button></div>' +
-        '<div class="note" style="margin-top:10px">改名只改显示名称。删除经咒会同时删掉该经咒在本机的全部记录，删前建议先导出备份。</div>' +
+        '<div class="note" style="margin-top:10px">改名只改显示名称。删除经咒会同时删掉该经咒在本机的全部记录，删前建议先导出备份。点「经文」可贴入该经咒的经文全文，读经时使用（字数不限，只存本机）。</div>' +
+      '</div>' +
+
+      '<div class="sec"><div class="ttl">木鱼与回向提醒</div>' +
+        '<div class="rem-row"><div><div class="rl">木鱼音效</div><div class="rh">轻点大圈时敲一声木鱼</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
+        '<div class="rem-row"><div><div class="rl">念完提醒回向</div><div class="rh">记满或手动记一笔后，提醒回向</div></div><div class="switch' + (dzRemindOn() ? ' on' : '') + '" id="dzRemindSw" role="switch" aria-checked="' + (dzRemindOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
+        '<div class="btn-row" style="margin-top:8px"><button id="testWood">试听木鱼声</button></div>' +
       '</div>' +
 
       '<div class="sec"><div class="ttl">数据与备份</div>' +
@@ -616,6 +1193,23 @@ function openSettings(){
       saveState(); render(); toast('已改名');
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-text]'), function(btn){
+    btn.addEventListener('click', function(){ openTextEditor(btn.getAttribute('data-text')); });
+  });
+  function bindSwitch(el, onFn, setFn){
+    if(!el) return;
+    function toggle(){
+      var next = !onFn();
+      setFn(next);
+      el.classList.toggle('on', next);
+      el.setAttribute('aria-checked', next ? 'true' : 'false');
+    }
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+  }
+  bindSwitch($('woodSw'), woodOn, function(v){ lsSet(LS_WOOD, v ? '1' : '0'); wood.on = v; });
+  bindSwitch($('dzRemindSw'), dzRemindOn, function(v){ lsSet(LS_DZ_ON, v ? '1' : '0'); });
+  $('testWood').addEventListener('click', function(){ wood.on = woodOn(); knockWood(true); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-delsutra]'), function(btn){
     btn.addEventListener('click', function(){
       var id = btn.getAttribute('data-delsutra');
@@ -671,10 +1265,15 @@ function updateInstallUI(){
 }
 
 /* ---------- events & boot ---------- */
-$('counterBtn').addEventListener('click', function(){ addBatch(1); });
+$('counterBtn').addEventListener('click', function(){
+  if(addBatch(1, null, { remind: 'cross' })){
+    knockWood(false);
+    haptic(9);
+  }
+});
 $('undoBtn').addEventListener('click', undoLast);
 Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function(b){
-  b.addEventListener('click', function(){ addBatch(Number(b.getAttribute('data-add'))); });
+  b.addEventListener('click', function(){ addBatch(Number(b.getAttribute('data-add')), null, { remind: 'cross' }); });
 });
 $('manualSave').addEventListener('mousedown', function(e){ e.preventDefault(); });
 $('manualSave').addEventListener('click', commitManual);
@@ -687,12 +1286,19 @@ function commitManual(){
   var n = Math.floor(Number(el.value));
   if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return; }
   el.value = '';
-  addBatch(n);
+  if(!addBatch(n, null, { remind: 'cross' })) return;
+  var s = currentSutra();
+  if(dzRemindOn() && !todaysDedications().length){
+    toast('已记 ' + fmt(n) + ' 遍 · 今日 ' + fmt(todayOf(s.id)) + ' 遍，念完记得回向');
+  } else {
+    toast('已记 ' + fmt(n) + ' 遍');
+  }
 }
 $('settingsBtn').addEventListener('click', openSettings);
 $('footSettings').addEventListener('click', openSettings);
 $('footExport').addEventListener('click', exportJSON);
 $('footImport').addEventListener('click', pickImport);
+$('dzBtn').addEventListener('click', openDedication);
 $('importFile').addEventListener('change', function(){
   var f = this.files && this.files[0];
   if(!f) return;
@@ -722,6 +1328,7 @@ function registerSW(){
   }
 }
 
+wood.on = woodOn();
 S = loadState();
 render();
 updateInstallUI();
