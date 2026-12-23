@@ -949,7 +949,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224n';
+var APP_VER = '20261224o';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1405,28 +1405,44 @@ function playDing(ctx, t, strong){
   dingStrike(ctx, t, f1, vol, pan);
   dingStrike(ctx, t + 0.24, f2, vol * 0.55, -pan);
 }
-/* 滴滴：轻柔下雨声（不再尖锐、不调皮的雨珠）。低通柔化的绵密雨幕约 4.3 秒，音量缓缓起伏；雨珠改到中低音区、轻轻软软地落下，间隔约 0.35 秒 */
-var RAIN_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
-var RAIN_PATTERN = [0, 2, 1, 3, 2, 4, 3, 1, 2, 0, 4, 2, 3, 1, 0, 2];
-var RAIN_TIMES = [0.25, 0.62, 1.02, 1.38, 1.75, 2.12, 2.50, 2.86, 3.22, 3.55, 3.82];
+/* 滴滴：雨滴落在路面/地面的轻响（2026-12-24 第五轮再改）。低通柔化的轻微雨幕约 4.3 秒，17 颗错落雨滴改用中低音「触地 + 下沉」的短声：极短接触噪声 + 低中频本体，音高只向下微收，没有上揚啾聲；音量轻柔、节奏自然 */
+var RAIN_NOTES = [196.00, 220.00, 261.63, 293.66, 329.63, 392.00];
+var RAIN_PATTERN = [0, 2, 1, 3, 2, 4, 3, 1, 2, 0, 4, 2, 3, 1, 4, 2, 0, 3];
+var RAIN_TIMES = [0.18, 0.42, 0.67, 0.90, 1.14, 1.40, 1.64, 1.87, 2.11, 2.34, 2.58, 2.83, 3.07, 3.30, 3.54, 3.78, 4.02];
 function dropBlip(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
-  out.gain.exponentialRampToValueAtTime(peak, tt + 0.045);
-  out.gain.exponentialRampToValueAtTime(peak * 0.03, tt + 0.34);
-  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.44);
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.4;
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.005);
+  out.gain.exponentialRampToValueAtTime(peak * 0.28, tt + 0.055);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.22);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = 0.4;
   lp.connect(out);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
     out.connect(pn); pn.connect(sndBus(ctx));
   } else { out.connect(sndBus(ctx)); }
-  var o = ctx.createOscillator();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(f * 1.05, tt);
-  o.frequency.exponentialRampToValueAtTime(f * 0.92, tt + 0.16);
-  o.connect(lp);
-  o.start(tt); o.stop(tt + 0.46);
+  /* 低中频「滴」本体：落地后稍微下沉，不飙升 */
+  var o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 0.89, tt + 0.09);
+  var og = ctx.createGain();
+  og.gain.setValueAtTime(0.0001, tt);
+  og.gain.exponentialRampToValueAtTime(1, tt + 0.005);
+  og.gain.exponentialRampToValueAtTime(0.0001, tt + 0.20);
+  o.connect(og); og.connect(lp);
+  o.start(tt); o.stop(tt + 0.24);
+  /* 雨滴触地的一点点软噪声，不是尖锐水花 */
+  var len = Math.floor(ctx.sampleRate * 0.022);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++){
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+  }
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
+  var ng = ctx.createGain(); ng.gain.value = 0.42;
+  src.connect(bp); bp.connect(ng); ng.connect(lp);
+  src.start(tt);
 }
 function playRain(ctx, t, strong){
   if(!wood.rainBuf){
@@ -1441,23 +1457,23 @@ function playRain(ctx, t, strong){
   }
   var src = ctx.createBufferSource();
   src.buffer = wood.rainBuf;
-  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 240; hp.Q.value = 0.3;
-  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 0.38;
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180; hp.Q.value = 0.3;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.35;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
   var g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.115 : 0.088, t + 0.28);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.070 : 0.053, t + 1.05);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.12 : 0.092, t + 1.70);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.062 : 0.047, t + 2.55);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.105 : 0.080, t + 3.15);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.034 : 0.026, t + 3.85);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.075 : 0.058, t + 0.30);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.052 : 0.040, t + 1.05);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.078 : 0.060, t + 1.70);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.046 : 0.035, t + 2.55);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.070 : 0.054, t + 3.15);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.030 : 0.023, t + 3.85);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 4.25);
   src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g);
   if(ctx.createStereoPanner){
     var pan = ctx.createStereoPanner();
-    pan.pan.setValueAtTime(-0.35, t);
-    pan.pan.linearRampToValueAtTime(0.35, t + 4.05);
+    pan.pan.setValueAtTime(-0.22, t);
+    pan.pan.linearRampToValueAtTime(0.22, t + 4.05);
     g.connect(pan); pan.connect(sndBus(ctx));
   } else { g.connect(sndBus(ctx)); }
   src.start(t); src.stop(t + 4.3);
@@ -1467,8 +1483,8 @@ function playRain(ctx, t, strong){
   for(var k = 0; k < RAIN_TIMES.length; k++){
     var tt = t + RAIN_TIMES[k];
     var f = RAIN_NOTES[RAIN_PATTERN[(pos + k) % RAIN_PATTERN.length]];
-    var pk = (strong ? 0.032 : 0.025) * (0.55 + 0.45 * (((k * 3 + pos) % 7) / 6));
-    var pn = ((k % 2) ? 1 : -1) * (0.25 + 0.5 * (((k * 5 + pos) % 4) / 3));
+    var pk = (strong ? 0.060 : 0.047) * (0.58 + 0.42 * (((k * 3 + pos) % 7) / 6));
+    var pn = ((k % 2) ? 1 : -1) * (0.18 + 0.42 * (((k * 5 + pos) % 4) / 3));
     dropBlip(ctx, tt, f, pk, pn);
   }
 }
@@ -1520,34 +1536,51 @@ function playWave(ctx, t, strong){
   src.connect(bp);
   src.start(t); src.stop(t + 4.3);
 }
-/* 泡泡：轻柔气泡。C 大调五声音阶中低音区（C4 D4 E4 G4 A4），不玩花哨上扬，慢起慢落，舒緩放松 */
-var BUBBLE_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00];
-var BUBBLE_MELODY = [0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 3, 2, 3, 4, 1];
+/* 泡泡：清脆但柔和的泡泡破掉声（2026-12-24 第五轮按她要求改）。不是上扬的滑稽 bloop：每颗 = 极短气泡膜破裂噪声 + C 五声高音区（C6 D6 E6 G6）短促共鸣，音高只向下微收；三颗间隔 0.58 秒放慢一点，音量轻柔 */
+var BUBBLE_NOTES = [1046.50, 1174.66, 1318.51, 1567.98];
+var BUBBLE_MELODY = [0, 1, 1, 2, 2, 3, 1, 2, 0, 1, 2, 1, 3, 2, 1, 2];
 function bubbleBlip(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
-  out.gain.exponentialRampToValueAtTime(peak, tt + 0.06);
-  out.gain.exponentialRampToValueAtTime(peak * 0.035, tt + 0.50);
-  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.64);
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.Q.value = 0.4;
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.004);
+  out.gain.exponentialRampToValueAtTime(peak * 0.22, tt + 0.055);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.30);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.3;
   lp.connect(out);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
     out.connect(pn); pn.connect(sndBus(ctx));
   } else { out.connect(sndBus(ctx)); }
+  /* 短促破泡共鸣：只有向下一点点收掉，不向上滑，所以不滑稽 */
   var o = ctx.createOscillator(); o.type = 'sine';
-  o.frequency.setValueAtTime(f * 0.94, tt);
-  o.frequency.exponentialRampToValueAtTime(f * 1.05, tt + 0.22);
-  o.connect(lp);
-  o.start(tt); o.stop(tt + 0.68);
+  o.frequency.setValueAtTime(f, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 0.90, tt + 0.055);
+  var og = ctx.createGain();
+  og.gain.setValueAtTime(0.0001, tt);
+  og.gain.exponentialRampToValueAtTime(1, tt + 0.003);
+  og.gain.exponentialRampToValueAtTime(0.0001, tt + 0.16);
+  o.connect(og); og.connect(lp);
+  o.start(tt); o.stop(tt + 0.26);
+  /* 气泡膜「啵」的一下：26 毫秒薄噪声 */
+  var len = Math.floor(ctx.sampleRate * 0.026);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++){
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  }
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = 0.9;
+  var ng = ctx.createGain(); ng.gain.value = 0.55;
+  src.connect(bp); bp.connect(ng); ng.connect(lp);
+  src.start(tt);
 }
 function playBubble(ctx, t, strong){
   var pos = wood.bubbleStep % BUBBLE_MELODY.length;
   wood.bubbleStep = (pos + 3) % BUBBLE_MELODY.length;
-  var vol = strong ? 0.125 : 0.10;
-  var times = [0, 0.46, 0.94];
-  var gs = [0.70, 1, 0.60];
-  var ps = [-0.25, 0.15, 0.28];
+  var vol = strong ? 0.115 : 0.090;
+  var times = [0, 0.58, 1.16];
+  var gs = [0.78, 1, 0.72];
+  var ps = [-0.18, 0.12, 0.22];
   for(var k = 0; k < 3; k++){
     bubbleBlip(ctx, t + times[k], BUBBLE_NOTES[BUBBLE_MELODY[pos + k]], vol * gs[k], ps[k]);
   }
