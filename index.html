@@ -949,7 +949,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224p';
+var APP_VER = '20261224q';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1160,7 +1160,7 @@ function getSutraText(s){
 }
 
 /* ---------- 音效：敲敲 / 叮叮 / 铃铃 / 泡泡 / 噼啪(柴火) / 星星 / 磬磬 / 沙沙(海浪) ---------- */
-var wood = { on: true, ctx: null, last: 0, starBuf: null, rainBuf: null, waveBuf: null, waveBuf2: null, fireBuf: null, bus: null, bellStep: 0, starStep: 0, qingStep: 0, dingStep: 0, rainStep: 0, bubbleStep: 0, waveStep: 0 };
+var wood = { on: true, ctx: null, last: 0, starBuf: null, rainBuf: null, waveBuf: null, waveBuf2: null, fireBuf: null, bus: null, bellStep: 0, starStep: 0, qingStep: 0, dingStep: 0, rainStep: 0, bubbleStep: 0, waveStep: 0, qingUntil: 0 };
 function soundMode(){
   var v = lsGet(LS_SOUND, 'wood');
   if(v === 'drip' || v === 'rain') v = 'fire';
@@ -1331,44 +1331,89 @@ function playStar(ctx, t, strong){
     o.start(tt); o.stop(tt + 1.16); o2.start(tt); o2.stop(tt + 0.68);
   }
 }
-/* 磬磬：颂钵长音，改用中国五声音阶 G 宫（G A B D E = 宫商角徵羽），避开 4、7 半音与下行的悲伤感；尾音约 6.6 秒 */
-var QING_NOTES = [392.00, 440.00, 493.88, 587.33, 659.25];
-var QING_MELODY = [0, 1, 2, 3, 2, 4, 3, 2, 3, 1, 2, 0];
-function playQing(ctx, t, strong){
-  var pos = wood.qingStep % QING_MELODY.length;
-  wood.qingStep = (pos + 1) % QING_MELODY.length;
-  var f = QING_NOTES[QING_MELODY[pos]];
+/* 磬磬：《雲山月影》——D 宫调式五声（1=D 2=E 3=F# 5=A 6=B），4/4 拍、♩=45。
+   简谱 5 6 1̇ 6 5 3 2 1，时值 ♩ ♩ 𝅗𝅥 ♩ ♩ 𝅗𝅥 ♩ 𝅝；每个音缓慢敲击、让颂钵自然延续；
+   前四音像山间薄雾慢慢升起，后四音逐渐沉静回到大地，最后的 1 降八度作低沉长音收尾；
+   底下加一层很轻的 D3+A3 低频持续共鸣。整段约 20.4 秒，播完才会重新开始。 */
+var QING_TUNE = [
+  { f: 440.00, beats: 1, v: 0.80 },  /* 5  A4 */
+  { f: 493.88, beats: 1, v: 0.88 },  /* 6  B4 */
+  { f: 587.33, beats: 2, v: 1.00 },  /* 1̇ D5 */
+  { f: 493.88, beats: 1, v: 0.92 },  /* 6  B4 */
+  { f: 440.00, beats: 1, v: 0.84 },  /* 5  A4 */
+  { f: 369.99, beats: 2, v: 0.78 },  /* 3  F#4 */
+  { f: 329.63, beats: 1, v: 0.72 },  /* 2  E4 */
+  { f: 146.83, beats: 4, v: 1.05 }   /* 1  D3：降八度低沉长音 */
+];
+var QING_PAN = [-0.12, 0.10, 0.16, 0.08, -0.06, -0.14, 0.05, 0.0];
+function qingStrike(ctx, tt, f, vol, ring, strong, pan){
   var env = ctx.createGain();
-  env.gain.setValueAtTime(0.0001, t);
-  env.gain.exponentialRampToValueAtTime(strong ? 0.24 : 0.19, t + 0.02);
-  env.gain.exponentialRampToValueAtTime(strong ? 0.17 : 0.134, t + 0.75);
-  env.gain.exponentialRampToValueAtTime(strong ? 0.015 : 0.012, t + 4.9);
-  env.gain.exponentialRampToValueAtTime(0.0001, t + 6.6);
-  env.connect(sndBus(ctx));
+  var peak = (strong ? 0.17 : 0.135) * vol;
+  var k = ring / 6.6;
+  env.gain.setValueAtTime(0.0001, tt);
+  env.gain.exponentialRampToValueAtTime(peak, tt + 0.06);
+  env.gain.exponentialRampToValueAtTime(peak * 0.72, tt + 1.1 * k);
+  env.gain.exponentialRampToValueAtTime(peak * 0.42, tt + 2.6 * k);
+  env.gain.exponentialRampToValueAtTime(peak * 0.17, tt + 4.6 * k);
+  env.gain.exponentialRampToValueAtTime(0.0001, tt + ring);
+  if(ctx.createStereoPanner){
+    var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
+    env.connect(pn); pn.connect(sndBus(ctx));
+  } else { env.connect(sndBus(ctx)); }
   var partials = [[1, 1], [2.0, 0.30], [3.0, 0.13], [4.0, 0.06], [5.0, 0.03]];
   partials.forEach(function(p, i){
     var dets = i < 2 ? [0.9987, 1.0013] : [1];
     dets.forEach(function(dt){
       var o = ctx.createOscillator();
       o.type = 'sine';
-      o.frequency.setValueAtTime(f * p[0] * dt, t);
+      o.frequency.setValueAtTime(f * p[0] * dt, tt);
       var g = ctx.createGain();
-      g.gain.setValueAtTime((dets.length > 1 ? 0.5 : 1) * p[1], t);
+      g.gain.setValueAtTime((dets.length > 1 ? 0.5 : 1) * p[1], tt);
       o.connect(g); g.connect(env);
-      o.start(t); o.stop(t + 6.65);
+      o.start(tt); o.stop(tt + ring + 0.05);
     });
   });
-  var len = Math.floor(ctx.sampleRate * 0.03);
+  /* 很轻的软木槌触感 */
+  var len = Math.floor(ctx.sampleRate * 0.032);
   var b = ctx.createBuffer(1, len, ctx.sampleRate);
   var d = b.getChannelData(0);
   for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
   var s = ctx.createBufferSource(); s.buffer = b;
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 440;
   var ng = ctx.createGain();
-  ng.gain.setValueAtTime(strong ? 0.11 : 0.085, t);
-  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  ng.gain.setValueAtTime((strong ? 0.060 : 0.046) * vol, tt);
+  ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.10);
   s.connect(lp); lp.connect(ng); ng.connect(sndBus(ctx));
-  s.start(t);
+  s.start(tt);
+}
+function playQing(ctx, t, strong, lock){
+  var beat = 60 / 45;
+  var at = 0;
+  var lastStart = 0;
+  for(var i = 0; i < QING_TUNE.length; i++){
+    var n = QING_TUNE[i];
+    var isLast = i === QING_TUNE.length - 1;
+    var ring = isLast ? 8.4 : 6.6;
+    lastStart = at;
+    qingStrike(ctx, t + at, n.f, n.v, ring, strong, QING_PAN[i]);
+    at += n.beats * beat;
+  }
+  var total = lastStart + 8.4;
+  if(lock) wood.qingUntil = t + total - 0.15;
+  /* 低層：很輕的 D3 + A3 持續共鳴，像低頻頌缽墊底 */
+  var dr = ctx.createGain();
+  dr.gain.setValueAtTime(0.0001, t);
+  dr.gain.linearRampToValueAtTime(strong ? 0.032 : 0.026, t + 2.4);
+  dr.gain.linearRampToValueAtTime(strong ? 0.028 : 0.022, t + total - 4.2);
+  dr.gain.exponentialRampToValueAtTime(0.0001, t + total);
+  dr.connect(sndBus(ctx));
+  [[146.83, 0.68], [220.00, 0.32]].forEach(function(p){
+    var o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(p[0], t);
+    var g = ctx.createGain(); g.gain.setValueAtTime(p[1], t);
+    o.connect(g); g.connect(dr);
+    o.start(t); o.stop(t + total + 0.05);
+  });
 }
 /* 叮叮：玻璃风铃/三角铁。两音间距放慢到 0.24 秒、尾音延长到约 1.1 秒，透明轻盈，属于短音组里较长的一组 */
 var DING_NOTES = [1567.98, 1760.00, 2093.00, 2349.32, 2637.02];
@@ -1672,7 +1717,7 @@ function knockWood(test){
     wood.last = now || 0.001;
     if(mode === 'bell') playBell(ctx, now, !!test);
     else if(mode === 'star') playStar(ctx, now, !!test);
-    else if(mode === 'qing') playQing(ctx, now, !!test);
+    else if(mode === 'qing'){ if(test || now >= (wood.qingUntil || 0)) playQing(ctx, now, !!test, !test); }
     else if(mode === 'ding') playDing(ctx, now, !!test);
     else if(mode === 'fire') playFire(ctx, now, !!test);
     else if(mode === 'wave') playWave(ctx, now, !!test);
