@@ -6,7 +6,7 @@ const VERSION = 1;
 const DEFAULT_SUTRA_ID = 'sutra-1';
 
 function createEmptyState(){
-  return { version: VERSION, sutras: [{ id: DEFAULT_SUTRA_ID, name: '念佛', target: 108, isPrimary: true }], entries: [], texts: {}, dedications: [], dedicationTemplates: [] };
+  return { version: VERSION, sutras: [], entries: [], texts: {}, dedications: [], dedicationTemplates: [] };
 }
 
 function validDate(value){
@@ -32,7 +32,8 @@ function validateState(value){
     if(!s || typeof s.id !== 'string' || !s.id || typeof s.name !== 'string' || !s.name.trim() || !Number.isSafeInteger(s.target) || s.target < 0 || typeof s.isPrimary !== 'boolean' || sutraIds.has(s.id)) throw new Error('backup format has invalid sutra data');
     sutraIds.add(s.id);
   }
-  if(!value.sutras.length || value.sutras.filter(s => s.isPrimary).length !== 1) throw new Error('backup format must contain one primary sutra');
+  if(value.sutras.filter(s => s.isPrimary).length > 1) throw new Error('backup format must contain one primary sutra');
+  if(value.sutras.length && value.sutras.filter(s => s.isPrimary).length !== 1) throw new Error('backup format must contain one primary sutra');
   for(const e of value.entries){
     if(!e || typeof e.id !== 'string' || !e.id || !validDate(e.date) || !sutraIds.has(String(e.sutraId)) || !Number.isSafeInteger(e.count) || e.count <= 0 || typeof e.createdAt !== 'string' || Number.isNaN(Date.parse(e.createdAt))) throw new Error('backup format has invalid entry data');
   }

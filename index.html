@@ -81,6 +81,9 @@
 
   /* sutra chips */
   .sutra-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+  body.no-sutra .counter-wrap,body.no-sutra .temple-entry,body.no-sutra .dz-card,body.no-sutra .streak-card,body.no-sutra .input-card,body.no-sutra .quick-row,body.no-sutra .batches,body.no-sutra .stats-row,body.no-sutra .all-note,body.no-sutra .history-card{display:none !important}
+  body.no-sutra #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  body.no-sutra footer{margin-top:auto;padding-top:24px}
   .sutra-bar::-webkit-scrollbar{display:none}
   .s-chip{
     display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;white-space:nowrap;
@@ -951,7 +954,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224u';
+var APP_VER = '20261224v';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1870,6 +1873,7 @@ function weekTotalOf(sutraId){
 function addBatch(n, sutraId, opts){
   if(!Number.isSafeInteger(n) || n <= 0){ toast('请输入正整数遍数'); return false; }
   var sutra = currentSutra();
+  if(!sutra){ toast('请先添加经咒'); openSettings(); return false; }
   if(sutraId){
     sutra = S.sutras.filter(function(x){ return x.id === sutraId; })[0] || sutra;
   }
@@ -1942,7 +1946,6 @@ function removeSutraNow(id){
 }
 function openDeleteSutraConfirm(id){
   if($('sutraDelConfirm')) return;
-  if(S.sutras.length <= 1){ toast('至少保留一个经咒'); return; }
   var x = S.sutras.filter(function(v){ return v.id === id; })[0];
   if(!x) return;
   var cnt = entriesOf(id).length;
@@ -1970,7 +1973,8 @@ function openDeleteSutraConfirm(id){
 
 /* ---------- render ---------- */
 function renderSutras(){
-  var curId = currentSutra().id;
+  var cur = currentSutra();
+  var curId = cur ? cur.id : null;
   var html = S.sutras.map(function(s){
     var today = todayOf(s.id);
     var isOn = s.id === curId;
@@ -2133,7 +2137,10 @@ function renderDz(){
 
 function render(){
   renderDate();
+  var hasSutra = S.sutras.length > 0;
+  document.body.classList.toggle('no-sutra', !hasSutra);
   renderSutras();
+  if(!hasSutra){ $('goalText').textContent = ''; return; }
   renderCounter();
   renderBatches();
   renderDz();
@@ -2387,7 +2394,7 @@ function openUploadSheet(parsed, fileName){
       if(!sname){ toast('请填写新经咒名称'); return; }
       if(S.sutras.some(function(x){ return x.name === sname; })){ toast('已经有同名经咒「' + sname + '」'); return; }
       sid = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      S.sutras = S.sutras.concat([{ id: sid, name: sname, target: (body.replace(/\s/g, '').length > 300 ? 1 : 108), isPrimary: false }]);
+      S.sutras = S.sutras.concat([{ id: sid, name: sname, target: (body.replace(/\s/g, '').length > 300 ? 1 : 108), isPrimary: !S.sutras.length }]);
       lsSet(LS_SEL, sid);
     } else {
       sid = sel;
@@ -2713,11 +2720,11 @@ function onEsc(e){ if(e.key === 'Escape') closeSheet(); }
 
 function openSettings(){
   var s = currentSutra();
-  var target = Math.max(1, Number(s.target) || 108);
+  var target = s ? Math.max(1, Number(s.target) || 108) : 108;
   var sutraRows = S.sutras.map(function(x){
     return '<div class="row"><input type="text" maxlength="20" value="' + esc(x.name) + '" data-rename="' + esc(x.id) + '" aria-label="经咒名称">' +
       '<button class="del" data-text="' + esc(x.id) + '" style="color:#4c66c2;background:#eef0ff;border-color:#d3d8f4" title="贴入或查看经文">经文' + (hasTextFor(x) ? '✓' : '') + '</button>' +
-      (S.sutras.length > 1 ? '<button class="del" data-delsutra="' + esc(x.id) + '">删除</button>' : '') + '</div>';
+      '<button class="del" data-delsutra="' + esc(x.id) + '">删除</button></div>';
   }).join('');
 
   $('sheetRoot').innerHTML =
@@ -2734,12 +2741,12 @@ function openSettings(){
         '<div class="btn-row" style="margin-top:10px"><button type="button" id="openTutorial">使用教学</button></div>' +
       '</div>' +
 
-      '<div class="sec"><div class="ttl">' + esc(s.name) + ' · 每日目标</div>' +
+      (s ? '<div class="sec"><div class="ttl">' + esc(s.name) + ' · 每日目标</div>' +
         '<div class="inline"><input type="number" id="setTarget" value="' + target + '" min="1" max="99999" inputmode="numeric"><button id="saveTarget">保存</button></div>' +
         '<div class="chips" id="setChips">' + [21,108,216,1080].map(function(t){
           return '<button class="chip' + (t === target ? ' on' : '') + '" data-t="' + t + '">' + t + '</button>';
         }).join('') + '</div>' +
-      '</div>' +
+      '</div>' : '') +
 
       '<div class="sec"><div class="ttl">经咒管理</div>' +
         '<div id="sutraRows">' + sutraRows + '</div>' +
@@ -2807,19 +2814,21 @@ function openSettings(){
 
   $('openTutorial').addEventListener('click', function(){ closeSheet(); openOnboarding(true); });
 
-  Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(c){
-    c.addEventListener('click', function(){
-      $('setTarget').value = c.getAttribute('data-t');
-      Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(x){ x.classList.remove('on'); });
-      c.classList.add('on');
+  if(s){
+    Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(c){
+      c.addEventListener('click', function(){
+        $('setTarget').value = c.getAttribute('data-t');
+        Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(x){ x.classList.remove('on'); });
+        c.classList.add('on');
+      });
     });
-  });
-  $('saveTarget').addEventListener('click', function(){
-    var t = Math.floor(Number($('setTarget').value));
-    if(!Number.isSafeInteger(t) || t < 1){ toast('目标需要是大于 0 的整数'); return; }
-    S.sutras = S.sutras.map(function(x){ return x.id === s.id ? Object.assign({}, x, { target: t }) : x; });
-    saveState(); render(); closeSheet(); toast('目标已更新为 ' + t + ' 遍');
-  });
+    $('saveTarget').addEventListener('click', function(){
+      var t = Math.floor(Number($('setTarget').value));
+      if(!Number.isSafeInteger(t) || t < 1){ toast('目标需要是大于 0 的整数'); return; }
+      S.sutras = S.sutras.map(function(x){ return x.id === s.id ? Object.assign({}, x, { target: t }) : x; });
+      saveState(); render(); closeSheet(); toast('目标已更新为 ' + t + ' 遍');
+    });
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-rename]'), function(inp){
     inp.addEventListener('change', function(){
@@ -2867,7 +2876,7 @@ function openSettings(){
       if(S.sutras.some(function(x){ return x.name === name; })){ toast('已经有「' + name + '」了'); return; }
       var meta = SUTRA_CATALOG.filter(function(c){ return c.name === name; })[0] || { name: name, target: 1 };
       var id = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      S.sutras = S.sutras.concat([{ id: id, name: name, target: Number(meta.target) || 1, isPrimary: false }]);
+      S.sutras = S.sutras.concat([{ id: id, name: name, target: Number(meta.target) || 1, isPrimary: !S.sutras.length }]);
       saveState(); lsSet(LS_SEL, id); render(); openSettings();
       toast('已添加《' + name + '》，点「读经」就能读');
     });
@@ -2892,7 +2901,7 @@ function openSettings(){
     if(!name){ toast('请输入经咒名称'); return; }
     if(S.sutras.some(function(x){ return x.name === name; })){ toast('已经有同名经咒'); return; }
     var id = 'sutra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    S.sutras = S.sutras.concat([{ id: id, name: name, target: 108, isPrimary: false }]);
+    S.sutras = S.sutras.concat([{ id: id, name: name, target: 108, isPrimary: !S.sutras.length }]);
     saveState();
     try { localStorage.setItem(LS_SEL, id); } catch(e){}
     render(); openSettings(); toast('已添加「' + name + '」');

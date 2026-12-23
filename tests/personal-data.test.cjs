@@ -1,18 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const store = require('../personal-data.js');
+const withSutra = () => ({ ...store.createEmptyState(), sutras: [{ id: 'sutra-1', name: '测试经咒', target: 108, isPrimary: true }] });
 
-test('starts with one personal practice and no shared members', () => {
+test('starts empty (no default sutra) and no shared members', () => {
   const s = store.createEmptyState();
   assert.equal(s.version, 1);
-  assert.equal(s.sutras.length, 1);
-  assert.equal(s.sutras[0].name, '念佛');
+  assert.equal(s.sutras.length, 0);
   assert.deepEqual(s.entries, []);
   assert.equal(Object.hasOwn(s, 'members'), false);
 });
 
 test('adds a positive integer batch without mutating the old state', () => {
-  const before = store.createEmptyState();
+  const before = withSutra();
   const after = store.addEntry(before, { date: '2026-12-22', sutraId: 'sutra-1', count: 12, createdAt: '2026-12-22T10:00:00.000Z' });
   assert.equal(before.entries.length, 0);
   assert.equal(after.entries.length, 1);
@@ -21,14 +21,14 @@ test('adds a positive integer batch without mutating the old state', () => {
 });
 
 test('rejects invalid count, date, and unknown sutra', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   assert.throws(() => store.addEntry(s, { date: '2026-12-22', sutraId: 'sutra-1', count: 0 }), /count/);
   assert.throws(() => store.addEntry(s, { date: 'yesterday', sutraId: 'sutra-1', count: 1 }), /date/);
   assert.throws(() => store.addEntry(s, { date: '2026-12-22', sutraId: 'missing', count: 1 }), /sutra/);
 });
 
 test('export and import preserve personal entries and sutra settings', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   const one = store.addEntry(s, { date: '2026-12-22', sutraId: 'sutra-1', count: 108, createdAt: '2026-12-22T10:00:00.000Z' });
   const data = JSON.parse(store.exportJSON(one, '2026-12-22T11:00:00.000Z'));
   assert.equal(data.schema, 'cundhi-personal');
@@ -42,12 +42,18 @@ test('refuses malformed backup without returning partial data', () => {
 });
 
 test('CSV export quotes fields and contains every entry', () => {
-  const s = store.createEmptyState();
-  const withSutra = { ...s, sutras: [{ id: 's1', name: '普门品,观音', target: 1, isPrimary: true }] };
-  const data = store.addEntry(withSutra, { date: '2026-12-22', sutraId: 's1', count: 3, createdAt: '2026-12-22T11:00:00.000Z' });
+  const withS = { ...withSutra(), sutras: [{ id: 's1', name: '普门品,观音', target: 1, isPrimary: true }] };
+  const data = store.addEntry(withS, { date: '2026-12-22', sutraId: 's1', count: 3, createdAt: '2026-12-22T11:00:00.000Z' });
   const csv = store.exportCSV(data);
   assert.match(csv, /date,sutra,count,created_at/);
   assert.match(csv, /"普门品,观音",3/);
+});
+
+test('empty state with zero sutras round-trips through export and import', () => {
+  const s = store.createEmptyState();
+  const round = store.importJSON(store.exportJSON(s));
+  assert.deepEqual(round.sutras, []);
+  assert.deepEqual(round.entries, []);
 });
 
 test('old backups without dedication fields still import with empty defaults', () => {
@@ -59,7 +65,7 @@ test('old backups without dedication fields still import with empty defaults', (
 });
 
 test('practice days dedupe multiple entries on the same date', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   const a = store.addEntry(s, { date: '2026-12-21', sutraId: 'sutra-1', count: 1, createdAt: '2026-12-21T10:00:00.000Z' });
   const b = store.addEntry(a, { date: '2026-12-21', sutraId: 'sutra-1', count: 7, createdAt: '2026-12-21T11:00:00.000Z' });
   const c = store.addEntry(b, { date: '2026-12-22', sutraId: 'sutra-1', count: 3, createdAt: '2026-12-22T10:00:00.000Z' });
@@ -67,7 +73,7 @@ test('practice days dedupe multiple entries on the same date', () => {
 });
 
 test('current streak counts back from today or yesterday and breaks on a gap', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   let x = s;
   for(const date of ['2026-12-19', '2026-12-20', '2026-12-22']){
     x = store.addEntry(x, { date, sutraId: 'sutra-1', count: 1, createdAt: date + 'T10:00:00.000Z' });
@@ -79,7 +85,7 @@ test('current streak counts back from today or yesterday and breaks on a gap', (
 });
 
 test('badges unlock every 30 distinct practice days and cap at 12', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   let x = s;
   const start = Date.UTC(2026, 0, 1);
   for(let i = 0; i < 95; i++){
@@ -99,7 +105,7 @@ test('badges unlock every 30 distinct practice days and cap at 12', () => {
 });
 
 test('long dedication text and custom templates survive export and import', () => {
-  const s = store.createEmptyState();
+  const s = withSutra();
   const text = '愿以此功德，回向给母亲。\n'.repeat(120);
   const state = {
     ...s,
