@@ -393,6 +393,8 @@
   .reader.immersive .reader-body{padding:max(34px, calc(env(safe-area-inset-top) + 20px)) 24px 90px}
   .reader.immersive .rd-exit{display:block}
   .reader.immersive .rd-progress{background:rgba(140,152,225,.16)}
+  .rd-hint{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:92;max-width:calc(100vw - 36px);padding:9px 16px;border-radius:999px;background:rgba(31,43,74,.86);color:#fff;font-size:12.5px;line-height:1.5;letter-spacing:.04em;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;box-shadow:0 12px 28px -16px rgba(20,25,60,.55);backdrop-filter:blur(8px)}
+  .rd-hint.show{opacity:1;transform:translate(-50%,0)}
 
   @media (min-width:700px){
     .reader-body{padding:44px 36px 80px}
@@ -954,7 +956,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224v';
+var APP_VER = '20261224w';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -2509,6 +2511,7 @@ function openReader(sutra){
     '<div class="reader-body" id="rdBody" data-no-i18n="1"><div class="reader-inner" id="rdInner"></div></div>' +
     '<div class="reader-foot"><button class="done" id="rdDone">读毕 · 记 1 遍</button></div>' +
     '<button class="rd-exit" id="rdExit">退出全屏</button>' +
+    '<div class="rd-hint" id="rdHint">已进入全屏阅读 · 点「退出全屏」返回</div>' +
   '</div>';
   document.body.style.overflow = 'hidden';
   closeSheet();
@@ -2547,19 +2550,52 @@ function applyReaderSize(){
   var body = $('rdBody'); if(body) body.style.fontSize = R.size + 'px';
   syncReaderMarkBtn();
 }
+var rdHintTimer = null;
+function showReaderHint(){
+  var el = $('rdHint');
+  if(!el) return;
+  el.classList.add('show');
+  clearTimeout(rdHintTimer);
+  rdHintTimer = setTimeout(function(){
+    var h = $('rdHint');
+    if(h) h.classList.remove('show');
+  }, 3000);
+}
+function hideReaderHint(){
+  clearTimeout(rdHintTimer);
+  var el = $('rdHint');
+  if(el) el.classList.remove('show');
+}
+function iosLikeDevice(){
+  var ua = navigator.userAgent || '';
+  if(/iPad|iPhone|iPod/.test(ua)) return true;
+  if(navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1) return true;
+  return false;
+}
+function useNativeFullscreen(){
+  if(!document.documentElement || !document.documentElement.requestFullscreen) return false;
+  /* iPhone/iPad 的 Safari 全屏会弹出系统常驻提示气泡（网页改不了它）；已安装的主屏幕 App 本身已全屏：一律改用页内沉浸全屏 */
+  if(iosLikeDevice()) return false;
+  if(isStandalone && isStandalone()) return false;
+  return true;
+}
 function setImmersive(on){
   if(!R) return;
   R.immersive = !!on;
   var rd = $('reader');
   if(rd) rd.classList.toggle('immersive', R.immersive);
   if(R.immersive){
-    try {
-      if(document.documentElement.requestFullscreen && !document.fullscreenElement){
-        var pr = document.documentElement.requestFullscreen();
-        if(pr && pr.catch) pr.catch(function(){});
-      }
-    } catch(e){}
+    if(useNativeFullscreen()){
+      try {
+        if(!document.fullscreenElement){
+          var pr = document.documentElement.requestFullscreen();
+          if(pr && pr.catch) pr.catch(function(){});
+        }
+      } catch(e){}
+    }
+    showReaderHint();
   } else {
+    hideReaderHint();
     try {
       if(document.fullscreenElement && document.exitFullscreen){
         var pr2 = document.exitFullscreen();
@@ -2574,6 +2610,7 @@ function onFullscreenChange(){
   if(!document.fullscreenElement && R.immersive && !document.webkitFullscreenElement){
     R.immersive = false;
     var rd = $('reader'); if(rd) rd.classList.remove('immersive');
+    hideReaderHint();
     syncReaderMarkBtn();
   }
 }
@@ -2704,6 +2741,7 @@ function closeReader(){
   document.removeEventListener('keydown', onReaderKey);
   document.removeEventListener('fullscreenchange', onFullscreenChange);
   window.removeEventListener('resize', updateReaderProgress);
+  hideReaderHint();
   try { if(document.fullscreenElement && document.exitFullscreen){ var pr = document.exitFullscreen(); if(pr && pr.catch) pr.catch(function(){}); } } catch(e){}
   $('readerRoot').innerHTML = '';
   document.body.style.overflow = '';
