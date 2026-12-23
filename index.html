@@ -239,10 +239,12 @@
   .h-tabs{display:flex;gap:6px;margin:10px 0 12px}
   .h-tab{padding:5px 13px;border-radius:99px;background:#f1f0fb;font-size:11.5px;color:#6d7490;letter-spacing:.02em}
   .h-tab.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 6px 14px -8px rgba(81,103,198,.45)}
-  .snd-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
-  .snd-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:#f4f4fb;border:1.5px solid transparent;color:#4a526d;transition:background .15s,color .15s,transform .15s,box-shadow .15s}
+  .snd-cap{display:flex;align-items:center;gap:6px;margin:12px 2px 0;font-size:11px;letter-spacing:.06em;color:#8c91a9}
+  .snd-cap::before{content:'';width:5px;height:5px;border-radius:50%;background:#9fb4f4;flex:0 0 auto}
+  .snd-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:7px 0 2px}
+  .snd-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;border-radius:14px;background:#f4f4fb;border:1.5px solid transparent;color:#4a526d;transition:background .15s,color .15s,transform .15s,box-shadow .15s;min-width:0}
   .snd-tab b{font-size:13.5px;font-weight:600;letter-spacing:.05em;white-space:nowrap}
-  .snd-tab span{font-size:10px;line-height:1.3;color:#8c91a9}
+  .snd-tab span{font-size:10px;line-height:1.3;color:#8c91a9;white-space:nowrap}
   .snd-tab.on{background:linear-gradient(135deg,#9fb4f4,#7089e3);color:#fff;box-shadow:0 8px 18px -10px rgba(81,103,198,.65)}
   .snd-tab.on span{color:rgba(255,255,255,.86)}
   .snd-tab:active{transform:scale(.97)}
@@ -922,7 +924,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224j';
+var APP_VER = '20261224k';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1131,10 +1133,21 @@ function getSutraText(s){
 }
 
 /* ---------- 音效：敲敲（木质敲击）/ 铃铃（铃铛）/ 星星（流星） ---------- */
-var wood = { on: true, ctx: null, last: 0, starBuf: null, bellStep: 0, starStep: 0 };
+var wood = { on: true, ctx: null, last: 0, starBuf: null, bus: null, bellStep: 0, starStep: 0, qingStep: 0, dingStep: 0, dripStep: 0, drumStep: 0, bubbleStep: 0 };
 function soundMode(){
   var v = lsGet(LS_SOUND, 'wood');
-  return (v === 'bell' || v === 'star') ? v : 'wood';
+  return ['wood','bell','star','qing','ding','drip','drum','bubble'].indexOf(v) >= 0 ? v : 'wood';
+}
+function sndBus(ctx){
+  if(wood.bus) return wood.bus;
+  try {
+    var g = ctx.createGain(); g.gain.value = 0.9;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -8; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.3;
+    g.connect(comp); comp.connect(ctx.destination);
+    wood.bus = g;
+  } catch(e){ wood.bus = ctx.destination; }
+  return wood.bus;
 }
 function sndCtx(){
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -1149,7 +1162,7 @@ function sndCtx(){
 function playKnock(ctx, t, strong){
   var base = 560 + Math.random() * 70;
   var out = ctx.createGain();
-  out.connect(ctx.destination);
+  out.connect(sndBus(ctx));
   var peak = strong ? 0.34 : 0.26;
   out.gain.setValueAtTime(0.0001, t);
   out.gain.exponentialRampToValueAtTime(peak, t + 0.004);
@@ -1189,8 +1202,8 @@ function bellStrike(ctx, tt, f, peak, pan){
   out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.80);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
-    out.connect(pn); pn.connect(ctx.destination);
-  } else { out.connect(ctx.destination); }
+    out.connect(pn); pn.connect(sndBus(ctx));
+  } else { out.connect(sndBus(ctx)); }
   var partials = [[1, 1, 0.76], [2.0, 0.50, 0.62], [2.99, 0.32, 0.48], [4.17, 0.20, 0.36], [5.43, 0.12, 0.26], [6.8, 0.06, 0.18]];
   partials.forEach(function(p, i){
     var o = ctx.createOscillator();
@@ -1216,10 +1229,10 @@ function playBell(ctx, t, strong){
   bellStrike(ctx, t, f1, vol, pan);
   bellStrike(ctx, t + 0.095, f2, vol * 0.62, -pan * 0.7);
 }
-/* 星星：流星划过的风声 + 四颗按五声音阶飞扬的星点；音高呈上行—回落—再上扬的乐句，每遍音量有轻重、声像左右滑过 */
+/* 星星：慢一点的流星——风声缓慢掠过（音量两次起伏、声像左右滑过），四颗星点放慢成舒缓乐句，适合长咒慢念 */
 function playStar(ctx, t, strong){
   if(!wood.starBuf){
-    var len = Math.floor(ctx.sampleRate * 0.7);
+    var len = Math.floor(ctx.sampleRate * 1.35);
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
     var d = buf.getChannelData(0);
     for(var i = 0; i < len; i++){
@@ -1233,57 +1246,243 @@ function playStar(ctx, t, strong){
   var bp = ctx.createBiquadFilter();
   bp.type = 'bandpass'; bp.Q.value = 0.8;
   bp.frequency.setValueAtTime(700, t);
-  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.10);
-  bp.frequency.exponentialRampToValueAtTime(1200, t + 0.22);
-  bp.frequency.exponentialRampToValueAtTime(4200, t + 0.36);
-  bp.frequency.exponentialRampToValueAtTime(1400, t + 0.68);
+  bp.frequency.exponentialRampToValueAtTime(1800, t + 0.18);
+  bp.frequency.exponentialRampToValueAtTime(900, t + 0.42);
+  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.72);
+  bp.frequency.exponentialRampToValueAtTime(1200, t + 1.25);
   var g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.18 : 0.135, t + 0.07);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.06 : 0.045, t + 0.20);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.15 : 0.11, t + 0.32);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.11 : 0.085, t + 0.12);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.035 : 0.027, t + 0.38);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.095 : 0.07, t + 0.65);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
   src.connect(bp); bp.connect(g);
   if(ctx.createStereoPanner){
     var pan = ctx.createStereoPanner();
-    pan.pan.setValueAtTime(-0.55, t);
-    pan.pan.linearRampToValueAtTime(0.55, t + 0.62);
-    g.connect(pan); pan.connect(ctx.destination);
-  } else { g.connect(ctx.destination); }
+    pan.pan.setValueAtTime(-0.5, t);
+    pan.pan.linearRampToValueAtTime(0.5, t + 1.2);
+    g.connect(pan); pan.connect(sndBus(ctx));
+  } else { g.connect(sndBus(ctx)); }
   src.start(t);
 
   var STAR_NOTES = [1318.51, 1567.98, 1760.00, 2093.00, 2349.32, 2637.02];
   var STAR_MELODY = [1, 3, 2, 4, 3, 5, 4, 3, 2, 4, 5, 4, 3, 1, 2, 3];
-  var STAR_TIMES = [0.00, 0.080, 0.165, 0.260];
-  var STAR_GAINS = [0.78, 1.00, 0.84, 0.62];
-  var STAR_PANS = [-0.30, 0.22, -0.12, 0.34];
+  var STAR_TIMES = [0.00, 0.160, 0.330, 0.540];
+  var STAR_GAINS = [0.72, 1.00, 0.82, 0.60];
+  var STAR_PANS = [-0.28, 0.20, -0.12, 0.30];
   var pos = wood.starStep % STAR_MELODY.length;
   wood.starStep = (pos + 4) % STAR_MELODY.length;
   for(var k = 0; k < 4; k++){
     var tt = t + STAR_TIMES[k];
     var f = STAR_NOTES[STAR_MELODY[pos + k]];
-    var pk = (strong ? 0.11 : 0.085) * STAR_GAINS[k];
+    var pk = (strong ? 0.10 : 0.075) * STAR_GAINS[k];
     var o = ctx.createOscillator(); o.type = 'sine';
     o.frequency.setValueAtTime(f, tt);
     var o2 = ctx.createOscillator(); o2.type = 'sine';
     o2.frequency.setValueAtTime(f * 2.004, tt);
     var ng = ctx.createGain();
     ng.gain.setValueAtTime(0.0001, tt);
-    ng.gain.exponentialRampToValueAtTime(pk, tt + 0.006);
-    ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.52);
+    ng.gain.exponentialRampToValueAtTime(pk, tt + 0.008);
+    ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.72);
     var ng2 = ctx.createGain();
     ng2.gain.setValueAtTime(0.0001, tt);
-    ng2.gain.exponentialRampToValueAtTime(pk * 0.16, tt + 0.006);
-    ng2.gain.exponentialRampToValueAtTime(0.0001, tt + 0.26);
+    ng2.gain.exponentialRampToValueAtTime(pk * 0.13, tt + 0.008);
+    ng2.gain.exponentialRampToValueAtTime(0.0001, tt + 0.32);
     if(ctx.createStereoPanner){
       var np = ctx.createStereoPanner();
       np.pan.setValueAtTime(STAR_PANS[k], tt);
-      ng.connect(np); ng2.connect(np); np.connect(ctx.destination);
+      ng.connect(np); ng2.connect(np); np.connect(sndBus(ctx));
     } else {
-      ng.connect(ctx.destination); ng2.connect(ctx.destination);
+      ng.connect(sndBus(ctx)); ng2.connect(sndBus(ctx));
     }
     o.connect(ng); o2.connect(ng2);
-    o.start(tt); o.stop(tt + 0.58); o2.start(tt); o2.stop(tt + 0.30);
+    o.start(tt); o.stop(tt + 0.80); o2.start(tt); o2.stop(tt + 0.38);
+  }
+}
+/* 磬磬：颂钵/铜磬长音，低而悠长，两个略微失谐的泛音产生缓慢的「嗡—」拍频，尾音 3 秒多，适合长咒慢念 */
+var QING_NOTES = [440.00, 493.88, 523.25, 587.33, 659.25];
+var QING_MELODY = [0, 2, 1, 3, 2, 4, 3, 2, 1, 3, 2, 0];
+function playQing(ctx, t, strong){
+  var pos = wood.qingStep % QING_MELODY.length;
+  wood.qingStep = (pos + 1) % QING_MELODY.length;
+  var f = QING_NOTES[QING_MELODY[pos]];
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.exponentialRampToValueAtTime(strong ? 0.30 : 0.24, t + 0.012);
+  env.gain.exponentialRampToValueAtTime(strong ? 0.17 : 0.132, t + 0.35);
+  env.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+  env.connect(sndBus(ctx));
+  var partials = [[1, 1, 3.3], [2.0, 0.42, 2.6], [2.74, 0.26, 1.9], [4.02, 0.13, 1.2], [5.45, 0.07, 0.8]];
+  partials.forEach(function(p, i){
+    var dets = i < 2 ? [0.9987, 1.0013] : [1];
+    dets.forEach(function(dt){
+      var o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f * p[0] * dt, t);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime((dets.length > 1 ? 0.5 : 1) * p[1], t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+      o.connect(g); g.connect(env);
+      o.start(t); o.stop(t + p[2] + 0.1);
+    });
+  });
+  var len = Math.floor(ctx.sampleRate * 0.03);
+  var b = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = b.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
+  var s = ctx.createBufferSource(); s.buffer = b;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  var ng = ctx.createGain();
+  ng.gain.setValueAtTime(strong ? 0.18 : 0.13, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  s.connect(lp); lp.connect(ng); ng.connect(sndBus(ctx));
+  s.start(t);
+}
+/* 叮叮：玻璃风铃/三角铁，比铃铃更高更轻更透明，每下两音沿五声音阶旋律高低起伏，清脆短促 */
+var DING_NOTES = [1567.98, 1760.00, 2093.00, 2349.32, 2637.02];
+var DING_MELODY = [1, 2, 0, 3, 2, 4, 3, 1, 2, 4, 3, 2];
+function dingStrike(ctx, tt, f, peak, pan){
+  var out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, tt);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.002);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.72);
+  if(ctx.createStereoPanner){
+    var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
+    out.connect(pn); pn.connect(sndBus(ctx));
+  } else { out.connect(sndBus(ctx)); }
+  var partials = [[1, 1, 0.72], [2.76, 0.30, 0.38], [5.40, 0.14, 0.22], [8.93, 0.06, 0.12]];
+  partials.forEach(function(p, i){
+    if(f * p[0] > ctx.sampleRate * 0.45) return;
+    var o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * p[0], tt);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(p[1], tt);
+    g.gain.exponentialRampToValueAtTime(0.0001, tt + p[2]);
+    o.connect(g); g.connect(out);
+    o.start(tt); o.stop(tt + p[2] + 0.05);
+  });
+}
+function playDing(ctx, t, strong){
+  var pos = wood.dingStep % DING_MELODY.length;
+  wood.dingStep = (pos + 2) % DING_MELODY.length;
+  var f1 = DING_NOTES[DING_MELODY[pos]];
+  var f2 = DING_NOTES[DING_MELODY[pos + 1]];
+  var vol = strong ? 0.19 : 0.145;
+  var pan = (pos % 4 === 0) ? -0.22 : 0.22;
+  dingStrike(ctx, t, f1, vol, pan);
+  dingStrike(ctx, t + 0.11, f2, vol * 0.55, -pan);
+}
+/* 滴滴：水滴落入莲池，短促「啵—噜」气泡上扬音加一点水花，每滴音高沿五声音阶跳动，适合短咒快念 */
+var DRIP_NOTES = [880.00, 1046.50, 1174.66, 1318.51, 1567.98];
+var DRIP_MELODY = [1, 2, 0, 3, 2, 4, 3, 1, 0, 2, 3, 1];
+function dropBlip(ctx, tt, f, peak, pan){
+  var out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, tt);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.004);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.24);
+  if(ctx.createStereoPanner){
+    var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
+    out.connect(pn); pn.connect(sndBus(ctx));
+  } else { out.connect(sndBus(ctx)); }
+  var o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f * 0.72, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 1.38, tt + 0.085);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(1, tt);
+  o.connect(g); g.connect(out);
+  o.start(tt); o.stop(tt + 0.28);
+  var len = Math.floor(ctx.sampleRate * 0.035);
+  var b = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = b.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  var s = ctx.createBufferSource(); s.buffer = b;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3400; bp.Q.value = 1.2;
+  var ng = ctx.createGain(); ng.gain.value = peak * 0.35;
+  s.connect(bp); bp.connect(ng); ng.connect(sndBus(ctx));
+  s.start(tt);
+}
+function playDrip(ctx, t, strong){
+  var pos = wood.dripStep % DRIP_MELODY.length;
+  wood.dripStep = (pos + 2) % DRIP_MELODY.length;
+  var f1 = DRIP_NOTES[DRIP_MELODY[pos]];
+  var f2 = DRIP_NOTES[DRIP_MELODY[(pos + 1) % DRIP_MELODY.length]];
+  var vol = strong ? 0.24 : 0.18;
+  var pan = (pos % 4 === 0) ? -0.2 : 0.2;
+  dropBlip(ctx, t, f1, vol, pan);
+  dropBlip(ctx, t + 0.085, f2, vol * 0.42, -pan);
+}
+/* 咚咚：柔和的大鼓低音，两声「咚—咚」，音高轻轻起伏，低频温暖，适合长咒慢念 */
+var DRUM_NOTES = [146.83, 164.81, 174.61, 196.00, 220.00];
+var DRUM_MELODY = [1, 3, 2, 4, 3, 1, 2, 0];
+function drumHit(ctx, tt, f, peak){
+  var out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, tt);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.008);
+  out.gain.exponentialRampToValueAtTime(peak * 0.4, tt + 0.09);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.80);
+  out.connect(sndBus(ctx));
+  var o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f * 1.5, tt);
+  o.frequency.exponentialRampToValueAtTime(f, tt + 0.065);
+  var g1 = ctx.createGain(); g1.gain.setValueAtTime(1, tt);
+  o.connect(g1); g1.connect(out);
+  o.start(tt); o.stop(tt + 0.85);
+  var o2 = ctx.createOscillator(); o2.type = 'triangle';
+  o2.frequency.setValueAtTime(f * 2.35, tt);
+  o2.frequency.exponentialRampToValueAtTime(f * 1.6, tt + 0.05);
+  var g2 = ctx.createGain(); g2.gain.setValueAtTime(0.26, tt); g2.gain.exponentialRampToValueAtTime(0.0001, tt + 0.30);
+  o2.connect(g2); g2.connect(out); o2.start(tt); o2.stop(tt + 0.35);
+  var o3 = ctx.createOscillator(); o3.type = 'sine';
+  o3.frequency.setValueAtTime(f * 0.5, tt);
+  var g3 = ctx.createGain(); g3.gain.setValueAtTime(0.32, tt); g3.gain.exponentialRampToValueAtTime(0.0001, tt + 0.72);
+  o3.connect(g3); g3.connect(out); o3.start(tt); o3.stop(tt + 0.78);
+  var len = Math.floor(ctx.sampleRate * 0.022);
+  var b = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = b.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  var s = ctx.createBufferSource(); s.buffer = b;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+  var ng = ctx.createGain(); ng.gain.setValueAtTime(peak * 0.5, tt); ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.06);
+  s.connect(lp); lp.connect(ng); ng.connect(out);
+  s.start(tt);
+}
+function playDrum(ctx, t, strong){
+  var pos = wood.drumStep % DRUM_MELODY.length;
+  wood.drumStep = (pos + 1) % DRUM_MELODY.length;
+  var f = DRUM_NOTES[DRUM_MELODY[pos]];
+  var vol = strong ? 0.36 : 0.29;
+  drumHit(ctx, t, f, vol);
+  drumHit(ctx, t + 0.17, f * 0.92, vol * 0.55);
+}
+/* 泡泡：池中气泡一个个往上冒「啵啵啵」，三个轻短上扬气泡组成小音型，可爱但轻，适合短咒快念 */
+var BUBBLE_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00];
+var BUBBLE_MELODY = [0, 1, 2, 2, 3, 4, 4, 3, 2, 1, 3, 2, 0, 2, 1, 3];
+function bubbleBlip(ctx, tt, f, peak, pan){
+  var out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, tt);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.006);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.16);
+  if(ctx.createStereoPanner){
+    var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
+    out.connect(pn); pn.connect(sndBus(ctx));
+  } else { out.connect(sndBus(ctx)); }
+  var o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f * 0.65, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 1.45, tt + 0.075);
+  o.connect(out);
+  o.start(tt); o.stop(tt + 0.18);
+}
+function playBubble(ctx, t, strong){
+  var pos = wood.bubbleStep % BUBBLE_MELODY.length;
+  wood.bubbleStep = (pos + 3) % BUBBLE_MELODY.length;
+  var vol = strong ? 0.15 : 0.115;
+  var times = [0, 0.075, 0.155];
+  var gs = [0.75, 1, 0.62];
+  var ps = [-0.25, 0.15, 0.3];
+  for(var k = 0; k < 3; k++){
+    bubbleBlip(ctx, t + times[k], BUBBLE_NOTES[BUBBLE_MELODY[pos + k]], vol * gs[k], ps[k]);
   }
 }
 function knockWood(test){
@@ -1293,11 +1492,16 @@ function knockWood(test){
   try {
     var now = ctx.currentTime;
     var mode = soundMode();
-    var gap = mode === 'wood' ? 0.045 : 0.075;
-    if(!test && wood.last > 0 && now - wood.last < gap) return;
+    var gaps = { wood: 0.045, bell: 0.08, ding: 0.075, drip: 0.05, drum: 0.10, bubble: 0.045, qing: 0.12, star: 0.16 };
+    if(!test && wood.last > 0 && now - wood.last < (gaps[mode] || 0.06)) return;
     wood.last = now || 0.001;
     if(mode === 'bell') playBell(ctx, now, !!test);
     else if(mode === 'star') playStar(ctx, now, !!test);
+    else if(mode === 'qing') playQing(ctx, now, !!test);
+    else if(mode === 'ding') playDing(ctx, now, !!test);
+    else if(mode === 'drip') playDrip(ctx, now, !!test);
+    else if(mode === 'drum') playDrum(ctx, now, !!test);
+    else if(mode === 'bubble') playBubble(ctx, now, !!test);
     else playKnock(ctx, now, !!test);
   } catch(e){}
 }
@@ -2277,13 +2481,19 @@ function openSettings(){
 
       '<div class="sec"><div class="ttl">音效与回向提醒</div>' +
         '<div class="rem-row"><div><div class="rl">音效</div><div class="rh">轻点大圈时播放音效</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
-        '<div class="snd-tabs" id="soundTabs" role="radiogroup" aria-label="音效选择">' +
-          [['wood', '敲敲', '木质敲击'], ['bell', '铃铃', '清脆铃声'], ['star', '星星', '流星划过']].map(function(o){
-            var on = soundMode() === o[0];
-            return '<button type="button" class="snd-tab' + (on ? ' on' : '') + '" data-snd="' + o[0] + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>';
+        '<div id="soundTabs">' +
+          [['短音 · 短咒快念', [['wood', '敲敲', '木质敲击'], ['ding', '叮叮', '玻璃风铃'], ['drip', '滴滴', '水滴入池'], ['bubble', '泡泡', '池中气泡']]],
+           ['长音 · 长咒慢念', [['bell', '铃铃', '清脆铃声'], ['star', '星星', '舒缓流星'], ['qing', '磬磬', '颂钵长音'], ['drum', '咚咚', '大鼓低音']]]].map(function(g){
+            return '<div class="snd-cap">' + g[0] + '</div>' +
+              '<div class="snd-tabs" role="radiogroup" aria-label="音效选择">' +
+              g[1].map(function(o){
+                var on = soundMode() === o[0];
+                return '<button type="button" class="snd-tab' + (on ? ' on' : '') + '" data-snd="' + o[0] + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>';
+              }).join('') +
+              '</div>';
           }).join('') +
         '</div>' +
-        '<div class="note" style="margin-top:4px">选一种音效，点一下就能试听；之后每次轻点大圈都用这一种。</div>' +
+        '<div class="note" style="margin-top:6px">选一种音效，点一下就能试听；之后每次轻点大圈都用这一种。短咒快念可选短音，长咒慢念可选长音，也可以随自己心情换。</div>' +
         '<div class="rem-row"><div><div class="rl">念完提醒回向</div><div class="rh">记满或手动记一笔后，提醒回向</div></div><div class="switch' + (dzRemindOn() ? ' on' : '') + '" id="dzRemindSw" role="switch" aria-checked="' + (dzRemindOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
         '<div class="btn-row" style="margin-top:8px"><button id="testWood">试听音效</button></div>' +
       '</div>' +
