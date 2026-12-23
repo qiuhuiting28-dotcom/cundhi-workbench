@@ -147,7 +147,7 @@
 
   /* input */
   .input-card{
-    display:flex;align-items:center;gap:8px;margin-top:18px;padding:8px 8px 8px 14px;border-radius:20px;
+    display:flex;align-items:center;gap:8px;margin-top:18px;padding:8px 14px;border-radius:20px;
     background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);box-shadow:var(--shadow-sm);
     backdrop-filter:blur(8px);
   }
@@ -158,11 +158,10 @@
   }
   .input-card input::placeholder{font-weight:400;color:#b9bdd4;font-size:13px}
   .input-card .unit{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
-  .input-card .ok{
-    padding:10px 18px;border-radius:14px;background:var(--grad);color:#fff;
-    font-size:13px;letter-spacing:.08em;white-space:nowrap;box-shadow:0 10px 20px -12px rgba(81,103,198,.8);
+  .quick-row button.ok{
+    padding:9px 18px;background:var(--grad);color:#fff;border-color:rgba(255,255,255,.55);
+    letter-spacing:.08em;box-shadow:0 10px 20px -12px rgba(81,103,198,.8);
   }
-  .input-card .ok:active{transform:scale(.97)}
 
   .quick-row{display:flex;gap:8px;justify-content:center;padding:12px 0 2px;flex-wrap:wrap}
   .quick-row button{
@@ -186,8 +185,6 @@
   .batch .x{color:#a8bbd0;font-size:14px;line-height:1;padding:1px 4px;border-radius:6px}
   .batch .x:hover{color:#c96a78;background:#ffe9f1}
   .batch.more{background:transparent;border-style:dashed;border-color:#d3e2f5;color:#8b90a8;padding:4px 10px;font-size:11.5px}
-  .tap-sum{font-size:11.5px;color:#7d94b0;letter-spacing:.03em;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
-  .tap-sum b{font-weight:600;color:#506680}
 
   /* dz card */
   .temple-entry + .dz-card{margin-top:0}
@@ -906,12 +903,12 @@
     <label class="lbl" for="manualInput">今天念了</label>
     <input id="manualInput" type="number" inputmode="numeric" min="1" placeholder="输入遍数">
     <span class="unit">遍</span>
-    <button class="ok" id="manualSave">记一笔</button>
   </div>
 
   <div class="quick-row">
     <button class="minus" id="undoBtn">撤销上一笔</button>
     <button data-add="108">+108</button>
+    <button class="ok" id="manualSave">记一笔</button>
   </div>
   <div class="batches" id="batchList"></div>
 
@@ -952,7 +949,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224m';
+var APP_VER = '20261224n';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1017,14 +1014,15 @@ function translateCore(s, lang, ctx){
   var str = String(s);
   if(!lang || lang === 'zh-CN' || !str) return str;
   var ex = I18N.exact && I18N.exact[str];
-  if(ex && ex[lang] != null) return ex[lang];
+  var exKey = lang === 'zh-TW' ? 'tw' : lang;
+  if(ex && ex[exKey] != null) return ex[exKey];
   if(lang === 'en' && I18N.customEn){
     var ce = I18N.customEn(str, ctx);
     if(ce != null) return ce;
   }
   for(var i = 0; i < I18N_PATTERNS.length; i++){
     var p = I18N_PATTERNS[i];
-    var tr = p[lang];
+    var tr = p[exKey] != null ? p[exKey] : p[lang];
     if(tr == null) continue;
     if(p.re.test(str)) return str.replace(p.re, tr);
   }
@@ -1189,76 +1187,77 @@ function sndCtx(){
     return wood.ctx;
   } catch(e){ return null; }
 }
-/* 敲敲：木质敲击。沿用旧版三路木腔分量 + 敲击噪声，但把余韵从 0.19 秒放慢到约 0.7 秒，让嘴巴跟得上 */
+/* 敲敲：沿用上一版（她指定用回上一版的木腔音色）——木腔共鸣 3 个略失谐分量 + 极短敲击噪声 */
 function playKnock(ctx, t, strong){
   var base = 560 + Math.random() * 70;
   var out = ctx.createGain();
   out.connect(sndBus(ctx));
-  var peak = strong ? 0.32 : 0.25;
+  var peak = strong ? 0.34 : 0.26;
   out.gain.setValueAtTime(0.0001, t);
-  out.gain.exponentialRampToValueAtTime(peak, t + 0.005);
-  out.gain.exponentialRampToValueAtTime(peak * 0.012, t + 0.60);
-  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.70);
-  var parts = [[1, 'sine', 1], [2.42, 'triangle', 0.22], [3.9, 'triangle', 0.09]];
+  out.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+  var parts = [[1, 'sine', 1, 0.17], [2.42, 'triangle', 0.24, 0.055], [3.9, 'triangle', 0.10, 0.055]];
   parts.forEach(function(p){
     var o = ctx.createOscillator();
     o.type = p[1];
     o.frequency.setValueAtTime(base * p[0], t);
-    o.frequency.exponentialRampToValueAtTime(base * p[0] * 0.84, t + 0.24);
+    o.frequency.exponentialRampToValueAtTime(base * p[0] * 0.86, t + 0.09);
     var g = ctx.createGain();
     g.gain.setValueAtTime(p[2], t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + p[3]);
     o.connect(g); g.connect(out);
-    o.start(t); o.stop(t + 0.72);
+    o.start(t); o.stop(t + 0.22);
   });
-  var len = Math.floor(ctx.sampleRate * 0.04);
+  var len = Math.floor(ctx.sampleRate * 0.022);
   var buf = ctx.createBuffer(1, len, ctx.sampleRate);
   var data = buf.getChannelData(0);
   for(var i = 0; i < len; i++){
-    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 7);
   }
   var src = ctx.createBufferSource();
   src.buffer = buf;
   var bp = ctx.createBiquadFilter();
   bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 1.1;
   var ng = ctx.createGain();
-  ng.gain.value = strong ? 0.26 : 0.19;
+  ng.gain.value = strong ? 0.3 : 0.22;
   src.connect(bp); bp.connect(ng); ng.connect(out);
   src.start(t);
 }
-/* 铃铃：手摇铜铃。五声音阶起伏的两音小句，音色清脆、尾音收得比叮叮短；两音间距放慢到 0.18 秒，属于短音组 */
+/* 铃铃：改为八音盒音色。C 大调五声音阶（C D E G A，无 4、7 半音）两音小句，低八度、低通柔化，轻轻脆脆不刺耳 */
 function bellStrike(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
-  out.gain.exponentialRampToValueAtTime(peak, tt + 0.004);
-  out.gain.exponentialRampToValueAtTime(peak * 0.014, tt + 0.95);
-  out.gain.exponentialRampToValueAtTime(0.0001, tt + 1.05);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.006);
+  out.gain.exponentialRampToValueAtTime(peak * 0.045, tt + 0.86);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.98);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.4;
+  out.connect(lp);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
-    out.connect(pn); pn.connect(sndBus(ctx));
-  } else { out.connect(sndBus(ctx)); }
-  var partials = [[1, 1], [2.0, 0.50], [2.99, 0.32], [4.17, 0.20], [5.43, 0.12], [6.8, 0.06]];
-  partials.forEach(function(p, i){
+    lp.connect(pn); pn.connect(sndBus(ctx));
+  } else { lp.connect(sndBus(ctx)); }
+  var partials = [[1, 1], [2.002, 0.30], [3.006, 0.10], [4.012, 0.04]];
+  partials.forEach(function(p){
     var o = ctx.createOscillator();
     o.type = 'sine';
-    var det = 1 + (i % 2 ? 0.0010 : -0.0008);
-    o.frequency.setValueAtTime(f * p[0] * det, tt);
+    o.frequency.setValueAtTime(f * p[0], tt);
     var g = ctx.createGain();
     g.gain.setValueAtTime(p[1], tt);
     o.connect(g); g.connect(out);
-    o.start(tt); o.stop(tt + 1.08);
+    o.start(tt); o.stop(tt + 1.02);
   });
 }
-var BELL_NOTES = [1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
-var BELL_MELODY = [2, 4, 3, 5, 4, 3, 1, 2, 3, 2, 0, 1, 2, 4, 3, 2];
+var BELL_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+var BELL_MELODY = [0,1, 2,3, 2,4, 3,5, 4,3, 2,3, 2,4, 3,4];
 function playBell(ctx, t, strong){
   var pos = wood.bellStep % BELL_MELODY.length;
   wood.bellStep = (pos + 2) % BELL_MELODY.length;
   var f1 = BELL_NOTES[BELL_MELODY[pos]];
   var f2 = BELL_NOTES[BELL_MELODY[pos + 1]];
-  var vol = strong ? 0.23 : 0.18;
-  var pan = (pos % 4 === 0) ? -0.18 : 0.18;
+  var vol = strong ? 0.21 : 0.165;
+  var pan = (pos % 4 === 0) ? -0.16 : 0.16;
   bellStrike(ctx, t, f1, vol, pan);
-  bellStrike(ctx, t + 0.18, f2, vol * 0.62, -pan * 0.7);
+  bellStrike(ctx, t + 0.24, f2, vol * 0.58, -pan * 0.7);
 }
 /* 星星：更慢更舒缓的流星。风声拉长到约 2 秒、四颗星点间隔 0.28~0.32 秒，音量两次起伏、声像左右滑过 */
 function playStar(ctx, t, strong){
@@ -1298,7 +1297,7 @@ function playStar(ctx, t, strong){
   src.start(t); src.stop(t + 2.18);
 
   var STAR_NOTES = [1318.51, 1567.98, 1760.00, 2093.00, 2349.32, 2637.02];
-  var STAR_MELODY = [1, 3, 2, 4, 3, 5, 4, 3, 2, 4, 5, 4, 3, 1, 2, 3];
+  var STAR_MELODY = [0, 2, 1, 3, 2, 4, 3, 2, 4, 3, 5, 4, 3, 4, 2, 3];
   var STAR_TIMES = [0.00, 0.28, 0.58, 0.90];
   var STAR_GAINS = [0.72, 1.00, 0.82, 0.60];
   var STAR_PANS = [-0.28, 0.20, -0.12, 0.30];
@@ -1332,9 +1331,9 @@ function playStar(ctx, t, strong){
     o.start(tt); o.stop(tt + 1.16); o2.start(tt); o2.stop(tt + 0.68);
   }
 }
-/* 磬磬：颂钵/铜磬长音，再拉长到约 6.3 秒；两个略微失谐的泛音缓慢拍频，适合很长的咒 */
-var QING_NOTES = [440.00, 493.88, 523.25, 587.33, 659.25];
-var QING_MELODY = [0, 2, 1, 3, 2, 4, 3, 2, 1, 3, 2, 0];
+/* 磬磬：颂钵长音，改用中国五声音阶 G 宫（G A B D E = 宫商角徵羽），避开 4、7 半音与下行的悲伤感；尾音约 6.6 秒 */
+var QING_NOTES = [392.00, 440.00, 493.88, 587.33, 659.25];
+var QING_MELODY = [0, 1, 2, 3, 2, 4, 3, 2, 3, 1, 2, 0];
 function playQing(ctx, t, strong){
   var pos = wood.qingStep % QING_MELODY.length;
   wood.qingStep = (pos + 1) % QING_MELODY.length;
@@ -1346,7 +1345,7 @@ function playQing(ctx, t, strong){
   env.gain.exponentialRampToValueAtTime(strong ? 0.015 : 0.012, t + 4.9);
   env.gain.exponentialRampToValueAtTime(0.0001, t + 6.6);
   env.connect(sndBus(ctx));
-  var partials = [[1, 1], [2.0, 0.42], [2.74, 0.26], [4.02, 0.13], [5.45, 0.07]];
+  var partials = [[1, 1], [2.0, 0.30], [3.0, 0.13], [4.0, 0.06], [5.0, 0.03]];
   partials.forEach(function(p, i){
     var dets = i < 2 ? [0.9987, 1.0013] : [1];
     dets.forEach(function(dt){
@@ -1364,16 +1363,16 @@ function playQing(ctx, t, strong){
   var d = b.getChannelData(0);
   for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
   var s = ctx.createBufferSource(); s.buffer = b;
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
   var ng = ctx.createGain();
-  ng.gain.setValueAtTime(strong ? 0.16 : 0.12, t);
-  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  ng.gain.setValueAtTime(strong ? 0.11 : 0.085, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
   s.connect(lp); lp.connect(ng); ng.connect(sndBus(ctx));
   s.start(t);
 }
 /* 叮叮：玻璃风铃/三角铁。两音间距放慢到 0.24 秒、尾音延长到约 1.1 秒，透明轻盈，属于短音组里较长的一组 */
 var DING_NOTES = [1567.98, 1760.00, 2093.00, 2349.32, 2637.02];
-var DING_MELODY = [1, 2, 0, 3, 2, 4, 3, 1, 2, 4, 3, 2];
+var DING_MELODY = [1, 2, 3, 4, 3, 2, 3, 4, 2, 3, 4, 3];
 function dingStrike(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
@@ -1406,26 +1405,27 @@ function playDing(ctx, t, strong){
   dingStrike(ctx, t, f1, vol, pan);
   dingStrike(ctx, t + 0.24, f2, vol * 0.55, -pan);
 }
-/* 滴滴：改为下雨声音（不再是单颗水滴）。约 3.5 秒的绵密雨幕，音量缓缓起伏三次，加 13 颗错落雨珠，
-   雨珠间隔约 0.25~0.3 秒，音高与左右位置错开，属于长音组，适合长咒慢念 */
-var RAIN_NOTES = [1318.51, 1567.98, 1760.00, 2093.00, 2349.32, 2637.02, 3135.96, 3520.00];
-var RAIN_PATTERN = [1, 4, 2, 5, 3, 0, 6, 2, 4, 1, 7, 3, 0, 5, 2, 6];
-var RAIN_TIMES = [0.10, 0.34, 0.57, 0.86, 1.08, 1.36, 1.62, 1.90, 2.14, 2.43, 2.69, 2.97, 3.12, 3.42, 3.70];
+/* 滴滴：轻柔下雨声（不再尖锐、不调皮的雨珠）。低通柔化的绵密雨幕约 4.3 秒，音量缓缓起伏；雨珠改到中低音区、轻轻软软地落下，间隔约 0.35 秒 */
+var RAIN_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+var RAIN_PATTERN = [0, 2, 1, 3, 2, 4, 3, 1, 2, 0, 4, 2, 3, 1, 0, 2];
+var RAIN_TIMES = [0.25, 0.62, 1.02, 1.38, 1.75, 2.12, 2.50, 2.86, 3.22, 3.55, 3.82];
 function dropBlip(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
-  out.gain.exponentialRampToValueAtTime(peak, tt + 0.008);
-  out.gain.exponentialRampToValueAtTime(peak * 0.025, tt + 0.34);
-  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.42);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.045);
+  out.gain.exponentialRampToValueAtTime(peak * 0.03, tt + 0.34);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.44);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.4;
+  lp.connect(out);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
     out.connect(pn); pn.connect(sndBus(ctx));
   } else { out.connect(sndBus(ctx)); }
   var o = ctx.createOscillator();
   o.type = 'sine';
-  o.frequency.setValueAtTime(f * 0.82, tt);
-  o.frequency.exponentialRampToValueAtTime(f * 1.22, tt + 0.09);
-  o.connect(out);
+  o.frequency.setValueAtTime(f * 1.05, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 0.92, tt + 0.16);
+  o.connect(lp);
   o.start(tt); o.stop(tt + 0.46);
 }
 function playRain(ctx, t, strong){
@@ -1441,17 +1441,17 @@ function playRain(ctx, t, strong){
   }
   var src = ctx.createBufferSource();
   src.buffer = wood.rainBuf;
-  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 480; hp.Q.value = 0.3;
-  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.55;
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6200;
+  var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 240; hp.Q.value = 0.3;
+  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 0.38;
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
   var g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.105 : 0.080, t + 0.28);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.065 : 0.049, t + 1.05);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.115 : 0.088, t + 1.70);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.058 : 0.044, t + 2.55);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.10 : 0.076, t + 3.15);
-  g.gain.exponentialRampToValueAtTime(strong ? 0.032 : 0.024, t + 3.85);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.115 : 0.088, t + 0.28);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.070 : 0.053, t + 1.05);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.12 : 0.092, t + 1.70);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.062 : 0.047, t + 2.55);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.105 : 0.080, t + 3.15);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.034 : 0.026, t + 3.85);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 4.25);
   src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g);
   if(ctx.createStereoPanner){
@@ -1467,7 +1467,7 @@ function playRain(ctx, t, strong){
   for(var k = 0; k < RAIN_TIMES.length; k++){
     var tt = t + RAIN_TIMES[k];
     var f = RAIN_NOTES[RAIN_PATTERN[(pos + k) % RAIN_PATTERN.length]];
-    var pk = (strong ? 0.042 : 0.033) * (0.55 + 0.45 * (((k * 3 + pos) % 7) / 6));
+    var pk = (strong ? 0.032 : 0.025) * (0.55 + 0.45 * (((k * 3 + pos) % 7) / 6));
     var pn = ((k % 2) ? 1 : -1) * (0.25 + 0.5 * (((k * 5 + pos) % 4) / 3));
     dropBlip(ctx, tt, f, pk, pn);
   }
@@ -1520,32 +1520,34 @@ function playWave(ctx, t, strong){
   src.connect(bp);
   src.start(t); src.stop(t + 4.3);
 }
-/* 泡泡：池中气泡一个个往上冒。三颗气泡间距放慢到 0.19 秒、每颗尾音约 0.3 秒，可爱但轻 */
-var BUBBLE_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00];
-var BUBBLE_MELODY = [0, 1, 2, 2, 3, 4, 4, 3, 2, 1, 3, 2, 0, 2, 1, 3];
+/* 泡泡：轻柔气泡。C 大调五声音阶中低音区（C4 D4 E4 G4 A4），不玩花哨上扬，慢起慢落，舒緩放松 */
+var BUBBLE_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00];
+var BUBBLE_MELODY = [0, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 3, 2, 3, 4, 1];
 function bubbleBlip(ctx, tt, f, peak, pan){
   var out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, tt);
-  out.gain.exponentialRampToValueAtTime(peak, tt + 0.01);
-  out.gain.exponentialRampToValueAtTime(peak * 0.02, tt + 0.38);
-  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.46);
+  out.gain.exponentialRampToValueAtTime(peak, tt + 0.06);
+  out.gain.exponentialRampToValueAtTime(peak * 0.035, tt + 0.50);
+  out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.64);
+  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.Q.value = 0.4;
+  lp.connect(out);
   if(ctx.createStereoPanner){
     var pn = ctx.createStereoPanner(); pn.pan.setValueAtTime(pan || 0, tt);
     out.connect(pn); pn.connect(sndBus(ctx));
   } else { out.connect(sndBus(ctx)); }
   var o = ctx.createOscillator(); o.type = 'sine';
-  o.frequency.setValueAtTime(f * 0.65, tt);
-  o.frequency.exponentialRampToValueAtTime(f * 1.45, tt + 0.14);
-  o.connect(out);
-  o.start(tt); o.stop(tt + 0.48);
+  o.frequency.setValueAtTime(f * 0.94, tt);
+  o.frequency.exponentialRampToValueAtTime(f * 1.05, tt + 0.22);
+  o.connect(lp);
+  o.start(tt); o.stop(tt + 0.68);
 }
 function playBubble(ctx, t, strong){
   var pos = wood.bubbleStep % BUBBLE_MELODY.length;
   wood.bubbleStep = (pos + 3) % BUBBLE_MELODY.length;
-  var vol = strong ? 0.15 : 0.115;
-  var times = [0, 0.24, 0.48];
-  var gs = [0.75, 1, 0.62];
-  var ps = [-0.25, 0.15, 0.3];
+  var vol = strong ? 0.125 : 0.10;
+  var times = [0, 0.46, 0.94];
+  var gs = [0.70, 1, 0.60];
+  var ps = [-0.25, 0.15, 0.28];
   for(var k = 0; k < 3; k++){
     bubbleBlip(ctx, t + times[k], BUBBLE_NOTES[BUBBLE_MELODY[pos + k]], vol * gs[k], ps[k]);
   }
@@ -1871,12 +1873,8 @@ function renderBatches(){
   var s = currentSutra(), t = todayStr();
   var list = S.entries.filter(function(e){ return e.sutraId === s.id && e.date === t; })
     .sort(function(a,b){ return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0; });
-  var taps = list.filter(function(e){ return e.count === 1; });
   var bigs = list.filter(function(e){ return e.count > 1; });
   var html = '';
-  if(taps.length){
-    html += '<span class="tap-sum">1 遍 × <b>' + fmt(taps.length) + '</b> 笔 · 共 <b>' + fmt(sumOf(taps)) + '</b> 遍</span>';
-  }
   var shown = bigs.slice(-12);
   html += shown.map(function(e){
     return '<span class="batch"><b>' + fmt(e.count) + '</b> 遍<button class="x" data-del="' + esc(e.id) + '" aria-label="删除这一笔">×</button></span>';
@@ -2610,7 +2608,7 @@ function openSettings(){
       '<div class="sec"><div class="ttl">音效与回向提醒</div>' +
         '<div class="rem-row"><div><div class="rl">音效</div><div class="rh">轻点大圈时播放音效</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
         '<div id="soundTabs">' +
-          [['短音 · 短咒快念', [['wood', '敲敲', '木质敲击'], ['ding', '叮叮', '玻璃风铃'], ['bell', '铃铃', '清脆铃声'], ['bubble', '泡泡', '池中气泡']]],
+          [['短音 · 短咒快念', [['wood', '敲敲', '木质敲击'], ['ding', '叮叮', '玻璃风铃'], ['bell', '铃铃', '八音盒'], ['bubble', '泡泡', '池中气泡']]],
            ['长音 · 长咒慢念', [['rain', '滴滴', '下雨声音'], ['star', '星星', '舒缓流星'], ['qing', '磬磬', '颂钵长音'], ['wave', '沙沙', '海浪轻拍']]]].map(function(g){
             return '<div class="snd-cap">' + g[0] + '</div>' +
               '<div class="snd-tabs" role="radiogroup" aria-label="音效选择">' +
