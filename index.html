@@ -949,7 +949,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224r';
+var APP_VER = '20261224s';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -3251,6 +3251,13 @@ function pondDefs(p){
   '</defs>';
 }
 
+function lpLayout(){
+  var W = (typeof window !== 'undefined' && window.innerWidth) || 390;
+  var H = (typeof window !== 'undefined' && window.innerHeight) || 844;
+  var vw = 390, vh = 844;
+  if(W > 0 && H > 0 && W / H > 390 / 844) vw = Math.max(390, Math.round(844 * W / H));
+  return { vw: vw, vh: vh, cx: vw / 2, spread: Math.min(2.8, Math.max(1, vw / 480)) };
+}
 function lpScene(){
   var p = 'lp';
   var my = myLotus();
@@ -3259,6 +3266,8 @@ function lpScene(){
   var stO = LOTUS_STAGE_OPEN[stage], nxO = stage < 4 ? LOTUS_STAGE_OPEN[stage + 1] : 1;
   var open = stO + (nxO - stO) * ((info.prog % 6) / 6);
   var doneStyles = syncLotusDone(earned);
+  var L = lpLayout(), vw = L.vw, cx = L.cx, spread = L.spread;
+  function X(x){ return cx + (x - 195) * spread; }
   var slots = [
     [62, 635, .50], [328, 635, .50], [45, 520, .42], [345, 520, .42], [138, 500, .38], [252, 500, .38],
     [50, 422, .32], [145, 410, .30], [245, 410, .30], [340, 422, .32], [195, 470, .28], [195, 590, .76]
@@ -3269,53 +3278,81 @@ function lpScene(){
     var sl = slots[i];
     var ds = doneStyles[i] || my;
     items.push({ y: sl[1], html: lotusGroup(ds.color, ds.form, {
-      prefix: p, x: sl[0], y: sl[1], scale: sl[2], rot: rots[i],
+      prefix: p, x: X(sl[0]), y: sl[1], scale: sl[2], rot: rots[i],
       open: 1, stage: 5, stem: true, leaves: true, detail: sl[2] > .34, glow: true
     }) });
   }
   if(earned < 12){
     var cs = .38 + .38 * (info.prog / 30);
     items.push({ y: 590, html: lotusGroup(my.color, my.form, {
-      prefix: p, x: 195, y: 590, scale: cs, rot: 0,
+      prefix: p, x: cx, y: 590, scale: cs, rot: 0,
       open: open, stage: stage, stem: true, leaves: true, detail: true, glow: true, rhizome: true
     }) });
   }
   items.sort(function(a, b){ return a.y - b.y; });
 
-  var pads = pondPadPositions.map(function(q){
-    return '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="url(#' + p + 'Pad)" opacity="' + (.55 + (q[1] % 5) * .06).toFixed(2) + '"/>' +
-      '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + q[2] + '" ry="' + q[3] + '" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>';
+  var padScale = 1 + (spread - 1) * 0.18;
+  var padList = pondPadPositions.map(function(q){ return [X(q[0]), q[1], q[2] * padScale, q[3] * padScale]; });
+  if(vw > 560){
+    [[.04, 430, 15, 4.5], [.11, 505, 18, 5], [.19, 380, 12, 3.6], [.07, 600, 13, 4],
+     [.96, 520, 17, 5], [.88, 432, 13, 4], [.81, 610, 14, 4.2], [.93, 690, 15, 4.6]].forEach(function(q){
+      padList.push([vw * q[0], q[1], q[2], q[3]]);
+    });
+  }
+  var pads = padList.map(function(q){
+    return '<ellipse cx="' + q[0].toFixed(1) + '" cy="' + q[1] + '" rx="' + q[2].toFixed(1) + '" ry="' + q[3].toFixed(1) + '" fill="url(#' + p + 'Pad)" opacity="' + (.55 + (q[1] % 5) * .06).toFixed(2) + '"/>' +
+      '<ellipse cx="' + q[0].toFixed(1) + '" cy="' + q[1] + '" rx="' + q[2].toFixed(1) + '" ry="' + q[3].toFixed(1) + '" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>';
   }).join('');
-  var sparkles = pondSparkles.map(function(q){
-    return '<use href="#' + p + 'Star" transform="translate(' + q[0] + ',' + q[1] + ') scale(' + q[2] + ')" fill="#fffdf2" opacity=".85"/>';
+  var sparkList = pondSparkles.map(function(q){ return [X(q[0]), q[1], q[2]]; });
+  if(vw > 560){
+    [[.06, 150, .7], [.14, 236, .6], [.22, 300, .55], [.78, 250, .62], [.86, 170, .7], [.93, 330, .55]].forEach(function(q){
+      sparkList.push([vw * q[0], q[1], q[2]]);
+    });
+  }
+  var sparkles = sparkList.map(function(q){
+    return '<use href="#' + p + 'Star" transform="translate(' + q[0].toFixed(1) + ',' + q[1] + ') scale(' + q[2] + ')" fill="#fffdf2" opacity=".85"/>';
   }).join('');
   var waves = '';
+  var wStart = -30, wCount = Math.ceil((vw + 70) / 60) + 1;
+  var waveTail = '';
+  for(var wz = 0; wz < wCount; wz++) waveTail += ' t60 0';
   [486, 532, 592, 662, 742, 806].forEach(function(y, idx){
-    waves += '<path class="lp-wave" d="M-20 ' + y + ' q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" style="animation-delay:-' + (idx * 3.7) + 's;opacity:' + (0.42 - idx * 0.045).toFixed(2) + '"/>';
+    waves += '<path class="lp-wave" d="M' + wStart + ' ' + y + ' q30 -8 60 0' + waveTail + '" style="animation-delay:-' + (idx * 3.7) + 's;opacity:' + (0.42 - idx * 0.045).toFixed(2) + '"/>';
   });
   var rays = '';
   [-58, -34, -12, 12, 34, 58].forEach(function(a){
-    rays += '<rect x="-14" y="-250" width="28" height="300" fill="url(#' + p + 'Ray)" opacity=".32" transform="translate(195,300) rotate(' + a + ')"/>';
+    rays += '<rect x="-14" y="-250" width="28" height="300" fill="url(#' + p + 'Ray)" opacity=".32" transform="translate(' + cx + ',300) rotate(' + a + ')"/>';
   });
 
-  return '<svg class="lp-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+  var extraLeaves = '';
+  if(vw > 560){
+    extraLeaves += lotusLeaf(p, vw * .24, 760, .66, -20, true);
+    extraLeaves += lotusLeaf(p, vw * .73, 746, .62, 20, false);
+    extraLeaves += lotusLeaf(p, vw * .12, 470, .32, 14, false);
+    extraLeaves += lotusLeaf(p, vw * .88, 486, .34, -16, false);
+  }
+
+  return '<svg class="lp-scene" viewBox="0 0 ' + vw + ' 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
     lotusDefs(p) + pondDefs(p) +
-    '<rect x="0" y="0" width="390" height="310" fill="url(#' + p + 'Sky)"/>' +
+    '<rect x="0" y="0" width="' + vw + '" height="310" fill="url(#' + p + 'Sky)"/>' +
     rays +
-    '<circle cx="195" cy="118" r="160" fill="url(#' + p + 'Sun)"/>' +
-    '<ellipse cx="195" cy="304" rx="270" ry="40" fill="url(#' + p + 'Haze)"/>' +
-    '<rect x="0" y="300" width="390" height="544" fill="url(#' + p + 'Water)"/>' +
-    '<ellipse cx="195" cy="316" rx="240" ry="20" fill="url(#' + p + 'Haze)"/>' +
+    '<circle cx="' + cx + '" cy="118" r="160" fill="url(#' + p + 'Sun)"/>' +
+    '<ellipse cx="' + cx + '" cy="304" rx="' + Math.max(270, vw * .52).toFixed(0) + '" ry="40" fill="url(#' + p + 'Haze)"/>' +
+    '<rect x="0" y="300" width="' + vw + '" height="544" fill="url(#' + p + 'Water)"/>' +
+    '<ellipse cx="' + cx + '" cy="316" rx="' + Math.max(240, vw * .46).toFixed(0) + '" ry="20" fill="url(#' + p + 'Haze)"/>' +
     waves +
     pads +
     lotusLeaf(p, 22, 742, .78, -28, true) +
-    lotusLeaf(p, 370, 768, .72, 24, false) +
-    lotusLeaf(p, 344, 448, .34, 18, false) +
+    lotusLeaf(p, vw - 20, 768, .72, 24, false) +
+    lotusLeaf(p, X(344), 448, .34, 18, false) +
+    extraLeaves +
     sparkles +
     '<g class="lp-flowers">' + items.map(function(it){ return it.html; }).join('') + '</g>' +
   '</svg>';
 }
-
+function onPondResize(){
+  if(document.getElementById('temple')) refreshPondScene();
+}
 function refreshPondScene(){
   var root = $('temple');
   if(!root) return;
@@ -3426,6 +3463,7 @@ function openTemple(){
   $('lotusChange').addEventListener('click', function(){ openLotusPicker(false); });
   $('templeTap').addEventListener('click', templeTap);
   document.addEventListener('keydown', onTempleKey);
+  window.addEventListener('resize', onPondResize);
   if(!hasMyLotus()){
     setTimeout(function(){ if($('temple') && !$('lotusPick')) openLotusPicker(true); }, 380);
   }
@@ -3437,6 +3475,7 @@ function onTempleKey(e){
 }
 function closeTemple(){
   document.removeEventListener('keydown', onTempleKey);
+  window.removeEventListener('resize', onPondResize);
   var pk = $('lotusPick');
   if(pk && pk.parentNode) pk.parentNode.removeChild(pk);
   $('templeRoot').innerHTML = '';
