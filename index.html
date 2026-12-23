@@ -190,6 +190,7 @@
   .tap-sum b{font-weight:600;color:#506680}
 
   /* dz card */
+  .temple-entry + .dz-card{margin-top:0}
   .dz-card{
     display:flex;align-items:center;gap:11px;margin-top:16px;padding:11px 12px 11px 13px;
     border-radius:20px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(246,246,253,.9));
@@ -211,6 +212,8 @@
     color:#4c66c2;background:#eef0ff;border:1px solid #d3d8f4;transition:transform .12s ease;
   }
   .dz-btn:active{transform:scale(.96)}
+  .dz-tpl-save{width:100%;margin-top:10px;padding:11px 12px;border-radius:13px;font-size:13px;font-weight:600;letter-spacing:.06em;color:#4c66c2;background:#eef0ff;border:1px solid #d3d8f4;box-shadow:0 6px 14px -10px rgba(81,103,198,.45);transition:transform .12s ease,background .15s ease}
+  .dz-tpl-save:active{transform:scale(.985);background:#e4e8ff}
   .dz-card.pending .dz-btn{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 8px 16px -10px rgba(81,103,198,.75)}
   .dz-card.idle .dz-btn{color:#9aa0b6;background:#f2f1fc;border-color:#e8e7f7}
 
@@ -817,6 +820,31 @@
   html[lang="en"] .rw-text small{letter-spacing:.08em;text-indent:.08em;font-size:10px}
   html[lang="en"] .reader-tools{flex-wrap:wrap;overflow:visible;row-gap:6px}
   html[lang="en"] .reader-tools .st{flex:0 0 100%;margin-right:0;padding-right:0}
+
+  /* ---------- first-run onboarding ---------- */
+  body.ob-open{overflow:hidden}
+  .ob-mask{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:rgba(22,28,50,.56);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:obFade .2s ease}
+  @keyframes obFade{from{opacity:0}to{opacity:1}}
+  .ob-card{position:relative;width:100%;max-width:360px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;border-radius:26px;background:linear-gradient(180deg,#ffffff,#f7f7ff);box-shadow:0 24px 70px -22px rgba(28,35,70,.65);padding:22px 20px 18px;text-align:center}
+  .ob-skip{position:absolute;top:12px;right:14px;font-size:12px;letter-spacing:.04em;color:#8c91a9;background:transparent;padding:6px 8px;border-radius:10px}
+  .ob-art{width:112px;height:112px;margin:8px auto 12px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#eef2ff,#dce4ff 58%,#cfd9ff);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -8px 18px rgba(81,103,198,.12),0 14px 30px -18px rgba(81,103,198,.55);overflow:hidden}
+  .ob-art svg{width:92%;height:92%;display:block}
+  .ob-emblem{display:flex;align-items:baseline;justify-content:center;color:#fff;width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#9fb4f4,#7089e3 55%,#5167c6);box-shadow:0 10px 20px -10px rgba(81,103,198,.8);line-height:1;font-variant-numeric:tabular-nums}
+  .ob-art .ob-emblem{width:74px;height:74px}
+  .ob-emblem-char{font-family:var(--serif);font-size:38px;align-items:center;padding-bottom:3px;letter-spacing:0}
+  .ob-num{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.01em}
+  .ob-num-u{font-size:11px;margin-left:3px;opacity:.86}
+  .ob-kicker{font-size:10.5px;letter-spacing:.16em;color:#9ba5d6;margin-bottom:4px;font-variant-numeric:tabular-nums}
+  .ob-h{margin:0 0 8px;font-family:var(--serif);font-size:19px;color:#29324f;letter-spacing:.06em;line-height:1.4}
+  .ob-p{margin:0;font-size:12.5px;line-height:1.85;color:#59617a;text-align:left;letter-spacing:.01em}
+  .ob-dots{display:flex;justify-content:center;gap:6px;margin:16px 0 14px}
+  .ob-dot{width:6px;height:6px;border-radius:99px;background:#d9dcf0;transition:width .2s ease,background .2s ease}
+  .ob-dot.on{width:18px;background:linear-gradient(90deg,#9fb4f4,#6f8ae3)}
+  .ob-acts{display:flex;gap:10px}
+  .ob-acts button{flex:1;padding:11px 12px;border-radius:99px;font-size:13px;letter-spacing:.06em;font-weight:600;transition:transform .12s ease}
+  .ob-acts button:active{transform:scale(.98)}
+  .ob-back{background:#f1f1fb;color:#5b6380;border:1px solid #e3e4f4}
+  .ob-next{background:linear-gradient(135deg,#9fb4f4,#7089e3 55%,#5167c6);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 22px -12px rgba(81,103,198,.8)}
 </style>
 
 
@@ -866,6 +894,12 @@
     <span class="te-arrow" aria-hidden="true">›</span>
   </button>
 
+  <section class="dz-card" id="dzCard">
+    <span class="dz-seal">向</span>
+    <div class="dz-txt" id="dzText">今天还没有念诵记录</div>
+    <button class="dz-btn" id="dzBtn">回向</button>
+  </section>
+
   <section class="streak-card" id="streakCard" aria-label="连胜打卡"></section>
 
   <div class="input-card">
@@ -880,12 +914,6 @@
     <button data-add="108">+108</button>
   </div>
   <div class="batches" id="batchList"></div>
-
-  <section class="dz-card" id="dzCard">
-    <span class="dz-seal">向</span>
-    <div class="dz-txt" id="dzText">今天还没有念诵记录</div>
-    <button class="dz-btn" id="dzBtn">回向</button>
-  </section>
 
   <section class="stats-row" aria-label="统计">
     <div class="stat"><div class="k">今日</div><div class="v"><span id="stToday">0</span><span class="u">遍</span></div></div>
@@ -924,11 +952,12 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224k';
+var APP_VER = '20261224l';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
 var LS_SOUND = 'cundhi.sound.v1';
+var LS_ONBOARD = 'cundhi.onboard.v1';
 var LS_DZ_ON = 'cundhi.dzRemindOn.v1';
 var LS_DZ_TARGET = 'cundhi.dzTarget.v1';
 var LS_DZ_TEXT = 'cundhi.dzText.v1';
@@ -1507,6 +1536,68 @@ function knockWood(test){
 }
 function haptic(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch(e){} }
 
+/* ---------- first-run onboarding ---------- */
+var OB_STEP = 0;
+function onboardingSteps(){
+  return [
+    { art: '<div class="ob-emblem ob-emblem-char">念</div>',
+      title: '欢迎来到念念',
+      text: '这是你一个人的念诵记录。所有数据只保存在这台设备，不上传云端；换设备前可以在设置里导出备份。' },
+    { art: '<div class="ob-emblem"><span class="ob-num">108</span><span class="ob-num-u">遍</span></div>',
+      title: '轻点计数',
+      text: '点一下中间的大圈，就记 1 遍；记错了用「撤销上一笔」。也可以输入遍数后点「记一笔」，或用「+108」快速加 108 遍。上方可以切换经咒。' },
+    { art: '<svg viewBox="0 0 64 64" fill="none" stroke="#5167c6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-6-4-13-5-20-4v32c7-1 14 0 20 4 6-4 13-5 20-4V14c-7-1-14 0-20 4z"/><path d="M32 18v32"/><path d="M17 24h8M17 31h8M39 24h8M39 31h8"/></svg>',
+      title: '读经与上传',
+      text: '有经文的经咒会显示「读经」，可以连续往下滑着读、加书签、全屏。设置里可以添加内置经书，也可以上传 Word（.docx）或 TXT 经书。' },
+    { art: '<svg viewBox="0 0 64 64" fill="none" stroke="#5167c6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="10" width="34" height="44" rx="6"/><path d="M23 22h18M23 30h14M23 38h10"/><path d="M42 38c2.6-2.4 6.5-.6 6.5 2.6 0 3-3.6 5.7-6.5 7.8-2.9-2.1-6.5-4.8-6.5-7.8 0-3.2 3.9-5 6.5-2.6z" fill="rgba(112,137,227,.18)"/></svg>',
+      title: '回向',
+      text: '念完到「回向」写下想回向给谁；回向文可以写很长、分多段。常写的点「存为常用」，下次一键填入。今日回向记录也会跟着备份保存。' },
+    { art: lotusSvg('cyan', 'double', { open: 1, stage: 5 }),
+      title: '莲池 · 打卡 · 设置',
+      text: '每天第一次记下念诵，就会点亮打卡、让莲花慢慢长大；满 30 天莲花圆满并点亮一枚徽章。设置里可以换语言、音效、导出备份，还可以把念念「安装到桌面」离线使用。' }
+  ];
+}
+function renderOnboarding(){
+  var steps = onboardingSteps();
+  var i = Math.max(0, Math.min(OB_STEP, steps.length - 1));
+  OB_STEP = i;
+  var el = document.getElementById('obRoot');
+  if(!el){ el = document.createElement('div'); el.id = 'obRoot'; document.body.appendChild(el); }
+  el.innerHTML = '<div class="ob-mask" id="obMask"><div class="ob-card" role="dialog" aria-modal="true" aria-label="使用教学">' +
+    '<button type="button" class="ob-skip" id="obSkip">跳过</button>' +
+    '<div class="ob-art">' + steps[i].art + '</div>' +
+    '<div class="ob-kicker">' + (i + 1) + ' / ' + steps.length + '</div>' +
+    '<h2 class="ob-h">' + steps[i].title + '</h2>' +
+    '<p class="ob-p">' + steps[i].text + '</p>' +
+    '<div class="ob-dots">' + steps.map(function(_, k){ return '<span class="ob-dot' + (k === i ? ' on' : '') + '"></span>'; }).join('') + '</div>' +
+    '<div class="ob-acts">' +
+      (i > 0 ? '<button type="button" class="ob-back" id="obBack">上一步</button>' : '') +
+      '<button type="button" class="ob-next" id="obNext">' + (i === steps.length - 1 ? '开始使用' : '下一步') + '</button>' +
+    '</div></div></div>';
+  document.body.classList.add('ob-open');
+  if(LANG !== 'zh-CN') i18nRoot(el);
+  $('obSkip').addEventListener('click', finishOnboarding);
+  $('obNext').addEventListener('click', function(){
+    if(OB_STEP >= steps.length - 1) finishOnboarding();
+    else { OB_STEP++; renderOnboarding(); }
+  });
+  if($('obBack')) $('obBack').addEventListener('click', function(){ if(OB_STEP > 0){ OB_STEP--; renderOnboarding(); } });
+}
+function openOnboarding(){ OB_STEP = 0; renderOnboarding(); }
+function finishOnboarding(){
+  lsSet(LS_ONBOARD, '1');
+  var el = document.getElementById('obRoot');
+  if(el) el.innerHTML = '';
+  document.body.classList.remove('ob-open');
+}
+function showOnboardingIfNeeded(){
+  if(lsGet(LS_ONBOARD, '0') === '1') return;
+  var hadKey = false;
+  try { hadKey = !!localStorage.getItem(LS_KEY); } catch(e){ hadKey = false; }
+  if(hadKey){ lsSet(LS_ONBOARD, '1'); return; }
+  setTimeout(openOnboarding, 450);
+}
+
 /* ---------- data ---------- */
 function loadState(){
   try {
@@ -1910,7 +2001,7 @@ function pickImport(){
 
 /* ---------- 回向 ---------- */
 function renderTplRows(){
-  if(!S.dedicationTemplates.length) return '<div class="note">还没有常用回向。写好回向文后点「把这段存为常用」，以后可一键填入，字数不限。</div>';
+  if(!S.dedicationTemplates.length) return '<div class="note">还没有常用回向。写好回向文后点「存为常用」，以后可一键填入，字数不限。</div>';
   return S.dedicationTemplates.map(function(t){
     return '<div class="tpl-row"><span class="tn" data-no-i18n="1">' + esc(t.name) + '</span>' +
       '<button type="button" data-apply="' + esc(t.id) + '">填入</button>' +
@@ -1930,7 +2021,7 @@ function openDedication(){
     '</div>' +
     '<div class="field"><label class="lb" for="dzTextarea">回向文（可以写很多字，写多长都行，可分段）</label>' +
       '<textarea id="dzTextarea" rows="7" placeholder="愿以此功德，回向给……&#10;可以写很多字，也可以写好几段。">' + esc(savedText) + '</textarea>' +
-      '<button type="button" id="dzSaveTpl" style="width:100%;margin-top:10px;padding:10px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink-2)">把这段存为常用（自定义添加）</button>' +
+      '<button type="button" id="dzSaveTpl" class="dz-tpl-save">存为常用</button>' +
     '</div>' +
     '<div class="field"><div class="lb">常用回向</div><div id="dzTplList">' + renderTplRows() + '</div></div>' +
     '<button class="btn-primary" id="dzSave">回向圆满</button>' +
@@ -2454,6 +2545,7 @@ function openSettings(){
           }).join('') +
         '</div>' +
         '<div class="note" style="margin-top:8px">切换语言后页面会重新载入。</div>' +
+        '<div class="btn-row" style="margin-top:10px"><button type="button" id="openTutorial">使用教学</button></div>' +
       '</div>' +
 
       '<div class="sec"><div class="ttl">' + esc(s.name) + ' · 每日目标</div>' +
@@ -2526,6 +2618,8 @@ function openSettings(){
       location.reload();
     });
   });
+
+  $('openTutorial').addEventListener('click', function(){ closeSheet(); openOnboarding(true); });
 
   Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(c){
     c.addEventListener('click', function(){
@@ -3524,6 +3618,7 @@ S = loadState();
 if(cleanRemovedMantra()) saveState();
 render();
 setupI18n();
+showOnboardingIfNeeded();
 updateInstallUI();
 registerSW();
 
