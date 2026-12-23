@@ -239,6 +239,13 @@
   .h-tabs{display:flex;gap:6px;margin:10px 0 12px}
   .h-tab{padding:5px 13px;border-radius:99px;background:#f1f0fb;font-size:11.5px;color:#6d7490;letter-spacing:.02em}
   .h-tab.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 6px 14px -8px rgba(81,103,198,.45)}
+  .snd-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+  .snd-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:#f4f4fb;border:1.5px solid transparent;color:#4a526d;transition:background .15s,color .15s,transform .15s,box-shadow .15s}
+  .snd-tab b{font-size:13.5px;font-weight:600;letter-spacing:.05em;white-space:nowrap}
+  .snd-tab span{font-size:10px;line-height:1.3;color:#8c91a9}
+  .snd-tab.on{background:linear-gradient(135deg,#9fb4f4,#7089e3);color:#fff;box-shadow:0 8px 18px -10px rgba(81,103,198,.65)}
+  .snd-tab.on span{color:rgba(255,255,255,.86)}
+  .snd-tab:active{transform:scale(.97)}
   .h-chart{display:flex;align-items:stretch;gap:5px;height:152px;padding:4px 2px 0}
   .h-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;padding:0;border:none;background:none;font-family:inherit;cursor:pointer}
   .h-val{height:14px;font-size:10px;line-height:14px;color:#6a7290;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -915,10 +922,11 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224h';
+var APP_VER = '20261224i';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
+var LS_SOUND = 'cundhi.sound.v1';
 var LS_DZ_ON = 'cundhi.dzRemindOn.v1';
 var LS_DZ_TARGET = 'cundhi.dzTarget.v1';
 var LS_DZ_TEXT = 'cundhi.dzText.v1';
@@ -1122,46 +1130,150 @@ function getSutraText(s){
   return null;
 }
 
-/* ---------- 木鱼音效 ---------- */
-var wood = { on: true, ctx: null, noise: null, last: 0 };
-function knockWood(test){
-  if(!test && !wood.on) return;
+/* ---------- 音效：敲敲（木质敲击）/ 铃铃（铃铛）/ 星星（流星） ---------- */
+var wood = { on: true, ctx: null, last: 0, starBuf: null };
+function soundMode(){
+  var v = lsGet(LS_SOUND, 'wood');
+  return (v === 'bell' || v === 'star') ? v : 'wood';
+}
+function sndCtx(){
   var AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return;
+  if(!AC) return null;
   try {
     if(!wood.ctx) wood.ctx = new AC();
     if(wood.ctx.state === 'suspended') wood.ctx.resume();
-    var now = wood.ctx.currentTime;
-    if(!test && now - wood.last < 0.045) return;
-    wood.last = now;
-    if(!wood.noise){
-      var len = Math.floor(wood.ctx.sampleRate * 0.14);
-      var buf = wood.ctx.createBuffer(1, len, wood.ctx.sampleRate);
-      var ch = buf.getChannelData(0);
-      for(var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-      wood.noise = buf;
+    return wood.ctx;
+  } catch(e){ return null; }
+}
+/* 敲敲：沿用旧版木质敲击声——木腔共鸣的 3 个略失谐分量 + 极短敲击噪声，每记音高略有差异 */
+function playKnock(ctx, t, strong){
+  var base = 560 + Math.random() * 70;
+  var out = ctx.createGain();
+  out.connect(ctx.destination);
+  var peak = strong ? 0.34 : 0.26;
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+  var parts = [[1, 'sine', 1, 0.17], [2.42, 'triangle', 0.24, 0.055], [3.9, 'triangle', 0.10, 0.055]];
+  parts.forEach(function(p){
+    var o = ctx.createOscillator();
+    o.type = p[1];
+    o.frequency.setValueAtTime(base * p[0], t);
+    o.frequency.exponentialRampToValueAtTime(base * p[0] * 0.86, t + 0.09);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(p[2], t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + p[3]);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + 0.22);
+  });
+  var len = Math.floor(ctx.sampleRate * 0.022);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i = 0; i < len; i++){
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 7);
+  }
+  var src = ctx.createBufferSource();
+  src.buffer = buf;
+  var bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 1.1;
+  var ng = ctx.createGain();
+  ng.gain.value = strong ? 0.3 : 0.22;
+  src.connect(bp); bp.connect(ng); ng.connect(out);
+  src.start(t);
+}
+/* 铃铃：手摇铜铃，轻敲两下「铃—铃」，泛音丰富、尾音自然衰减 */
+function playBell(ctx, t, strong){
+  var f0 = 1318.5 + Math.random() * 15;
+  var partials = [[1, 1, 0.72], [2.0, 0.55, 0.58], [2.99, 0.36, 0.46], [4.17, 0.22, 0.34], [5.43, 0.13, 0.25], [6.8, 0.07, 0.17]];
+  var strikes = [[0, 1], [0.085, 0.55]];
+  strikes.forEach(function(st){
+    var tt = t + st[0];
+    var out = ctx.createGain();
+    out.connect(ctx.destination);
+    var peak = (strong ? 0.30 : 0.23) * st[1];
+    out.gain.setValueAtTime(0.0001, tt);
+    out.gain.exponentialRampToValueAtTime(peak, tt + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.0001, tt + 0.72);
+    partials.forEach(function(p, i){
+      var o = ctx.createOscillator();
+      o.type = 'sine';
+      var det = 1 + (i % 2 ? 0.0009 : -0.0007) + st[0] * 0.004;
+      o.frequency.setValueAtTime(f0 * p[0] * det, tt);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(p[1], tt);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + p[2]);
+      o.connect(g); g.connect(out);
+      o.start(tt); o.stop(tt + p[2] + 0.05);
+    });
+  });
+}
+/* 星星：流星划过——带方向感的细风声由低到高再淡出，尾部几颗清亮星点 */
+function playStar(ctx, t, strong){
+  if(!wood.starBuf){
+    var len = Math.floor(ctx.sampleRate * 0.65);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i = 0; i < len; i++){
+      var x = i / len;
+      d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * x), 1.3) * Math.pow(1 - x, 0.45);
     }
-    var o = wood.ctx.createOscillator();
+    wood.starBuf = buf;
+  }
+  var src = ctx.createBufferSource();
+  src.buffer = wood.starBuf;
+  var bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(850, t);
+  bp.frequency.exponentialRampToValueAtTime(3900, t + 0.30);
+  bp.frequency.exponentialRampToValueAtTime(1500, t + 0.62);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(strong ? 0.22 : 0.16, t + 0.035);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+  src.connect(bp); bp.connect(g);
+  if(ctx.createStereoPanner){
+    var pan = ctx.createStereoPanner();
+    pan.pan.setValueAtTime(-0.55, t);
+    pan.pan.linearRampToValueAtTime(0.55, t + 0.55);
+    g.connect(pan); pan.connect(ctx.destination);
+  } else {
+    g.connect(ctx.destination);
+  }
+  src.start(t);
+  var twinkles = [[0.12, 2093, 0.065, -0.35], [0.23, 2637, 0.052, 0.25], [0.34, 3136, 0.042, -0.15], [0.46, 2793, 0.034, 0.35]];
+  twinkles.forEach(function(w){
+    var tt = t + w[0];
+    var o = ctx.createOscillator();
     o.type = 'sine';
-    o.frequency.setValueAtTime(460, now);
-    o.frequency.exponentialRampToValueAtTime(140, now + 0.11);
-    var cg = wood.ctx.createGain();
-    cg.gain.setValueAtTime(0.0001, now);
-    cg.gain.exponentialRampToValueAtTime(0.55, now + 0.006);
-    cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-    var f = wood.ctx.createBiquadFilter();
-    f.type = 'lowpass'; f.frequency.value = 900;
-    o.connect(cg); cg.connect(f); f.connect(wood.ctx.destination);
-    o.start(now); o.stop(now + 0.16);
-    var src = wood.ctx.createBufferSource();
-    src.buffer = wood.noise;
-    var ng = wood.ctx.createGain();
-    ng.gain.setValueAtTime(0.32, now);
-    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-    var nf = wood.ctx.createBiquadFilter();
-    nf.type = 'bandpass'; nf.frequency.value = 780; nf.Q.value = 1.1;
-    src.connect(nf); nf.connect(ng); ng.connect(wood.ctx.destination);
-    src.start(now);
+    o.frequency.setValueAtTime(w[1] * (1 + Math.random() * 0.008), tt);
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, tt);
+    og.gain.exponentialRampToValueAtTime(w[2] * (strong ? 1.2 : 1), tt + 0.008);
+    og.gain.exponentialRampToValueAtTime(0.0001, tt + 0.34);
+    o.connect(og);
+    if(ctx.createStereoPanner){
+      var p2 = ctx.createStereoPanner();
+      p2.pan.setValueAtTime(w[3], tt);
+      og.connect(p2); p2.connect(ctx.destination);
+    } else {
+      og.connect(ctx.destination);
+    }
+    o.start(tt); o.stop(tt + 0.38);
+  });
+}
+function knockWood(test){
+  if(!test && !wood.on) return;
+  var ctx = sndCtx();
+  if(!ctx) return;
+  try {
+    var now = ctx.currentTime;
+    var mode = soundMode();
+    var gap = mode === 'wood' ? 0.045 : 0.075;
+    if(!test && wood.last > 0 && now - wood.last < gap) return;
+    wood.last = now || 0.001;
+    if(mode === 'bell') playBell(ctx, now, !!test);
+    else if(mode === 'star') playStar(ctx, now, !!test);
+    else playKnock(ctx, now, !!test);
   } catch(e){}
 }
 function haptic(ms){ try { if(navigator.vibrate) navigator.vibrate(ms); } catch(e){} }
@@ -2140,6 +2252,13 @@ function openSettings(){
 
       '<div class="sec"><div class="ttl">音效与回向提醒</div>' +
         '<div class="rem-row"><div><div class="rl">音效</div><div class="rh">轻点大圈时播放音效</div></div><div class="switch' + (woodOn() ? ' on' : '') + '" id="woodSw" role="switch" aria-checked="' + (woodOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
+        '<div class="snd-tabs" id="soundTabs" role="radiogroup" aria-label="音效选择">' +
+          [['wood', '敲敲', '木质敲击'], ['bell', '铃铃', '清脆铃声'], ['star', '星星', '流星划过']].map(function(o){
+            var on = soundMode() === o[0];
+            return '<button type="button" class="snd-tab' + (on ? ' on' : '') + '" data-snd="' + o[0] + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="note" style="margin-top:4px">选一种音效，点一下就能试听；之后每次轻点大圈都用这一种。</div>' +
         '<div class="rem-row"><div><div class="rl">念完提醒回向</div><div class="rh">记满或手动记一笔后，提醒回向</div></div><div class="switch' + (dzRemindOn() ? ' on' : '') + '" id="dzRemindSw" role="switch" aria-checked="' + (dzRemindOn() ? 'true' : 'false') + '" tabindex="0"></div></div>' +
         '<div class="btn-row" style="margin-top:8px"><button id="testWood">试听音效</button></div>' +
       '</div>' +
@@ -2215,6 +2334,18 @@ function openSettings(){
   bindSwitch($('dzRemindSw'), dzRemindOn, function(v){ lsSet(LS_DZ_ON, v ? '1' : '0'); });
   bindSwitch($('remoteSw'), remoteOn, function(v){ lsSet(LS_REMOTE, v ? '1' : '0'); });
   $('testWood').addEventListener('click', function(){ wood.on = woodOn(); knockWood(true); });
+  var sndBtns = document.querySelectorAll('.snd-tab');
+  Array.prototype.forEach.call(sndBtns, function(btn){
+    btn.addEventListener('click', function(){
+      lsSet(LS_SOUND, btn.getAttribute('data-snd'));
+      Array.prototype.forEach.call(sndBtns, function(x){
+        var on = x === btn;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      knockWood(true);
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-builtin]'), function(b){
     b.addEventListener('click', function(){
       var name = b.getAttribute('data-builtin');
