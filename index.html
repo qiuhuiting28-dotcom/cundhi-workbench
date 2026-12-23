@@ -69,7 +69,7 @@
   .pill-btn{
     display:flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;
     background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);box-shadow:var(--shadow-sm);
-    font-size:12.5px;color:var(--ink-2);letter-spacing:.03em;transition:transform .15s ease, background .2s ease;
+    font-size:12.5px;color:var(--ink-2);letter-spacing:.03em;transition:transform .15s ease, background .2s ease;white-space:nowrap;
     backdrop-filter:blur(8px);
   }
   .pill-btn:active{transform:scale(.97)}
@@ -776,12 +776,13 @@
   .lpk-card h3{margin:0;text-align:center;font-family:var(--serif);font-size:19px;letter-spacing:.14em;color:#1b4c71}
   .lpk-sub{margin:6px 2px 10px;font-size:10.5px;line-height:1.65;color:#6b8aa5;text-align:center}
   .lpk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .lpk-opt{min-width:0}
   .lpk-opt{position:relative;padding:4px 2px 6px;border:1.5px solid #dcecfa;border-radius:14px;background:rgba(255,255,255,.86);transition:border-color .15s,box-shadow .15s,transform .15s}
   .lpk-opt:active{transform:scale(.97)}
   .lpk-opt.on{border-color:#7089e3;background:#f3faff;box-shadow:0 8px 20px -14px rgba(92,126,224,.7)}
   .lpk-opt.on::after{content:'✓';position:absolute;right:6px;top:5px;width:17px;height:17px;border-radius:50%;background:#7089e3;color:#fff;font-size:11px;line-height:17px;text-align:center}
   .lpk-opt .lt-svg{width:88%;margin:0 auto;display:block}
-  .lpk-opt b{display:block;margin-top:1px;font-size:9.5px;font-weight:600;color:#3d5f80;letter-spacing:0;white-space:nowrap}
+  .lpk-opt b{display:block;margin-top:1px;font-size:9px;font-weight:600;color:#3d5f80;letter-spacing:0;white-space:normal;line-height:1.22;overflow-wrap:anywhere}
   .lpk-acts{display:flex;gap:10px;margin-top:12px}
   .lpk-acts button{flex:1;padding:11px 10px;border-radius:99px;font-size:13px;letter-spacing:.06em}
   .lpk-skip{background:#fff;border:1px solid #d8e8f7;color:#5d82a0}
@@ -798,6 +799,15 @@
   @media (prefers-reduced-motion: reduce){
     .lp *,.lp *::before,.lp *::after{animation:none !important}
   }
+
+  /* English layout tweaks */
+  html[lang="en"] .lp-heading b{font-size:20px;letter-spacing:.05em;white-space:nowrap}
+  html[lang="en"] .lp-heading small{white-space:normal;line-height:1.35;letter-spacing:0;margin-top:3px}
+  html[lang="en"] .lp-count em{margin-left:6px}
+  html[lang="en"] .lp-count em::before{content:'· '}
+  html[lang="en"] .rw-text small{letter-spacing:.08em;text-indent:.08em;font-size:10px}
+  html[lang="en"] .reader-tools{flex-wrap:wrap;overflow:visible;row-gap:6px}
+  html[lang="en"] .reader-tools .st{flex:0 0 100%;margin-right:0;padding-right:0}
 </style>
 
 
@@ -807,7 +817,7 @@
   <header class="topbar">
     <div class="brand"><span class="seal">念</span><span class="brand-txt"><b>念念</b><small>个人念诵 · 本机保存</small></span></div>
     <div class="top-actions">
-      <button class="pill-btn primary hidden" id="installBtn">安装到主屏幕</button>
+      <button class="pill-btn primary hidden" id="installBtn">安装到桌面</button>
       <button class="pill-btn" id="settingsBtn">设置</button>
     </div>
   </header>
@@ -858,8 +868,6 @@
 
   <div class="quick-row">
     <button class="minus" id="undoBtn">撤销上一笔</button>
-    <button data-add="7">+7</button>
-    <button data-add="21">+21</button>
     <button data-add="108">+108</button>
   </div>
   <div class="batches" id="batchList"></div>
@@ -901,12 +909,13 @@
 <script src="./vendor/fflate.js"></script>
 <script src="./sutra-texts.js"></script>
 <script src="./personal-data.js"></script>
+<script src="./i18n.js"></script>
 <script>
 (function(){
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224g';
+var APP_VER = '20261224h';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -915,6 +924,8 @@ var LS_DZ_TARGET = 'cundhi.dzTarget.v1';
 var LS_DZ_TEXT = 'cundhi.dzText.v1';
 var LS_READER = 'cundhi.reader.v1';
 var LS_REMOTE = 'cundhi.remote.v1';
+var LS_LANG = 'cundhi.lang.v1';
+var LANG = (function(){ try { var v = localStorage.getItem(LS_LANG); return (v === 'zh-TW' || v === 'en') ? v : 'zh-CN'; } catch(e){ return 'zh-CN'; } })();
 var DZ_QUICK = ['法界一切众生', '母亲', '父亲', '家人', '冤亲债主', '历代宗亲'];
 var DZ_VERSE = ['愿以此功德，庄严佛净土。', '上报四重恩，下济三途苦。', '若有见闻者，悉发菩提心。', '尽此一报身，同生极乐国。'];
 var SUTRA_TEXTS = window.SUTRA_TEXTS || {};
@@ -929,7 +940,7 @@ function esc(s){
     return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
   });
 }
-function fmt(n){ return Number(n || 0).toLocaleString('zh-CN'); }
+function fmt(n){ return Number(n || 0).toLocaleString(LANG === 'en' ? 'en-US' : (LANG === 'zh-TW' ? 'zh-TW' : 'zh-CN')); }
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function todayStr(d){
   d = d || new Date();
@@ -943,6 +954,136 @@ function shiftDate(dateStr, delta){
 }
 function lsGet(k, def){ try { var v = localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; } }
 function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+
+/* ---------- language (i18n) ---------- */
+var I18N = window.NIANNIAN_I18N || { exact:{}, patterns:[], chars:{}, twPhrases:[] };
+var I18N_PATTERNS = (I18N.patterns || []).map(function(p){
+  return { re: new RegExp(p.re, p.flags || ''), tw: p.tw, en: p.en, raw: p };
+});
+function toTW(s){
+  var out = String(s);
+  var phrases = I18N.twPhrases || [];
+  for(var i = 0; i < phrases.length; i++){
+    if(out.indexOf(phrases[i][0]) >= 0) out = out.split(phrases[i][0]).join(phrases[i][1]);
+  }
+  var chars = I18N.chars || {}, res = '';
+  for(var j = 0; j < out.length; j++){
+    var ch = out.charAt(j);
+    res += (chars[ch] || ch);
+  }
+  return res;
+}
+function translateCore(s, lang, ctx){
+  if(s == null) return s;
+  var str = String(s);
+  if(!lang || lang === 'zh-CN' || !str) return str;
+  var ex = I18N.exact && I18N.exact[str];
+  if(ex && ex[lang] != null) return ex[lang];
+  if(lang === 'en' && I18N.customEn){
+    var ce = I18N.customEn(str, ctx);
+    if(ce != null) return ce;
+  }
+  for(var i = 0; i < I18N_PATTERNS.length; i++){
+    var p = I18N_PATTERNS[i];
+    var tr = p[lang];
+    if(tr == null) continue;
+    if(p.re.test(str)) return str.replace(p.re, tr);
+  }
+  if(lang === 'zh-TW') return toTW(str);
+  return str;
+}
+function trText(s){ return translateCore(s, LANG); }
+
+var i18nObserver = null;
+var i18nApplying = false;
+function i18nSkipElement(el){
+  if(!el) return true;
+  if(el.namespaceURI === 'http://www.w3.org/2000/svg') return true;
+  var tag = el.tagName;
+  if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE') return true;
+  if(el.closest && el.closest('[data-no-i18n]')) return true;
+  return false;
+}
+function i18nTextNode(node){
+  var raw = node.nodeValue;
+  if(!raw || !/[\u3400-\u9fff]/.test(raw)) return;
+  var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw);
+  if(!m || !m[2]) return;
+  var ctx = '';
+  if(LANG === 'en'){
+    var ps = node.previousSibling;
+    while(ps && ps.nodeType === 3 && !ps.nodeValue.trim()) ps = ps.previousSibling;
+    if(ps && ps.nodeType === 1 && ps.tagName === 'B') ctx = String(ps.textContent || '').trim();
+  }
+  var out = translateCore(m[2], LANG, ctx);
+  if(out !== m[2]) node.nodeValue = m[1] + out + m[3];
+}
+function i18nAttrSkip(el){
+  if(!el) return true;
+  if(el.namespaceURI === 'http://www.w3.org/2000/svg') return true;
+  if(el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'NOSCRIPT') return true;
+  if(el.closest && el.closest('[data-no-i18n]')) return true;
+  return false;
+}
+function i18nAttrs(el){
+  if(!el || el.nodeType !== 1) return;
+  if(i18nAttrSkip(el)) return;
+  ['placeholder', 'aria-label', 'title'].forEach(function(attr){
+    if(!el.hasAttribute(attr)) return;
+    var raw = el.getAttribute(attr);
+    if(!raw || !/[\u3400-\u9fff]/.test(raw)) return;
+    var out = translateCore(raw, LANG);
+    if(out !== raw) el.setAttribute(attr, out);
+  });
+}
+function i18nRoot(root){
+  if(!root) return;
+  if(root.nodeType === 3){ var pe = root.parentElement; if(pe && !i18nSkipElement(pe)) i18nTextNode(root); return; }
+  if(root.nodeType !== 1 && root.nodeType !== 11 && root.nodeType !== 9) return;
+  if(root.nodeType === 1 && i18nSkipElement(root)) return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var nodes = [];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(var i = 0; i < nodes.length; i++){
+    var n = nodes[i], pe = n.parentElement;
+    if(pe && !i18nSkipElement(pe)) i18nTextNode(n);
+  }
+  if(root.nodeType === 1) i18nAttrs(root);
+  var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : [];
+  for(var j = 0; j < els.length; j++) i18nAttrs(els[j]);
+}
+function i18nObserve(){
+  if(!i18nObserver) return;
+  i18nObserver.observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title'] });
+}
+function setupI18n(){
+  document.documentElement.lang = LANG;
+  if(LANG === 'zh-CN') return;
+  document.title = translateCore(document.title, LANG);
+  i18nRoot(document.body);
+  if(typeof MutationObserver === 'undefined') return;
+  i18nObserver = new MutationObserver(function(muts){
+    if(i18nApplying) return;
+    var roots = [];
+    muts.forEach(function(m){
+      if(m.type === 'childList'){
+        m.addedNodes.forEach(function(n){ roots.push(n); });
+      } else {
+        roots.push(m.target);
+      }
+    });
+    if(!roots.length) return;
+    i18nApplying = true;
+    i18nObserver.disconnect();
+    try {
+      roots.forEach(function(n){ if(n.nodeType === 1 && !n.isConnected) return; if(n.nodeType === 3 && !n.parentElement) return; i18nRoot(n); });
+    } finally {
+      i18nApplying = false;
+      i18nObserve();
+    }
+  });
+  i18nObserve();
+}
 function woodOn(){ return lsGet(LS_WOOD, '1') !== '0'; }
 function remoteOn(){ return lsGet(LS_REMOTE, '1') !== '0'; }
 function dzRemindOn(){ return lsGet(LS_DZ_ON, '1') !== '0'; }
@@ -1063,7 +1204,7 @@ function saveState(){
 }
 function isMantra(s){
   var n = String((s && s.name) || '').replace(/\s+/g, '');
-  return /(咒|真言|陀罗尼)$/.test(n);
+  return /(咒|真言|陀罗尼|菩萨|菩薩|佛|如来|如來)$/.test(n);
 }
 function currentSutra(){
   var id = null;
@@ -1153,7 +1294,7 @@ function undoLast(){
 function deleteEntry(id, silent){
   var hit = S.entries.filter(function(e){ return e.id === id; })[0];
   if(!hit) return;
-  if(!silent && !confirm('删除这一笔 ' + hit.count + ' 遍？')) return;
+  if(!silent && !confirm(trText('删除这一笔 ' + hit.count + ' 遍？'))) return;
   S = Object.assign({}, S, { entries: S.entries.filter(function(e){ return e.id !== id; }) });
   saveState(); render();
   toast('已删除 ' + hit.count + ' 遍');
@@ -1214,10 +1355,6 @@ function renderSutras(){
     var chip = '<button class="s-chip' + (isOn ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
       esc(s.name) + '<span class="n">' + fmt(today) + '</span>' +
       (isOn && hasTextFor(s) && !isMantra(s) ? '<span class="chip-read" data-read="1">读经</span>' : '') + '</button>';
-    if(isMantra(s) && S.sutras.length > 1){
-      chip = '<span class="s-chip-group">' + chip +
-        '<button type="button" class="chip-del" data-delchip="' + esc(s.id) + '" aria-label="删除' + esc(s.name) + '">×</button></span>';
-    }
     return chip;
   }).join('');
   html += '<button class="s-chip add" id="addSutraChip">＋ 添加经咒</button>';
@@ -1420,7 +1557,7 @@ function importFromText(text){
   try { next = PD.importJSON(text); }
   catch(e){ toast('这个备份文件读不出来，请确认是「念念」导出的 JSON 文件'); return; }
   var n = next.entries.length;
-  if(!confirm('将用备份覆盖本机现有记录（备份共 ' + n + ' 笔记录）。确定继续吗？')) return;
+  if(!confirm(trText('将用备份覆盖本机现有记录（备份共 ' + n + ' 笔记录）。确定继续吗？'))) return;
   S = next; cleanRemovedMantra(); saveState(); render();
   toast('已导入 ' + n + ' 笔记录');
 }
@@ -1434,7 +1571,7 @@ function pickImport(){
 function renderTplRows(){
   if(!S.dedicationTemplates.length) return '<div class="note">还没有常用回向。写好回向文后点「把这段存为常用」，以后可一键填入，字数不限。</div>';
   return S.dedicationTemplates.map(function(t){
-    return '<div class="tpl-row"><span class="tn">' + esc(t.name) + '</span>' +
+    return '<div class="tpl-row"><span class="tn" data-no-i18n="1">' + esc(t.name) + '</span>' +
       '<button type="button" data-apply="' + esc(t.id) + '">填入</button>' +
       '<button type="button" class="rm" data-rmtpl="' + esc(t.id) + '">删除</button></div>';
   }).join('');
@@ -1452,14 +1589,14 @@ function openDedication(){
     '</div>' +
     '<div class="field"><label class="lb" for="dzTextarea">回向文（可以写很多字，写多长都行，可分段）</label>' +
       '<textarea id="dzTextarea" rows="7" placeholder="愿以此功德，回向给……&#10;可以写很多字，也可以写好几段。">' + esc(savedText) + '</textarea>' +
-      '<button type="button" id="dzSaveTpl" style="width:100%;margin-top:10px;padding:10px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink-2)">把这段存为常用（自定義添加）</button>' +
+      '<button type="button" id="dzSaveTpl" style="width:100%;margin-top:10px;padding:10px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink-2)">把这段存为常用（自定义添加）</button>' +
     '</div>' +
     '<div class="field"><div class="lb">常用回向</div><div id="dzTplList">' + renderTplRows() + '</div></div>' +
     '<button class="btn-primary" id="dzSave">回向圆满</button>' +
     (list.length ? '<div class="sec" style="margin-top:20px"><div class="ttl">今日已回向 ' + list.length + ' 次</div><div class="dz-list">' + list.map(function(d){
       var dt = new Date(d.createdAt);
       var hh = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
-      return '<div class="dz-item"><span class="t">' + hh + '</span><div><span class="n">' + esc(d.target || '法界一切众生') + '</span>' + (d.text ? '<div class="dtxt">' + esc(d.text) + '</div>' : '') + '</div></div>';
+      return '<div class="dz-item"><span class="t">' + hh + '</span><div><span class="n">' + esc(d.target || '法界一切众生') + '</span>' + (d.text ? '<div class="dtxt" data-no-i18n="1">' + esc(d.text) + '</div>' : '') + '</div></div>';
     }).join('') + '</div></div>' : '') +
     '<div class="note" style="margin-top:14px">回向记录和常用回向只保存在这台设备，会随导出备份一起保存。</div>' +
   '</div></div>';
@@ -1487,7 +1624,7 @@ function openDedication(){
         var id = b.getAttribute('data-rmtpl');
         var t = S.dedicationTemplates.filter(function(x){ return x.id === id; })[0];
         if(!t) return;
-        if(!confirm('删除常用回向「' + t.name + '」？')) return;
+        if(!confirm(trText('删除常用回向「' + t.name + '」？'))) return;
         S = Object.assign({}, S, { dedicationTemplates: S.dedicationTemplates.filter(function(x){ return x.id !== id; }) });
         saveState(); refreshTpl(); toast('已删除常用回向');
       });
@@ -1506,7 +1643,7 @@ function openDedication(){
     var target = ($('dzTarget').value || '').trim();
     if(!text && !target){ toast('请先写回向文或回向对象'); return; }
     var defName = target || text.replace(/\s+/g, '').slice(0, 10);
-    var name = window.prompt('给这段回向起个名字（以后可一键填入）', defName);
+    var name = window.prompt(trText('给这段回向起个名字（以后可一键填入）'), defName);
     if(name === null) return;
     name = String(name).trim() || defName;
     S = Object.assign({}, S, { dedicationTemplates: S.dedicationTemplates.concat([{
@@ -1703,7 +1840,7 @@ function openTextEditor(id){
   });
   if($('txtClear')){
     $('txtClear').addEventListener('click', function(){
-      if(!confirm('清除「' + s.name + '」自己贴入的经文？' + (builtin ? '清除后将使用内置全文。' : '清除后「读经」按钮会消失。'))) return;
+      if(!confirm(trText('清除「' + s.name + '」自己贴入的经文？' + (builtin ? '清除后将使用内置全文。' : '清除后「读经」按钮会消失。')))) return;
       var nextTexts = Object.assign({}, S.texts);
       delete nextTexts[String(id)];
       S = Object.assign({}, S, { texts: nextTexts });
@@ -1744,7 +1881,7 @@ function openReader(sutra){
       '<button class="fbtn" id="rdSmall">A−</button><button class="fbtn" id="rdBig">A＋</button>' +
       '<button class="fbtn" id="rdMarkBtn">书签</button><button class="fbtn" id="rdMarks">书签 <span id="rdMarkCount">0</span></button>' +
     '</div>' +
-    '<div class="reader-body" id="rdBody"><div class="reader-inner" id="rdInner"></div></div>' +
+    '<div class="reader-body" id="rdBody" data-no-i18n="1"><div class="reader-inner" id="rdInner"></div></div>' +
     '<div class="reader-foot"><button class="done" id="rdDone">读毕 · 记 1 遍</button></div>' +
     '<button class="rd-exit" id="rdExit">退出全屏</button>' +
   '</div>';
@@ -1969,6 +2106,15 @@ function openSettings(){
     '<div class="mask" id="sheetMask"><div class="sheet" role="dialog" aria-modal="true" aria-label="设置">' +
       '<div class="sheet-head"><h3>设置</h3><button id="closeSheet">完成</button></div>' +
 
+      '<div class="sec"><div class="ttl">语言</div>' +
+        '<div class="chips" id="langChips">' +
+          [['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['en', 'English']].map(function(l){
+            return '<button type="button" class="chip' + (LANG === l[0] ? ' on' : '') + '" data-lang="' + l[0] + '" data-no-i18n="1">' + l[1] + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="note" style="margin-top:8px">切换语言后页面会重新载入。</div>' +
+      '</div>' +
+
       '<div class="sec"><div class="ttl">' + esc(s.name) + ' · 每日目标</div>' +
         '<div class="inline"><input type="number" id="setTarget" value="' + target + '" min="1" max="99999" inputmode="numeric"><button id="saveTarget">保存</button></div>' +
         '<div class="chips" id="setChips">' + [21,108,216,1080].map(function(t){
@@ -2010,7 +2156,7 @@ function openSettings(){
       '</div>' +
 
       '<div class="sec"><div class="ttl">安装与关于</div>' +
-        '<div class="btn-row"><button id="sInstall" class="' + (isStandalone() ? 'hidden' : '') + '">安装到主屏幕</button></div>' +
+        '<div class="btn-row"><button id="sInstall" class="' + (isStandalone() ? 'hidden' : '') + '">安装到桌面</button></div>' +
         '<div class="note" style="margin-top:10px">当前版本 <b>' + esc(APP_VER) + '</b>。用 Safari 请点「分享 → 添加到主屏幕」，用 Chrome 可点菜单里的「安装应用」。安装后可以离线使用，记录仍只在本机。</div>' +
       '</div>' +
     '</div></div>';
@@ -2018,6 +2164,14 @@ function openSettings(){
   $('closeSheet').addEventListener('click', closeSheet);
   $('sheetMask').addEventListener('click', function(e){ if(e.target === $('sheetMask')) closeSheet(); });
   document.addEventListener('keydown', onEsc);
+  Array.prototype.forEach.call(document.querySelectorAll('#langChips [data-lang]'), function(b){
+    b.addEventListener('click', function(){
+      var lg = b.getAttribute('data-lang');
+      if(lg === LANG) return;
+      try { localStorage.setItem(LS_LANG, lg); } catch(e){}
+      location.reload();
+    });
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll('#setChips .chip'), function(c){
     c.addEventListener('click', function(){
@@ -2116,8 +2270,8 @@ var TEMPLE_LOTUS = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" s
   '<path d="M7 24.2c2.4 1.6 5.4 2.4 9 2.4s6.6-.8 9-2.4"/></svg>';
 var MINI_LOTUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 C6.4 19 3.2 15.4 3.8 10.6 C7.2 12.4 9.9 15.2 12 18.8 C14.1 15.2 16.8 12.4 20.2 10.6 C20.8 15.4 17.6 19 12 20Z" fill="currentColor" opacity=".9"/><path d="M12 20 C8.2 16.2 7.4 11.6 11 6 C11.7 4.8 12.3 4.8 13 6 C16.6 11.6 15.8 16.2 12 20Z" fill="currentColor"/><ellipse cx="12" cy="10" rx="1.7" ry="1.2" fill="#fff" opacity=".55"/></svg>';
 var LS_LOTUS = 'cundhi.lotus.v1';
-var LOTUS_STAGE_NAMES = ['花苞', '小苞', '半开', '舒展', '盛开', '圆满'];
-var LOTUS_STAGE_OPEN = [.16, .30, .48, .66, .84, 1];
+var LOTUS_STAGE_NAMES = ['萌芽', '展叶', '含苞', '半开', '盛开', '圆满'];
+var LOTUS_STAGE_OPEN = [0, 0, .03, .35, .72, 1];
 var LOTUS_COLOR_NAMES = { cyan: '青莲', red: '赤莲', white: '白莲', gold: '金莲' };
 var LOTUS_FORM_NAMES = { single: '单瓣', double: '重瓣', thousand: '千叶' };
 var LOTUS_COLORS = {
@@ -2208,7 +2362,7 @@ function lotusDaysInfo(){
   var total = days.length;
   var earned = Math.min(12, Math.floor(total / 30));
   var prog = total % 30;
-  var stage = Math.min(5, Math.floor(prog / 5));
+  var stage = Math.min(4, Math.floor(prog / 6));
   return { days: days, total: total, earned: earned, prog: prog, stage: stage };
 }
 
@@ -2252,6 +2406,13 @@ function lotusLeaf(p, x, y, s, rot, flip){
   '</g>';
 }
 
+function lotusRhizome(p){
+  return '<g class="lt-rhizome" transform="translate(-4,172)">' +
+    '<path d="M-40 6 C-26 -6 -8 -8 8 -2 C22 3 34 12 46 8" fill="none" stroke="#c9a36d" stroke-width="13" stroke-linecap="round" opacity=".85"/>' +
+    '<path d="M-40 6 C-26 -6 -8 -8 8 -2 C22 3 34 12 46 8" fill="none" stroke="#f0d9b0" stroke-width="8" stroke-linecap="round"/>' +
+    '<path d="M-24 1 l3 6 M-9 -5 l3 6 M6 -2 l3 6 M21 2 l3 6" fill="none" stroke="#b48a5a" stroke-width="1.6" opacity=".6"/>' +
+  '</g>';
+}
 function lotusGroup(color, form, opt){
   opt = opt || {};
   var p = opt.prefix || 'lp';
@@ -2264,8 +2425,29 @@ function lotusGroup(color, form, opt){
   var detail = opt.detail !== false;
   var out = '<g class="lt lt-' + color + ' lt-' + form + '" transform="translate(' + x + ',' + y + ') rotate(' + rot + ') scale(' + s + ')">';
   if(opt.glow !== false){
-    out += '<ellipse class="lt-halo" cx="0" cy="-44" rx="128" ry="106" fill="url(#' + p + 'H-' + color + ')"/>';
+    out += '<ellipse class="lt-halo" cx="0" cy="-44" rx="128" ry="106" fill="url(#' + p + 'H-' + color + ')" />';
   }
+  if(stage <= 1){
+    if(opt.rhizome) out += lotusRhizome(p);
+    if(stage === 0){
+      out += '<ellipse class="lt-ripple" cx="6" cy="64" rx="36" ry="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
+        '<path d="M0 62 C-3 42 0 24 5 8" fill="none" stroke="#3e7c5d" stroke-width="7" stroke-linecap="round" opacity=".85"/>' +
+        '<path d="M0 62 C-3 42 0 24 5 8" fill="none" stroke="url(#' + p + 'Stem)" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M5 10 C-14 8 -26 -4 -22 -24 C-6 -18 4 -6 5 10 Z" fill="url(#' + p + 'Leaf)" stroke="#2f7f61" stroke-opacity=".4" stroke-width="1"/>' +
+        '<path d="M5 10 C22 6 32 -6 28 -26 C10 -20 2 -8 5 10 Z" fill="#9fe0b6" opacity=".82" stroke="#2f7f61" stroke-opacity=".3" stroke-width="1"/>';
+    } else {
+      out += '<ellipse class="lt-ripple" cx="4" cy="66" rx="48" ry="10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>' +
+        '<path d="M0 12 C-4 62 7 114 3 182" fill="none" stroke="#3e7c5d" stroke-width="11" stroke-linecap="round" opacity=".85"/>' +
+        '<path d="M0 12 C-4 62 7 114 3 182" fill="none" stroke="url(#' + p + 'Stem)" stroke-width="8" stroke-linecap="round"/>' +
+        lotusLeaf(p, -62, 104, .54, -22, true) +
+        lotusLeaf(p, 64, 118, .47, 24, false) +
+        lotusLeaf(p, 2, 72, .38, 0, false) +
+        '<path d="M2 10 C-1 -4 0 -16 5 -28 C12 -18 12 -2 7 10 Z" fill="url(#' + p + 'Leaf)" stroke="#2f7f61" stroke-opacity=".4" stroke-width="1"/>';
+    }
+    out += '</g>';
+    return out;
+  }
+  if(opt.rhizome) out += lotusRhizome(p);
   if(withLeaves){
     out += lotusLeaf(p, -74, 126, .6, -18, true);
     out += lotusLeaf(p, 80, 148, .54, 22, false);
@@ -2323,7 +2505,7 @@ function lotusGroup(color, form, opt){
   }
   out += '<g class="lt-petals">' + petals + '</g>';
 
-  if(stage >= 2){
+  if(stage >= 3 && open > .14){
     var podR = form === 'single' ? 20 : (form === 'double' ? 15 : 10);
     var podRy = podR * .62;
     var nSt = form === 'single' ? 20 : (form === 'double' ? 18 : 12);
@@ -2388,7 +2570,9 @@ function lpScene(){
   var p = 'lp';
   var my = myLotus();
   var info = lotusDaysInfo();
-  var earned = info.earned, stage = info.stage, open = LOTUS_STAGE_OPEN[stage];
+  var earned = info.earned, stage = info.stage;
+  var stO = LOTUS_STAGE_OPEN[stage], nxO = stage < 4 ? LOTUS_STAGE_OPEN[stage + 1] : 1;
+  var open = stO + (nxO - stO) * ((info.prog % 6) / 6);
   var doneStyles = syncLotusDone(earned);
   var slots = [
     [62, 635, .50], [328, 635, .50], [45, 520, .42], [345, 520, .42], [138, 500, .38], [252, 500, .38],
@@ -2405,10 +2589,10 @@ function lpScene(){
     }) });
   }
   if(earned < 12){
-    var cs = .60 + .16 * (stage / 5);
+    var cs = .38 + .38 * (info.prog / 30);
     items.push({ y: 590, html: lotusGroup(my.color, my.form, {
       prefix: p, x: 195, y: 590, scale: cs, rot: 0,
-      open: open, stage: stage, stem: true, leaves: true, detail: true, glow: true
+      open: open, stage: stage, stem: true, leaves: true, detail: true, glow: true, rhizome: true
     }) });
   }
   items.sort(function(a, b){ return a.y - b.y; });
@@ -2877,11 +3061,11 @@ function startInstall(){
     deferredPrompt.userChoice.then(function(){ deferredPrompt = null; updateInstallUI(); });
     return;
   }
-  if(isIOS()){ alert('请用 Safari 打开本页，点底部「分享」按钮，再选「添加到主屏幕」。'); return; }
-  alert('在浏览器菜单里选择「安装应用」或「添加到主屏幕」即可。');
+  if(isIOS()){ alert(trText('请用 Safari 打开本页，点底部「分享」按钮，再选「添加到主屏幕」。')); return; }
+  alert(trText('在浏览器菜单里选择「安装应用」或「添加到主屏幕」即可。'));
 }
 function updateInstallUI(){
-  $('installBtn').classList.toggle('hidden', isStandalone() || (!deferredPrompt && !isIOS()));
+  $('installBtn').classList.toggle('hidden', isStandalone());
 }
 
 /* ---------- bluetooth page turner (keyboard mode) ---------- */
@@ -2973,16 +3157,19 @@ wood.on = woodOn();
 S = loadState();
 if(cleanRemovedMantra()) saveState();
 render();
+setupI18n();
 updateInstallUI();
 registerSW();
 
 // keep date fresh if app stays open across midnight
+var lastDateTick = todayStr();
 setInterval(function(){
-  if($('dateText').textContent !== (new Date().getMonth() + 1) + '月' + new Date().getDate() + '日 ' + ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date().getDay()]) render();
+  var t = todayStr();
+  if(t !== lastDateTick){ lastDateTick = t; render(); }
 }, 60000);
 
 // expose for verification only
-window.__cundhi = { get state(){ return S; }, render: render };
+window.__cundhi = { get state(){ return S; }, get lang(){ return LANG; }, tr: trText, render: render };
 })();
 </script>
 </body>
