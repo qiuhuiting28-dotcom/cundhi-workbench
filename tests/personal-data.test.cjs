@@ -6,7 +6,7 @@ test('starts with one personal practice and no shared members', () => {
   const s = store.createEmptyState();
   assert.equal(s.version, 1);
   assert.equal(s.sutras.length, 1);
-  assert.equal(s.sutras[0].name, '准提咒');
+  assert.equal(s.sutras[0].name, '念佛');
   assert.deepEqual(s.entries, []);
   assert.equal(Object.hasOwn(s, 'members'), false);
 });

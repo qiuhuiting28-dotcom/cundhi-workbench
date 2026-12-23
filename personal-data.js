@@ -6,7 +6,7 @@ const VERSION = 1;
 const DEFAULT_SUTRA_ID = 'sutra-1';
 
 function createEmptyState(){
-  return { version: VERSION, sutras: [{ id: DEFAULT_SUTRA_ID, name: '准提咒', target: 108, isPrimary: true }], entries: [], texts: {}, dedications: [], dedicationTemplates: [] };
+  return { version: VERSION, sutras: [{ id: DEFAULT_SUTRA_ID, name: '念佛', target: 108, isPrimary: true }], entries: [], texts: {}, dedications: [], dedicationTemplates: [] };
 }
 
 function validDate(value){
