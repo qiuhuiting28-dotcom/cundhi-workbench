@@ -949,7 +949,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224s';
+var APP_VER = '20261224t';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1450,7 +1450,7 @@ function playDing(ctx, t, strong){
   dingStrike(ctx, t, f1, vol, pan);
   dingStrike(ctx, t + 0.24, f2, vol * 0.55, -pan);
 }
-/* 噼啪：火燃烧木柴的声音（2026-12-24 她否定雨声后替换）。低层火焰呼呼、中层空气颤动，加上随机大小、随机位置的木柴噼啪与短促爆响；约 5.8–6.3 秒，每次略有不同 */
+/* 噼啪：火燃烧木柴的声音（2026-12-24 她要求去掉所有风声、只留柴火燃烧的声音，慢点烧）：纯木柴细碎噼啪 + 偶爾幾聲明顯的「噼啪」，无任何连续呼呼/风声底噪；约 8.8–9.6 秒，节奏慢、时大时小 */
 function fireCrackle(ctx, tt, big, pan, vol){
   var peak = (big ? 0.30 : 0.14) * (vol || 1);
   var out = ctx.createGain();
@@ -1491,86 +1491,45 @@ function fireCrackle(ctx, tt, big, pan, vol){
   }
 }
 function playFire(ctx, t, strong){
-  var dur = 5.8 + Math.random() * 0.5;
-  if(!wood.fireBuf){
-    var len = Math.floor(ctx.sampleRate * 6.5);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for(var i = 0; i < len; i++){
-      var x = i / len;
-      d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * x), 0.22);
-    }
-    wood.fireBuf = buf;
-  }
+  var dur = 8.8 + Math.random() * 0.8;
   var vol = strong ? 1 : 0.82;
-  /* 底層只留很輕、很低沉的火焰呼呼（不再有明顯風聲）；音色收得更暗、更小 */
-  var src1 = ctx.createBufferSource(); src1.buffer = wood.fireBuf;
-  src1.playbackRate.value = 0.86 + Math.random() * 0.10;
-  var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 210 + Math.random() * 60; lp.Q.value = 0.65;
-  var g1 = ctx.createGain();
-  var base1 = (strong ? 0.070 : 0.057);
-  g1.gain.setValueAtTime(0.0001, t);
-  g1.gain.linearRampToValueAtTime(base1, t + 0.40);
-  var steps = Math.floor((dur - 0.9) / 0.45);
-  for(var sI = 1; sI < steps; sI++){
-    g1.gain.linearRampToValueAtTime(base1 * (0.55 + Math.random() * 0.65), t + 0.40 + sI * 0.45);
-  }
-  g1.gain.linearRampToValueAtTime(base1 * 0.45, t + dur - 0.55);
-  g1.gain.linearRampToValueAtTime(0.0001, t + dur - 0.08);
-  src1.connect(lp); lp.connect(g1);
-  if(ctx.createStereoPanner){
-    var p1 = ctx.createStereoPanner(); p1.pan.setValueAtTime(-0.08, t); p1.pan.linearRampToValueAtTime(0.06, t + dur);
-    g1.connect(p1); p1.connect(sndBus(ctx));
-  } else { g1.connect(sndBus(ctx)); }
-  src1.start(t); src1.stop(t + dur);
-  /* 中層只留非常輕的火焰舌空氣聲 */
-  var src2 = ctx.createBufferSource(); src2.buffer = wood.fireBuf;
-  src2.playbackRate.value = 1.0 + Math.random() * 0.12;
-  var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 430 + Math.random() * 90; bp.Q.value = 0.5;
-  var g2 = ctx.createGain();
-  var base2 = (strong ? 0.018 : 0.014);
-  g2.gain.setValueAtTime(0.0001, t);
-  g2.gain.linearRampToValueAtTime(base2, t + 0.65);
-  var steps2 = Math.floor((dur - 1.2) / 0.55);
-  for(var s2 = 1; s2 < steps2; s2++){
-    g2.gain.linearRampToValueAtTime(base2 * (0.45 + Math.random() * 0.8), t + 0.65 + s2 * 0.55);
-  }
-  g2.gain.linearRampToValueAtTime(0.0001, t + dur - 0.15);
-  src2.connect(bp); bp.connect(g2);
-  if(ctx.createStereoPanner){
-    var p2 = ctx.createStereoPanner(); p2.pan.setValueAtTime(0.10, t); p2.pan.linearRampToValueAtTime(-0.06, t + dur);
-    g2.connect(p2); p2.connect(sndBus(ctx));
-  } else { g2.connect(sndBus(ctx)); }
-  src2.start(t); src2.stop(t + dur);
-
-  /* 木柴燃燒的主體：火勢時大時小（慢速強弱起伏），細碎噼啪 + 偶爾剛好一聲明顯的「噼啪」 */
-  var cyc = 1.2 + Math.random() * 1.3;
+  /* 木柴燃燒的主體（完全沒有風聲底噪）：火勢慢慢時大時小，細碎噼啪拉開時間慢燒 + 偶爾剛好一聲明顯的「噼啪」 */
+  var cyc = 0.9 + Math.random() * 0.7;
   var ph = Math.random() * Math.PI * 2;
   function intensity(tt){
     var u = (tt - t) / dur;
     var s = 0.5 + 0.5 * Math.sin(2 * Math.PI * cyc * u + ph);
-    return 0.32 + 0.68 * s;
+    return 0.30 + 0.70 * s;
   }
-  var count = 26 + Math.floor(Math.random() * 9);
+  var count = 22 + Math.floor(Math.random() * 8);
+  /* 開頭一粒很輕的木屑聲，讓慢火一按就有回應 */
+  fireCrackle(ctx, t + 0.20, false, (Math.random() * 2 - 1) * 0.3, vol * 0.34);
   for(var k = 0; k < count; k++){
-    var tt = t + 0.22 + Math.random() * (dur - 0.72);
+    var tt = t + 0.25 + Math.random() * (dur - 0.85);
     var iv = intensity(tt);
-    if(iv < 0.52 && Math.random() < 0.38) continue;
-    var big = Math.random() < 0.085;
-    var pk = vol * (0.45 + 0.72 * iv) * (big ? 1.0 : (0.62 + Math.random() * 0.48));
+    if(iv < 0.50 && Math.random() < 0.40) continue;
+    var big = Math.random() < 0.075;
+    var pk = vol * (0.40 + 0.70 * iv) * (big ? 1.0 : (0.55 + Math.random() * 0.55));
     var pan = (Math.random() * 2 - 1) * 0.55;
     fireCrackle(ctx, tt, big, pan, pk);
-    if(big && Math.random() < 0.55){
-      fireCrackle(ctx, tt + 0.05 + Math.random() * 0.05, false, pan + (Math.random() * 0.3 - 0.15), pk * 0.60);
+    if(big && Math.random() < 0.50){
+      fireCrackle(ctx, tt + 0.055 + Math.random() * 0.06, false, pan + (Math.random() * 0.3 - 0.15), pk * 0.55);
+    }
+    /* 偶爾一粒很小、很輕的木屑聲，增加慢燒的層次 */
+    if(!big && Math.random() < 0.35){
+      fireCrackle(ctx, tt + 0.08 + Math.random() * 0.22, false, pan + (Math.random() * 0.4 - 0.2), pk * 0.34);
     }
   }
-  /* 3 聲較孤立的「噼啪」：前面留空，聽起來像真的木柴偶爾響一下 */
+  /* 3 聲較孤立的「噼啪」：彼此拉開，像慢火裡木柴偶爾響一下 */
   for(var q = 0; q < 3; q++){
-    var st = t + 0.75 + (q + Math.random() * 0.75) * (dur - 1.6) / 3;
+    var st = t + 0.8 + (q + Math.random()) * (dur - 1.9) / 3;
     var cp = (Math.random() * 2 - 1) * 0.45;
-    fireCrackle(ctx, st, true, cp, vol * (0.82 + Math.random() * 0.18));
-    fireCrackle(ctx, st + 0.045 + Math.random() * 0.04, false, cp + 0.08, vol * 0.52);
+    fireCrackle(ctx, st, true, cp, vol * (0.80 + Math.random() * 0.20));
+    fireCrackle(ctx, st + 0.05 + Math.random() * 0.045, false, cp + 0.08, vol * 0.50);
   }
+  /* 收尾：慢火快燒完時再輕輕響一下，聲音自然拖到全長 */
+  fireCrackle(ctx, t + dur - 0.52, true, (Math.random() * 2 - 1) * 0.4, vol * 0.45);
+  fireCrackle(ctx, t + dur - 0.44, false, (Math.random() * 2 - 1) * 0.4, vol * 0.30);
 }
 /* 沙沙：海浪轻拍沙滩（2026-12-24 她要求有层次、有大浪小浪、时长有长有短）。每次从 4 种轮廓轮换：大浪/小浪/中浪/长浪，再叠加随机变化；每道浪分三层：低频浪身、中频浪面、延迟出现的浪花泡沫，各自有独立噪声与声像 */
 var WAVE_PROFILES = [
@@ -3286,7 +3245,7 @@ function lpScene(){
     var cs = .38 + .38 * (info.prog / 30);
     items.push({ y: 590, html: lotusGroup(my.color, my.form, {
       prefix: p, x: cx, y: 590, scale: cs, rot: 0,
-      open: open, stage: stage, stem: true, leaves: true, detail: true, glow: true, rhizome: true
+      open: open, stage: stage, stem: true, leaves: true, detail: true, glow: true
     }) });
   }
   items.sort(function(a, b){ return a.y - b.y; });
