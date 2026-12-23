@@ -101,6 +101,22 @@
   }
   .s-chip.on .chip-read{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42);color:#fff}
 
+  .s-chip-group{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+  .chip-del{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(255,255,255,.72);border:1px solid rgba(230,232,248,.95);color:#c96a78;
+    font-size:16px;line-height:1;box-shadow:var(--shadow-sm);backdrop-filter:blur(8px);padding:0}
+  .chip-del:active{transform:scale(.92);background:#fdf0f3}
+  .cfm{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:22px;background:rgba(36,44,68,.42);backdrop-filter:blur(6px);animation:fade .2s ease}
+  .cfm-card{width:100%;max-width:330px;background:linear-gradient(180deg,#fff,#faf9ff);border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 24px 60px -20px rgba(40,46,92,.55);animation:cfmIn .22s cubic-bezier(.2,.9,.25,1)}
+  @keyframes cfmIn{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .cfm-ic{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#fdf0f3;color:#c96a78;font-size:18px;font-weight:700}
+  .cfm-card h3{margin:0;font-size:17px;letter-spacing:.04em;color:var(--ink)}
+  .cfm-card p{margin:9px 0 18px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+  .cfm-acts{display:flex;gap:10px}
+  .cfm-acts button{flex:1;padding:11px 0;border-radius:14px;font-size:13.5px;letter-spacing:.06em;font-weight:600}
+  .cfm-cancel{background:#f1f0fb;color:var(--ink-2)}
+  .cfm-ok{background:linear-gradient(135deg,#e58b9a,#cf6578);color:#fff;box-shadow:0 10px 20px -12px rgba(201,106,120,.8)}
+
   /* counter */
   .counter-wrap{display:grid;place-items:center;padding:20px 0 6px}
   .counter{
@@ -439,8 +455,8 @@
   .sk-badge{position:relative;width:100%;max-width:50px;aspect-ratio:1;margin:0 auto;padding:0;border:none;background:none;border-radius:50%;transition:transform .15s ease}
   .sk-badge:active{transform:scale(.93)}
   .sk-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(66,72,124,.22))}
-  .sk-badge.locked svg{filter:drop-shadow(0 4px 8px rgba(66,72,124,.22)) saturate(1.03)}
-  .sk-badge.locked::after{display:none}
+  .sk-badge.locked svg{filter:grayscale(1) brightness(1.04);opacity:.36}
+  .sk-badge.locked::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%, rgba(242,248,254,.55), rgba(235,242,249,.15))}
   .sk-badge.fresh::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffd27a;animation:badgeGlow 1.5s ease-in-out infinite}
   @keyframes badgeGlow{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 
@@ -890,7 +906,7 @@
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224f';
+var APP_VER = '20261224g';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1045,6 +1061,10 @@ function saveState(){
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
   catch(e){ toast('保存失败：浏览器存储被禁用或空间不足，请先导出备份'); }
 }
+function isMantra(s){
+  var n = String((s && s.name) || '').replace(/\s+/g, '');
+  return /(咒|真言|陀罗尼)$/.test(n);
+}
 function currentSutra(){
   var id = null;
   try { id = localStorage.getItem(LS_SEL); } catch(e){}
@@ -1097,14 +1117,20 @@ function addBatch(n, sutraId, opts){
   try {
     S = PD.addEntry(S, { date: day, sutraId: sutra.id, count: n, createdAt: new Date().toISOString() });
   } catch(e){ toast('请稍后再试'); return false; }
+  var badgesAfter = PD.badgeCount(S);
+  var finishedLotus = null;
+  if(badgesAfter > badgesBefore){
+    finishedLotus = myLotus();
+    recordLotusCompletion(badgesBefore, badgesAfter, finishedLotus);
+  }
   saveState();
   render();
   if(!wasCheckedToday){
-    var afterBadge = PD.badgeCount(S);
     var info = {
       days: PD.practiceDays(S).length,
       streak: PD.currentStreak(S, day),
-      badgeNew: afterBadge > badgesBefore ? afterBadge - 1 : -1
+      badgeNew: badgesAfter > badgesBefore ? badgesAfter - 1 : -1,
+      lotus: finishedLotus
     };
     setTimeout(function(){ showLotusReward(info); }, 340);
   }
@@ -1133,15 +1159,66 @@ function deleteEntry(id, silent){
   toast('已删除 ' + hit.count + ' 遍');
 }
 
+/* ---------- delete sutra confirm ---------- */
+function removeSutraNow(id){
+  var x = S.sutras.filter(function(v){ return v.id === id; })[0];
+  if(!x) return;
+  S.sutras = S.sutras.filter(function(v){ return v.id !== id; });
+  S.entries = S.entries.filter(function(e){ return e.sutraId !== id; });
+  if(S.sutras.length && !S.sutras.some(function(v){ return v.isPrimary; })){
+    S.sutras = S.sutras.map(function(v, i){ return i === 0 ? Object.assign({}, v, { isPrimary: true }) : v; });
+  }
+  var sel = null;
+  try { sel = localStorage.getItem(LS_SEL); } catch(e){}
+  if(S.sutras.length && !S.sutras.some(function(v){ return v.id === sel; })){
+    try { localStorage.setItem(LS_SEL, S.sutras[0].id); } catch(e){}
+  }
+  saveState(); render();
+  if($('sheetMask')) openSettings();
+  toast('已删除「' + x.name + '」');
+}
+function openDeleteSutraConfirm(id){
+  if($('sutraDelConfirm')) return;
+  if(S.sutras.length <= 1){ toast('至少保留一个经咒'); return; }
+  var x = S.sutras.filter(function(v){ return v.id === id; })[0];
+  if(!x) return;
+  var cnt = entriesOf(id).length;
+  var el = document.createElement('div');
+  el.className = 'cfm'; el.id = 'sutraDelConfirm';
+  el.innerHTML = '<div class="cfm-card" role="dialog" aria-modal="true" aria-label="删除经咒">' +
+    '<div class="cfm-ic">删</div>' +
+    '<h3>删除「' + esc(x.name) + '」？</h3>' +
+    '<p>' + (cnt ? ('它的 <b>' + fmt(cnt) + '</b> 笔记录也会一并删除，删除后无法恢复') : '删除后无法恢复') + '（除非已有导出备份）。</p>' +
+    '<div class="cfm-acts"><button type="button" class="cfm-cancel" id="cfmCancel">取消</button>' +
+    '<button type="button" class="cfm-ok" id="cfmOk">确认删除</button></div></div>';
+  document.body.appendChild(el);
+  function close(){
+    document.removeEventListener('keydown', onKey, true);
+    if(el.parentNode) el.parentNode.removeChild(el);
+  }
+  function onKey(e){
+    if(e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); close(); }
+  }
+  $('cfmCancel').addEventListener('click', close);
+  $('cfmOk').addEventListener('click', function(){ close(); removeSutraNow(id); });
+  el.addEventListener('click', function(e){ if(e.target === el) close(); });
+  document.addEventListener('keydown', onKey, true);
+}
+
 /* ---------- render ---------- */
 function renderSutras(){
   var curId = currentSutra().id;
   var html = S.sutras.map(function(s){
     var today = todayOf(s.id);
     var isOn = s.id === curId;
-    return '<button class="s-chip' + (isOn ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
+    var chip = '<button class="s-chip' + (isOn ? ' on' : '') + '" data-sutra="' + esc(s.id) + '">' +
       esc(s.name) + '<span class="n">' + fmt(today) + '</span>' +
-      (isOn && hasTextFor(s) ? '<span class="chip-read" data-read="1">读经</span>' : '') + '</button>';
+      (isOn && hasTextFor(s) && !isMantra(s) ? '<span class="chip-read" data-read="1">读经</span>' : '') + '</button>';
+    if(isMantra(s) && S.sutras.length > 1){
+      chip = '<span class="s-chip-group">' + chip +
+        '<button type="button" class="chip-del" data-delchip="' + esc(s.id) + '" aria-label="删除' + esc(s.name) + '">×</button></span>';
+    }
+    return chip;
   }).join('');
   html += '<button class="s-chip add" id="addSutraChip">＋ 添加经咒</button>';
   $('sutraBar').innerHTML = html;
@@ -1155,6 +1232,12 @@ function renderSutras(){
     });
   });
   $('addSutraChip').addEventListener('click', openSettings);
+  Array.prototype.forEach.call($('sutraBar').querySelectorAll('[data-delchip]'), function(b){
+    b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      openDeleteSutraConfirm(b.getAttribute('data-delchip'));
+    });
+  });
   // keep selected chip visible
   var on = $('sutraBar').querySelector('.s-chip.on');
   if(on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch(e){} }
@@ -2002,22 +2085,7 @@ function openSettings(){
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-delsutra]'), function(btn){
-    btn.addEventListener('click', function(){
-      var id = btn.getAttribute('data-delsutra');
-      if(S.sutras.length <= 1){ toast('至少保留一个经咒'); return; }
-      var x = S.sutras.filter(function(v){ return v.id === id; })[0];
-      if(!x) return;
-      var cnt = entriesOf(id).length;
-      if(!confirm('删除经咒「' + x.name + '」？它的 ' + cnt + ' 笔记录也会一并删除，无法恢复（除非已有导出备份）。')) return;
-      S.sutras = S.sutras.filter(function(v){ return v.id !== id; });
-      S.entries = S.entries.filter(function(e){ return e.sutraId !== id; });
-      var sel = null;
-      try { sel = localStorage.getItem(LS_SEL); } catch(e){}
-      if(!S.sutras.some(function(v){ return v.id === sel; })){
-        try { localStorage.setItem(LS_SEL, S.sutras[0].id); } catch(e){}
-      }
-      saveState(); render(); openSettings(); toast('已删除经咒');
-    });
+    btn.addEventListener('click', function(){ openDeleteSutraConfirm(btn.getAttribute('data-delsutra')); });
   });
   $('addSutra').addEventListener('click', function(){
     var name = ($('newSutraName').value || '').trim();
@@ -2063,29 +2131,77 @@ var LOTUS_VIEW_FLOWER = '-145 -150 290 214';
 var LOTUS_VIEW_FULL = '-175 -170 350 400';
 var lotusUid = 1;
 
-function myLotus(){
+var LOTUS_SEQUENCE = [
+  { color:'white', form:'single' }, { color:'red', form:'double' }, { color:'cyan', form:'thousand' },
+  { color:'gold', form:'single' }, { color:'white', form:'double' }, { color:'red', form:'thousand' },
+  { color:'cyan', form:'single' }, { color:'gold', form:'double' }, { color:'white', form:'thousand' },
+  { color:'red', form:'single' }, { color:'cyan', form:'double' }, { color:'gold', form:'thousand' }
+];
+function validLotus(o){ return !!(o && LOTUS_COLORS[o.color] && LOTUS_FORM_NAMES[o.form]); }
+function lotusStore(){
   var raw = lsGet(LS_LOTUS, '');
   if(raw){
     try {
       var o = JSON.parse(raw);
-      if(o && LOTUS_COLORS[o.color] && LOTUS_FORM_NAMES[o.form]) return { color: o.color, form: o.form };
+      if(o && typeof o === 'object'){
+        var color = LOTUS_COLORS[o.color] ? o.color : 'cyan';
+        var form = LOTUS_FORM_NAMES[o.form] ? o.form : 'double';
+        var done = Array.isArray(o.done) ? o.done.filter(validLotus).slice(0, 12).map(function(x){ return { color: x.color, form: x.form }; }) : [];
+        return { color: color, form: form, done: done };
+      }
     } catch(e){}
   }
-  return { color: 'cyan', form: 'double' };
+  return { color: 'cyan', form: 'double', done: [] };
+}
+function saveLotusStore(st){
+  lsSet(LS_LOTUS, JSON.stringify({ color: st.color, form: st.form, done: st.done || [] }));
+}
+function myLotus(){
+  var st = lotusStore();
+  return { color: st.color, form: st.form };
 }
 function hasMyLotus(){
   var raw = lsGet(LS_LOTUS, '');
   if(!raw) return false;
-  try {
-    var o = JSON.parse(raw);
-    return !!(o && LOTUS_COLORS[o.color] && LOTUS_FORM_NAMES[o.form]);
-  } catch(e){ return false; }
+  try { return validLotus(JSON.parse(raw)); } catch(e){ return false; }
 }
 function setMyLotus(color, form){
   if(!LOTUS_COLORS[color]) color = 'cyan';
   if(!LOTUS_FORM_NAMES[form]) form = 'double';
-  lsSet(LS_LOTUS, JSON.stringify({ color: color, form: form }));
+  var st = lotusStore();
+  st.color = color; st.form = form;
+  saveLotusStore(st);
   return { color: color, form: form };
+}
+function sameLotus(a, b){ return !!(a && b && a.color === b.color && a.form === b.form); }
+// Completed lotus slots always match the earned count (derived from practice days).
+// Missing slots (old data before this history existed) get distinct default styles.
+function syncLotusDone(earned){
+  var st = lotusStore();
+  var done = st.done.slice(0, earned);
+  for(var i = done.length; i < earned; i++){
+    var pick = LOTUS_SEQUENCE.filter(function(x){ return !done.some(function(d){ return sameLotus(d, x); }); })[0] || LOTUS_SEQUENCE[i % LOTUS_SEQUENCE.length];
+    done.push({ color: pick.color, form: pick.form });
+  }
+  if(done.length !== st.done.length || JSON.stringify(done) !== JSON.stringify(st.done)){
+    st.done = done;
+    saveLotusStore(st);
+  }
+  return done;
+}
+function recordLotusCompletion(badgesBefore, badgesAfter, finished){
+  var st = lotusStore();
+  var done = st.done.slice(0, Math.min(badgesBefore, st.done.length));
+  while(done.length < badgesBefore) done.push(Object.assign({}, LOTUS_SEQUENCE[done.length % LOTUS_SEQUENCE.length]));
+  for(var i = badgesBefore; i < badgesAfter; i++) done.push({ color: finished.color, form: finished.form });
+  done = done.slice(0, 12);
+  st.done = done;
+  if(badgesAfter < 12){
+    var next = LOTUS_SEQUENCE.filter(function(x){ return !done.some(function(d){ return sameLotus(d, x); }); })[0];
+    if(next){ st.color = next.color; st.form = next.form; }
+  }
+  saveLotusStore(st);
+  return done;
 }
 function lotusDaysInfo(){
   var days = PD.practiceDays(S);
@@ -2273,15 +2389,17 @@ function lpScene(){
   var my = myLotus();
   var info = lotusDaysInfo();
   var earned = info.earned, stage = info.stage, open = LOTUS_STAGE_OPEN[stage];
+  var doneStyles = syncLotusDone(earned);
   var slots = [
     [62, 635, .50], [328, 635, .50], [45, 520, .42], [345, 520, .42], [138, 500, .38], [252, 500, .38],
     [50, 422, .32], [145, 410, .30], [245, 410, .30], [340, 422, .32], [195, 470, .28], [195, 590, .76]
   ];
   var rots = [-4, 4, -3, 3, -2, 2, -5, 3, -3, 5, 2, 0];
   var items = [];
-  for(var i = 0; i < earned; i++){
+  for(var i = 0; i < earned && i < 12; i++){
     var sl = slots[i];
-    items.push({ y: sl[1], html: lotusGroup(my.color, my.form, {
+    var ds = doneStyles[i] || my;
+    items.push({ y: sl[1], html: lotusGroup(ds.color, ds.form, {
       prefix: p, x: sl[0], y: sl[1], scale: sl[2], rot: rots[i],
       open: 1, stage: 5, stem: true, leaves: true, detail: sl[2] > .34, glow: true
     }) });
@@ -2343,6 +2461,7 @@ function refreshPondScene(){
 
 function openLotusPicker(first){
   if($('lotusPick')) return;
+  if(!first && lotusDaysInfo().earned >= 12){ toast('十二朵莲花已圆满，莲池已定格'); return; }
   var cur = myLotus();
   var sel = { color: cur.color, form: cur.form };
   var cards = '';
@@ -2358,7 +2477,7 @@ function openLotusPicker(first){
   el.id = 'lotusPick';
   el.innerHTML = '<div class="lpk-card" role="dialog" aria-modal="true" aria-label="选莲花">' +
     '<h3>选一朵喜欢的莲花</h3>' +
-    '<p class="lpk-sub">' + (first ? '第一次来莲池，挑一朵自己喜欢的。' : '换一朵莲花，莲池里会马上换成它。') + '每天打卡，它就在池里慢慢长大；满 30 天圆满，再开下一朵。</p>' +
+    '<p class="lpk-sub">' + (first ? '第一次来莲池，挑一朵自己喜欢的。' : '换一朵正在长的莲花，莲池里只有它会变；已圆满的莲花留在池里不变。') + '每天打卡，它就在池里慢慢长大；满 30 天圆满，再开下一朵。</p>' +
     '<div class="lpk-grid">' + cards + '</div>' +
     '<div class="lpk-acts">' +
       '<button type="button" class="lpk-skip" id="lotusPickSkip">' + (hasMyLotus() ? '取消' : '先用默认') + '</button>' +
@@ -2468,7 +2587,7 @@ function updateTempleCounts(){
   var info = lotusDaysInfo();
   var meta = $('lpMeta');
   if(meta) meta.textContent = info.earned >= 12
-    ? (LOTUS_COLOR_NAMES[my.color] + ' · ' + LOTUS_FORM_NAMES[my.form] + ' · 十二朵圆满')
+    ? '十二朵圆满'
     : (LOTUS_COLOR_NAMES[my.color] + ' · ' + LOTUS_FORM_NAMES[my.form] + ' · 本周期 ' + info.prog + '/30 天 · ' + LOTUS_STAGE_NAMES[info.stage]);
   $('templeTotal').textContent = fmt(info.earned) + ' 朵';
   row.classList.toggle('done', target > 0 && n >= target);
@@ -2694,7 +2813,7 @@ function openBadgeDetail(i){
 function showLotusReward(info){
   if($('reward')) return;
   var prevOverflow = document.body.style.overflow;
-  var my = myLotus();
+  var my = (info && info.lotus) || myLotus();
   var kc = LOTUS_COLORS[my.color] || LOTUS_COLORS.cyan;
   var earned = PD.badgeCount(S);
   var el = document.createElement('div');
