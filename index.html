@@ -75,9 +75,47 @@
   .pill-btn:active{transform:scale(.97)}
   .pill-btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px rgba(92,126,224,.55)}
 
-  .dateline{display:flex;align-items:baseline;gap:10px;padding:18px 3px 2px;color:var(--muted);font-size:12px;letter-spacing:.04em}
+  .dateline{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:16px 3px 2px;color:var(--muted);font-size:12px;letter-spacing:.04em}
+  .dl-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
   .dateline b{color:var(--ink-2);font-weight:600;font-size:12.5px;letter-spacing:.06em}
   .dateline .r{margin-left:auto;color:#8c9fe2;font-variant-numeric:tabular-nums}
+  .lunar-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid #e2e5fa;background:rgba(255,255,255,.66);color:#636e9e;font-family:var(--sans);font-size:11px;line-height:1.45;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:transform .15s ease,background .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
+  .lunar-chip:active{transform:scale(.97)}
+  .lunar-chip.has-day{background:#f0f2ff;border-color:#d4daf9;color:#4f61b4}
+  .lunar-chip.festival{background:#fff5e9;border-color:#f0ddc4;color:#9c6637}
+  .lunar-sheet .lun-hero{text-align:center;padding:6px 0 12px}
+  .lun-date{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+  .lun-lunar{margin-top:6px;font-size:24px;font-weight:700;letter-spacing:.08em;color:var(--ink);line-height:1.4}
+  .lun-year{margin-top:2px;font-size:11.5px;color:#7f88ae;letter-spacing:.1em}
+  .lun-tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:11px}
+  .lun-tag{padding:5px 12px;border-radius:999px;font-size:12px;line-height:1.45;letter-spacing:.04em;font-weight:600}
+  .lun-tag.festival{background:#fff4e8;border:1px solid #f2ddc6;color:#a36636}
+  .lun-tag.fast{background:#eff1ff;border:1px solid #dbe0fa;color:#5567ba}
+  .lun-tag.quiet{background:#f3f2fb;border:1px solid #e6e5f6;color:#8c91a9;font-weight:400}
+  .lun-today{margin:2px 0 0;padding:12px 14px;border-radius:16px;background:#f8f7fd;border:1px solid #ecebfa;font-size:12.5px;line-height:1.85;color:var(--ink-2)}
+  .lun-today + .lun-today{margin-top:7px}
+  .lun-sec{margin-top:18px}
+  .lun-sec-t{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.1em;color:#8b90a8;font-weight:600;margin-bottom:8px}
+  .lun-sec-t::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--grad)}
+  .lun-up{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed #ebeaf8}
+  .lun-up:last-child{border-bottom:none;padding-bottom:2px}
+  .lun-up-date{flex:0 0 68px;text-align:center;font-size:12px;color:#4e5a8c;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+  .lun-up-date small{display:block;font-size:10.5px;color:#9a9fbb;font-weight:400}
+  .lun-up-main{flex:1;min-width:0}
+  .lun-up-main b{display:block;font-size:13.5px;color:var(--ink);font-weight:600;letter-spacing:.02em;line-height:1.5}
+  .lun-up-main span{display:block;font-size:11px;color:#8b90a8;margin-top:1px}
+  .lun-up-days{flex:0 0 auto;font-size:11px;color:#7c88c4;background:#f0f1fd;border-radius:999px;padding:4px 9px;font-weight:600;white-space:nowrap}
+  .lun-f-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .lun-f{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:12px;background:#fbfaff;border:1px solid #edeefb;font-size:11.5px;color:#5a638f;line-height:1.4}
+  .lun-f.today{background:#f1f3ff;border-color:#cfd7f8;color:#4459b3;font-weight:600}
+  .lun-f b{font-weight:600;font-variant-numeric:tabular-nums;display:block}
+  .lun-f small{display:block;font-size:10px;color:#9a9fbb;font-weight:400;margin-top:1px}
+  .lun-f-tags{flex:0 0 auto;font-size:10px;color:#7d88bf;text-align:right}
+  .lun-desc{margin-bottom:11px;font-size:12px;line-height:1.85;color:#6c7598}
+  .lun-desc:last-child{margin-bottom:0}
+  .lun-desc b{display:block;color:#4b568b;font-size:12.5px;margin-bottom:1px;letter-spacing:.03em}
+  .lun-foot{margin-top:16px;font-size:10.5px;line-height:1.8;color:#a0a4bd}
+  .lun-empty{padding:10px 0;font-size:12px;color:#9a9fbb;text-align:center}
 
   /* sutra chips */
   .sutra-bar{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
@@ -864,7 +902,10 @@
   </header>
 
   <div class="dateline">
-    <b id="dateText"></b>
+    <div class="dl-main">
+      <b id="dateText"></b>
+      <button type="button" class="lunar-chip" id="lunarChip" data-no-i18n aria-label="查看今日农历与佛教节日"><span id="lunarChipText"></span></button>
+    </div>
     <span class="r" id="goalText"></span>
   </div>
 
@@ -950,13 +991,14 @@
 <script src="./vendor/fflate.js"></script>
 <script src="./sutra-texts.js"></script>
 <script src="./personal-data.js"></script>
+<script src="./lunar-buddhist.js"></script>
 <script src="./i18n.js"></script>
 <script>
 (function(){
 'use strict';
 
 var PD = window.PersonalData;
-var APP_VER = '20261224w';
+var APP_VER = '20261224x';
 var LS_KEY = 'cundhi.personal.v1';
 var LS_SEL = 'cundhi.selectedSutra';
 var LS_WOOD = 'cundhi.wood.v1';
@@ -1000,6 +1042,7 @@ function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
 
 /* ---------- language (i18n) ---------- */
 var I18N = window.NIANNIAN_I18N || { exact:{}, patterns:[], chars:{}, twPhrases:[] };
+var LUNAR = window.LUNAR_BUDDHIST || null;
 var I18N_PATTERNS = (I18N.patterns || []).map(function(p){
   return { re: new RegExp(p.re, p.flags || ''), tw: p.tw, en: p.en, raw: p };
 });
@@ -2113,10 +2156,145 @@ function renderHistory(){
   });
 }
 
+function lunarT(cn, tw, en){
+  return LANG === 'en' ? en : (LANG === 'zh-TW' ? tw : cn);
+}
+function lunarPick(obj){
+  if(!obj) return '';
+  return LANG === 'en' ? obj.en : (LANG === 'zh-TW' ? obj.tw : obj.zh);
+}
+var LUNAR_MONTHS = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+var LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+var LUNAR_ZODIAC_TW = { '龙':'龍', '马':'馬', '鸡':'雞', '猪':'豬' };
+var LUNAR_WD_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var LUNAR_MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function lunarMonthDay(l){
+  return lunarT('农历', '農曆', 'Lunar ') + (l.isLeap ? lunarT('闰', '閏', 'leap ') : '') + LUNAR_MONTHS[l.month - 1] + LUNAR_DAYS[l.day - 1];
+}
+function lunarShortLabel(l){
+  if(LANG === 'en') return 'Lunar ' + l.month + '/' + l.day + (l.isLeap ? ' (leap)' : '');
+  return lunarT('农历', '農曆', '') + (l.isLeap ? lunarT('闰', '閏', '') : '') + LUNAR_MONTHS[l.month - 1] + LUNAR_DAYS[l.day - 1];
+}
+function lunarFullLabel(l){
+  if(LANG === 'en') return 'Lunar month ' + l.month + ', day ' + l.day + (l.isLeap ? ' (leap month)' : '');
+  return lunarMonthDay(l);
+}
+function lunarYearLabel(l){
+  if(LANG === 'en') return l.ganzhiEn + ' year · ' + l.zodiacEn;
+  var z = LANG === 'zh-TW' ? (LUNAR_ZODIAC_TW[l.zodiac] || l.zodiac) : l.zodiac;
+  return l.ganzhi + '年 · ' + lunarT('属', '屬', '') + z;
+}
+function lunarObsLabel(entry, shortForm){
+  if(!entry) return '';
+  if(entry.type === 'festival') return lunarPick(shortForm ? entry.obs.short : entry.obs.full);
+  return lunarPick(entry.fast.label);
+}
 function renderDate(){
   var now = new Date();
   var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
   $('dateText').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + wd[now.getDay()];
+  var chip = $('lunarChip'), txt = $('lunarChipText');
+  if(!chip || !txt) return;
+  if(!LUNAR){ chip.style.display = 'none'; return; }
+  var l = LUNAR.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  if(!l){ chip.style.display = 'none'; return; }
+  var p = LUNAR.primaryFor(l);
+  chip.style.display = '';
+  chip.classList.toggle('has-day', !!p);
+  chip.classList.toggle('festival', !!(p && p.type === 'festival'));
+  txt.textContent = lunarShortLabel(l) + (p ? (' · ' + lunarObsLabel(p, true)) : '');
+  chip.setAttribute('aria-label', lunarT('查看今日农历与佛教节日', '查看今日農曆與佛教節日', "Open today's lunar calendar and Buddhist days"));
+}
+
+function openLunarSheet(){
+  if(!LUNAR) return;
+  var now = new Date();
+  var l = LUNAR.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  if(!l){ toast(lunarT('农历只支持 2000–2060 年', '農曆只支援 2000–2060 年', 'Lunar calendar supports 2000–2060 only')); return; }
+  var wdCN = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var dateLine = LANG === 'en'
+    ? LUNAR_MON_EN[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear() + ' · ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]
+    : (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + wdCN[now.getDay()];
+  var obs = LUNAR.observancesFor(l);
+  var tagsHtml = '';
+  obs.forEach(function(o){
+    var cls = o.type === 'festival' ? 'festival' : 'fast';
+    tagsHtml += '<span class="lun-tag ' + cls + '">' + esc(lunarObsLabel(o, false)) + '</span>';
+  });
+  if(!tagsHtml) tagsHtml = '<span class="lun-tag quiet">' + esc(lunarT('今日无特别斋日或佛诞', '今日無特別齋日或佛誕', 'No special Buddhist day today')) + '</span>';
+  var notesHtml = '';
+  var festivals = obs.filter(function(o){ return o.type === 'festival'; });
+  var fasts = obs.filter(function(o){ return o.type === 'fast'; });
+  festivals.forEach(function(o){
+    notesHtml += '<div class="lun-today">' + esc(lunarPick(o.obs.note)) + '</div>';
+  });
+  if(!festivals.length){
+    if(fasts.length){
+      var fl = fasts.map(function(o){ return lunarPick(o.fast.label); }).join(lunarT('、', '、', ', '));
+      notesHtml += '<div class="lun-today">' + esc(lunarT('今日是' + fl + '，宜持斋、诵经、行善。', '今日是' + fl + '，宜持齋、誦經、行善。', 'Today is observed as ' + fl + '. A good day for precepts, recitation and doing good.')) + '</div>';
+    }else{
+      notesHtml += '<div class="lun-today">' + esc(lunarT('今天没有特别的斋日或佛诞，平常心念诵就好。', '今天沒有特別的齋日或佛誕，平常心念誦就好。', 'No special fast day or Buddhist festival today — a good day for steady practice.')) + '</div>';
+    }
+  }
+
+  var ups = LUNAR.upcoming(now, 60);
+  var upHtml = '';
+  ups.forEach(function(u){
+    var q = u.date.split('-');
+    var ud = new Date(Number(q[0]), Number(q[1]) - 1, Number(q[2]));
+    var dTxt = LANG === 'en' ? LUNAR_MON_EN[ud.getMonth()] + ' ' + ud.getDate() : Number(q[1]) + '月' + Number(q[2]) + '日';
+    var ldTxt = LANG === 'en' ? 'Lunar ' + u.lunar.month + '/' + u.lunar.day : LUNAR_MONTHS[u.lunar.month - 1] + LUNAR_DAYS[u.lunar.day - 1];
+    var wdTxt = LANG === 'en' ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][ud.getDay()] : '星期' + ['日','一','二','三','四','五','六'][ud.getDay()];
+    var daysTxt = LANG === 'en' ? (u.daysAhead === 1 ? 'Tomorrow' : u.daysAhead + ' days') : (u.daysAhead + lunarT('天后', '天後', ''));
+    upHtml += '<div class="lun-up">' +
+      '<div class="lun-up-date">' + esc(dTxt) + '<small>' + esc(ldTxt) + '</small></div>' +
+      '<div class="lun-up-main"><b>' + esc(lunarPick(u.obs.full)) + '</b><span>' + esc(wdTxt) + '</span></div>' +
+      '<div class="lun-up-days">' + esc(daysTxt) + '</div></div>';
+  });
+  if(!upHtml) upHtml = '<div class="lun-empty">' + esc(lunarT('未来 60 天没有佛诞或纪念日。', '未來 60 天沒有佛誕或紀念日。', 'No Buddhist festivals in the next 60 days.')) + '</div>';
+
+  var fds = LUNAR.fastDaysInMonth(l);
+  var fdHtml = '';
+  fds.forEach(function(f){
+    var sol = f.solar;
+    var isToday = sol.year === now.getFullYear() && sol.month === now.getMonth() + 1 && sol.day === now.getDate();
+    var dTxt = LANG === 'en' ? sol.month + '/' + sol.day : sol.month + '月' + sol.day + '日';
+    var lTxt = LANG === 'en' ? 'Lunar ' + f.day : LUNAR_DAYS[f.day - 1];
+    var tagTxt = f.tags.map(function(t){ return lunarPick(t.short); }).join(' · ');
+    fdHtml += '<div class="lun-f' + (isToday ? ' today' : '') + '"><div><b>' + esc(dTxt) + '</b><small>' + esc(lTxt) + '</small></div><span class="lun-f-tags">' + esc(tagTxt) + '</span></div>';
+  });
+  if(!fdHtml) fdHtml = '<div class="lun-empty">' + esc(lunarT('本月没有斋日。', '本月沒有齋日。', 'No fast days this lunar month.')) + '</div>';
+
+  var descHtml = '';
+  ['liuzhai', 'shizhai', 'shuowang', 'changzhai'].forEach(function(k){
+    var f = LUNAR.FASTS[k];
+    descHtml += '<div class="lun-desc"><b>' + esc(lunarPick(f.label)) + '</b>' + esc(lunarPick(f.desc)) + '</div>';
+  });
+
+  var sheetTitle = lunarT('今日佛历', '今日佛曆', 'Buddhist Calendar');
+  var footTxt = lunarT('农历按天文历法计算，范围 2000–2060 年；月小（29 天）时地藏、药师圣诞依寺院惯例用廿九日。若与当地寺院公告不同，以寺院公告为准。',
+    '農曆按天文曆法計算，範圍 2000–2060 年；月小（29 天）時地藏、藥師聖誕依寺院慣例用廿九日。若與當地寺院公告不同，以寺院公告為準。',
+    'Lunar dates are calculated locally for 2000–2060. In a 29-day month, Ksitigarbha and Medicine Buddha’s birthdays are kept on day 29 by temple custom. If local temple notices differ, follow the temple.');
+  var monthHead = lunarT('本月斋日 · 农历' + LUNAR_MONTHS[l.month - 1], '本月齋日 · 農曆' + LUNAR_MONTHS[l.month - 1], 'Fast days this lunar month · month ' + l.month);
+
+  $('sheetRoot').innerHTML = '<div class="mask" id="lunarMask"><div class="sheet lunar-sheet" data-no-i18n role="dialog" aria-modal="true" aria-label="' + esc(sheetTitle) + '">' +
+    '<div class="sheet-head"><h3>' + esc(sheetTitle) + '</h3><button id="closeLunar">' + esc(lunarT('关闭', '關閉', 'Close')) + '</button></div>' +
+    '<div class="lun-hero">' +
+      '<div class="lun-date">' + esc(dateLine) + '</div>' +
+      '<div class="lun-lunar">' + esc(lunarFullLabel(l)) + '</div>' +
+      '<div class="lun-year">' + esc(lunarYearLabel(l)) + '</div>' +
+      '<div class="lun-tags">' + tagsHtml + '</div>' +
+    '</div>' +
+    notesHtml +
+    '<div class="lun-sec"><div class="lun-sec-t">' + esc(lunarT('近期佛诞与纪念日 · 60 天内', '近期佛誕與紀念日 · 60 天內', 'Upcoming Buddhist days · next 60 days')) + '</div>' + upHtml + '</div>' +
+    '<div class="lun-sec"><div class="lun-sec-t">' + esc(monthHead) + '</div><div class="lun-f-grid">' + fdHtml + '</div></div>' +
+    '<div class="lun-sec"><div class="lun-sec-t">' + esc(lunarT('斋日说明', '齋日說明', 'About the fast days')) + '</div>' + descHtml + '</div>' +
+    '<div class="lun-foot">' + esc(footTxt) + '</div>' +
+  '</div></div>';
+  var mask = $('lunarMask');
+  $('closeLunar').addEventListener('click', closeSheet);
+  mask.addEventListener('click', function(e){ if(e.target === mask) closeSheet(); });
+  document.addEventListener('keydown', onEsc);
 }
 
 function renderDz(){
@@ -3886,6 +4064,7 @@ function registerSW(){
 }
 
 wood.on = woodOn();
+if($('lunarChip')) $('lunarChip').addEventListener('click', openLunarSheet);
 S = loadState();
 if(cleanRemovedMantra()) saveState();
 render();
